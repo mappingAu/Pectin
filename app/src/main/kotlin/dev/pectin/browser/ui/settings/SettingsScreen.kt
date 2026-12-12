@@ -369,7 +369,11 @@ fun AppearanceSettingsScreen(
 @Composable
 fun PrivacySettingsScreen(
     adBlockEnabled: Boolean,
+    gpcEnabled: Boolean,
+    dntEnabled: Boolean,
     onAdBlockEnabledChange: (Boolean) -> Unit,
+    onGpcEnabledChange: (Boolean) -> Unit,
+    onDntEnabledChange: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     SettingsSubScaffold(title = t("Privacy"), onBack = onBack) {
@@ -379,6 +383,20 @@ fun PrivacySettingsScreen(
                 subtitle = t("EasyList + uBlock"),
                 checked = adBlockEnabled,
                 onCheckedChange = onAdBlockEnabledChange,
+            )
+            SettingsDivider()
+            SettingsToggleRow(
+                title = t("Global Privacy Control (GPC)"),
+                subtitle = t("Send GPC privacy signal"),
+                checked = gpcEnabled,
+                onCheckedChange = onGpcEnabledChange,
+            )
+            SettingsDivider()
+            SettingsToggleRow(
+                title = t("Do Not Track (DNT)"),
+                subtitle = t("Send DNT privacy signal"),
+                checked = dntEnabled,
+                onCheckedChange = onDntEnabledChange,
             )
         }
     }

@@ -70,8 +70,16 @@ class SettingsSubActivity : ComponentActivity() {
 
                     SettingsSection.Privacy -> PrivacySettingsScreen(
                         adBlockEnabled = settings.adBlockEnabled,
+                        gpcEnabled = settings.gpcEnabled,
+                        dntEnabled = settings.dntEnabled,
                         onAdBlockEnabledChange = { enabled ->
                             scope.launch { app.settingsRepository.setAdBlockEnabled(enabled) }
+                        },
+                        onGpcEnabledChange = { enabled ->
+                            scope.launch { app.settingsRepository.setGpcEnabled(enabled) }
+                        },
+                        onDntEnabledChange = { enabled ->
+                            scope.launch { app.settingsRepository.setDntEnabled(enabled) }
                         },
                         onBack = { finish() },
                     )

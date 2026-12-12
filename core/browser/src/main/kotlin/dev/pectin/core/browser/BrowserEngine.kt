@@ -23,7 +23,9 @@ import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebViewClient
+import androidx.webkit.ScriptHandler
 import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -47,6 +49,7 @@ class BrowserEngine(context: Context) {
     private val appContext: Context = context.applicationContext
     private val records = LinkedHashMap<String, TabRecord>()
     private val webViewToTab = HashMap<WebView, String>()
+    private val privacyScriptHandlers = HashMap<WebView, ScriptHandler>()
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mainHandler = Handler(Looper.getMainLooper())
     private val _state = MutableStateFlow(BrowserUiState())
@@ -75,6 +78,12 @@ class BrowserEngine(context: Context) {
 
     @Volatile
     private var forceDarkEnabled: Boolean = false
+
+    @Volatile
+    private var gpcEnabled: Boolean = true
+
+    @Volatile
+    private var dntEnabled: Boolean = true
 
     /** Resolves a persisted per-host desktop-site override. */
     var siteDesktopModeProvider: ((String) -> Boolean)? = null
@@ -219,7 +228,12 @@ class BrowserEngine(context: Context) {
         val generation = ++record.loadGeneration
         val webView = ensureWebView(record) ?: return
         applySiteDesktopMode(webView, record, url)
-        webView.loadUrl(url)
+        val headers = privacyHeaders()
+        if (headers.isEmpty()) {
+            webView.loadUrl(url)
+        } else {
+            webView.loadUrl(url, headers)
+        }
         armLoadTimeout(record, generation, url)
         emit()
     }
@@ -389,6 +403,7 @@ class BrowserEngine(context: Context) {
             userAgentString = userAgent
         }
         applyForceDark(webView)
+        installPrivacyDocumentScript(webView)
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
         webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, contentLength ->
@@ -414,6 +429,83 @@ class BrowserEngine(context: Context) {
      * device version. Restore the actual Android release and model while
      * keeping the rest of Chromium's client hints-friendly UA intact.
      */
+    fun setPrivacySignals(gpc: Boolean, dnt: Boolean) {
+        gpcEnabled = gpc
+        dntEnabled = dnt
+        records.values.forEach { record ->
+            record.webView?.let { webView ->
+                installPrivacyDocumentScript(webView)
+                injectPrivacySignals(webView)
+            }
+        }
+    }
+
+    private fun privacyHeaders(): Map<String, String> = buildMap {
+        if (gpcEnabled) put("Sec-GPC", "1")
+        if (dntEnabled) put("DNT", "1")
+    }
+
+    private fun installPrivacyDocumentScript(webView: WebView) {
+        privacyScriptHandlers.remove(webView)?.remove()
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
+        runCatching {
+            WebViewCompat.addDocumentStartJavaScript(
+                webView,
+                buildPrivacyScript(),
+                setOf("*"),
+            )
+        }.getOrNull()?.let { privacyScriptHandlers[webView] = it }
+    }
+
+    private fun injectPrivacySignals(webView: WebView) {
+        webView.evaluateJavascript(buildPrivacyScript(), null)
+    }
+
+    private fun buildPrivacyScript(): String {
+        val gpc = if (gpcEnabled) "true" else "false"
+        val dnt = if (dntEnabled) "true" else "false"
+        return """
+            (function(){
+              var gpc=$gpc;
+              var dnt=$dnt;
+              window.__pectinPrivacyScript = 1;
+              try { Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', {get:function(){return gpc;}, configurable:true}); } catch (e) {}
+              try { Object.defineProperty(Navigator.prototype, 'doNotTrack', {get:function(){return dnt ? '1' : '0';}, configurable:true}); } catch (e) {}
+              try { Object.defineProperty(navigator, 'globalPrivacyControl', {value:gpc, configurable:true}); } catch (e) {}
+              try { Object.defineProperty(navigator, 'doNotTrack', {value:dnt ? '1' : '0', configurable:true}); } catch (e) {}
+              if (gpc || dnt) {
+                if (window.fetch) {
+                  var originalFetch = window.fetch;
+                  window.fetch = function(input, init) {
+                    init = init || {};
+                    try {
+                      var headers = new Headers(init.headers || {});
+                      if (gpc) headers.set('Sec-GPC', '1');
+                      if (dnt) headers.set('DNT', '1');
+                      init.headers = headers;
+                    } catch (e) {}
+                    return originalFetch(input, init);
+                  };
+                }
+                var originalOpen = XMLHttpRequest.prototype.open;
+                var originalSend = XMLHttpRequest.prototype.send;
+                XMLHttpRequest.prototype.open = function() {
+                  this.__pectinGpc = gpc;
+                  this.__pectinDnt = dnt;
+                  return originalOpen.apply(this, arguments);
+                };
+                XMLHttpRequest.prototype.send = function() {
+                  try {
+                    if (this.__pectinGpc) this.setRequestHeader('Sec-GPC', '1');
+                    if (this.__pectinDnt) this.setRequestHeader('DNT', '1');
+                  } catch (e) {}
+                  return originalSend.apply(this, arguments);
+                };
+              }
+            })();
+        """.trimIndent()
+    }
+
     fun setAdBlockEnabled(enabled: Boolean) {
         adBlockEnabled = enabled
     }
@@ -530,6 +622,7 @@ class BrowserEngine(context: Context) {
         val webView = record.webView ?: return
         record.webView = null
         webViewToTab.remove(webView)
+        privacyScriptHandlers.remove(webView)?.remove()
         (webView.parent as? android.view.ViewGroup)?.removeView(webView)
         webView.stopLoading()
         webView.webViewClient = WebViewClient()
@@ -580,6 +673,7 @@ class BrowserEngine(context: Context) {
 
     internal fun onPageStarted(webView: WebView, url: String) {
         val record = recordFor(webView) ?: return
+        injectPrivacySignals(webView)
         record.url = url
         record.error = null
         record.progress = 0
@@ -595,6 +689,7 @@ class BrowserEngine(context: Context) {
         if (record.error == null) {
             record.title = webView.title.orEmpty()
         }
+        injectPrivacySignals(webView)
         injectCosmeticFilters(webView, record.url)
         record.canGoBack = webView.canGoBack()
         record.canGoForward = webView.canGoForward()

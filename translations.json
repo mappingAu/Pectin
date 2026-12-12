@@ -140,7 +140,11 @@
     "Camera and microphone": "摄像头和麦克风",
     "This site wants to use your camera and microphone.": "此站点请求使用你的摄像头和麦克风。",
     "Allow": "允许",
-    "Deny": "拒绝"
+    "Deny": "拒绝",
+    "Global Privacy Control (GPC)": "全球隐私控制 (GPC)",
+    "Send GPC privacy signal": "发送 GPC 隐私信号",
+    "Do Not Track (DNT)": "请勿追踪 (DNT)",
+    "Send DNT privacy signal": "发送 DNT 隐私信号"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -283,7 +287,11 @@
     "Camera and microphone": "कैमरा और माइक्रोफ़ोन",
     "This site wants to use your camera and microphone.": "यह साइट आपके कैमरा और माइक्रोफ़ोन का उपयोग करना चाहती है।",
     "Allow": "अनुमति दें",
-    "Deny": "अस्वीकार करें"
+    "Deny": "अस्वीकार करें",
+    "Global Privacy Control (GPC)": "ग्लोबल प्राइवेसी कंट्रोल (GPC)",
+    "Send GPC privacy signal": "GPC गोपनीयता सिग्नल भेजें",
+    "Do Not Track (DNT)": "डू नॉट ट्रैक (DNT)",
+    "Send DNT privacy signal": "DNT गोपनीयता सिग्नल भेजें"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -426,7 +434,11 @@
     "Camera and microphone": "Cámara y micrófono",
     "This site wants to use your camera and microphone.": "Este sitio quiere usar tu cámara y micrófono.",
     "Allow": "Permitir",
-    "Deny": "Denegar"
+    "Deny": "Denegar",
+    "Global Privacy Control (GPC)": "Control Global de Privacidad (GPC)",
+    "Send GPC privacy signal": "Enviar señal de privacidad GPC",
+    "Do Not Track (DNT)": "No rastrear (DNT)",
+    "Send DNT privacy signal": "Enviar señal de privacidad DNT"
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -569,7 +581,11 @@
     "Camera and microphone": "Caméra et microphone",
     "This site wants to use your camera and microphone.": "Ce site souhaite utiliser votre caméra et votre microphone.",
     "Allow": "Autoriser",
-    "Deny": "Refuser"
+    "Deny": "Refuser",
+    "Global Privacy Control (GPC)": "Contrôle mondial de confidentialité (GPC)",
+    "Send GPC privacy signal": "Envoyer le signal GPC",
+    "Do Not Track (DNT)": "Ne pas suivre (DNT)",
+    "Send DNT privacy signal": "Envoyer le signal DNT"
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -712,7 +728,11 @@
     "Camera and microphone": "الكاميرا والميكروفون",
     "This site wants to use your camera and microphone.": "يريد هذا الموقع استخدام الكاميرا والميكروفون.",
     "Allow": "السماح",
-    "Deny": "رفض"
+    "Deny": "رفض",
+    "Global Privacy Control (GPC)": "التحكم العالمي بالخصوصية (GPC)",
+    "Send GPC privacy signal": "إرسال إشارة GPC",
+    "Do Not Track (DNT)": "عدم التتبع (DNT)",
+    "Send DNT privacy signal": "إرسال إشارة DNT"
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -855,7 +875,11 @@
     "Camera and microphone": "ক্যামেরা ও মাইক্রোফোন",
     "This site wants to use your camera and microphone.": "এই সাইট আপনার ক্যামেরা ও মাইক্রোফোন ব্যবহার করতে চায়।",
     "Allow": "অনুমতি দিন",
-    "Deny": "অনুমতি দিন না"
+    "Deny": "অনুমতি দিন না",
+    "Global Privacy Control (GPC)": "গ্লোবাল প্রাইভেসি কন্ট্রোল (GPC)",
+    "Send GPC privacy signal": "GPC গোপনীয়তা সংকেত পাঠান",
+    "Do Not Track (DNT)": "ডু নট ট্র্যাক (DNT)",
+    "Send DNT privacy signal": "DNT গোপনীয়তা সংকেত পাঠান"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -998,7 +1022,11 @@
     "Camera and microphone": "Câmera e microfone",
     "This site wants to use your camera and microphone.": "Este site quer usar sua câmera e microfone.",
     "Allow": "Permitir",
-    "Deny": "Negar"
+    "Deny": "Negar",
+    "Global Privacy Control (GPC)": "Controle Global de Privacidade (GPC)",
+    "Send GPC privacy signal": "Enviar sinal de privacidade GPC",
+    "Do Not Track (DNT)": "Não Rastrear (DNT)",
+    "Send DNT privacy signal": "Enviar sinal de privacidade DNT"
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -1141,7 +1169,11 @@
     "Camera and microphone": "Камера и микрофон",
     "This site wants to use your camera and microphone.": "Этот сайт хочет использовать камеру и микрофон.",
     "Allow": "Разрешить",
-    "Deny": "Запретить"
+    "Deny": "Запретить",
+    "Global Privacy Control (GPC)": "Глобальный контроль конфиденциальности (GPC)",
+    "Send GPC privacy signal": "Отправлять сигнал GPC",
+    "Do Not Track (DNT)": "Не отслеживать (DNT)",
+    "Send DNT privacy signal": "Отправлять сигнал DNT"
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -1284,6 +1316,10 @@
     "Camera and microphone": "کیمرہ اور مائیکروفون",
     "This site wants to use your camera and microphone.": "یہ سائٹ آپ کا کیمرہ اور مائیکروفون استعمال کرنا چاہتی ہے۔",
     "Allow": "اجازت دیں",
-    "Deny": "انکار کریں"
+    "Deny": "انکار کریں",
+    "Global Privacy Control (GPC)": "گلوبل پرائیویسی کنٹرول (GPC)",
+    "Send GPC privacy signal": "GPC پرائیویسی سگنل بھیجیں",
+    "Do Not Track (DNT)": "ٹریک نہ کریں (DNT)",
+    "Send DNT privacy signal": "DNT پرائیویسی سگنل بھیجیں"
   }
 }

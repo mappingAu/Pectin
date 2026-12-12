@@ -145,6 +145,10 @@ internal object Translations {
             "This site wants to use your camera and microphone." to "此站点请求使用你的摄像头和麦克风。",
             "Allow" to "允许",
             "Deny" to "拒绝",
+            "Global Privacy Control (GPC)" to "全球隐私控制 (GPC)",
+            "Send GPC privacy signal" to "发送 GPC 隐私信号",
+            "Do Not Track (DNT)" to "请勿追踪 (DNT)",
+            "Send DNT privacy signal" to "发送 DNT 隐私信号",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -288,6 +292,10 @@ internal object Translations {
             "This site wants to use your camera and microphone." to "यह साइट आपके कैमरा और माइक्रोफ़ोन का उपयोग करना चाहती है।",
             "Allow" to "अनुमति दें",
             "Deny" to "अस्वीकार करें",
+            "Global Privacy Control (GPC)" to "ग्लोबल प्राइवेसी कंट्रोल (GPC)",
+            "Send GPC privacy signal" to "GPC गोपनीयता सिग्नल भेजें",
+            "Do Not Track (DNT)" to "डू नॉट ट्रैक (DNT)",
+            "Send DNT privacy signal" to "DNT गोपनीयता सिग्नल भेजें",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -431,6 +439,10 @@ internal object Translations {
             "This site wants to use your camera and microphone." to "Este sitio quiere usar tu cámara y micrófono.",
             "Allow" to "Permitir",
             "Deny" to "Denegar",
+            "Global Privacy Control (GPC)" to "Control Global de Privacidad (GPC)",
+            "Send GPC privacy signal" to "Enviar señal de privacidad GPC",
+            "Do Not Track (DNT)" to "No rastrear (DNT)",
+            "Send DNT privacy signal" to "Enviar señal de privacidad DNT",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -574,6 +586,10 @@ internal object Translations {
             "This site wants to use your camera and microphone." to "Ce site souhaite utiliser votre caméra et votre microphone.",
             "Allow" to "Autoriser",
             "Deny" to "Refuser",
+            "Global Privacy Control (GPC)" to "Contrôle mondial de confidentialité (GPC)",
+            "Send GPC privacy signal" to "Envoyer le signal GPC",
+            "Do Not Track (DNT)" to "Ne pas suivre (DNT)",
+            "Send DNT privacy signal" to "Envoyer le signal DNT",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -717,6 +733,10 @@ internal object Translations {
             "This site wants to use your camera and microphone." to "يريد هذا الموقع استخدام الكاميرا والميكروفون.",
             "Allow" to "السماح",
             "Deny" to "رفض",
+            "Global Privacy Control (GPC)" to "التحكم العالمي بالخصوصية (GPC)",
+            "Send GPC privacy signal" to "إرسال إشارة GPC",
+            "Do Not Track (DNT)" to "عدم التتبع (DNT)",
+            "Send DNT privacy signal" to "إرسال إشارة DNT",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -860,6 +880,10 @@ internal object Translations {
             "This site wants to use your camera and microphone." to "এই সাইট আপনার ক্যামেরা ও মাইক্রোফোন ব্যবহার করতে চায়।",
             "Allow" to "অনুমতি দিন",
             "Deny" to "অনুমতি দিন না",
+            "Global Privacy Control (GPC)" to "গ্লোবাল প্রাইভেসি কন্ট্রোল (GPC)",
+            "Send GPC privacy signal" to "GPC গোপনীয়তা সংকেত পাঠান",
+            "Do Not Track (DNT)" to "ডু নট ট্র্যাক (DNT)",
+            "Send DNT privacy signal" to "DNT গোপনীয়তা সংকেত পাঠান",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -1003,6 +1027,10 @@ internal object Translations {
             "This site wants to use your camera and microphone." to "Este site quer usar sua câmera e microfone.",
             "Allow" to "Permitir",
             "Deny" to "Negar",
+            "Global Privacy Control (GPC)" to "Controle Global de Privacidade (GPC)",
+            "Send GPC privacy signal" to "Enviar sinal de privacidade GPC",
+            "Do Not Track (DNT)" to "Não Rastrear (DNT)",
+            "Send DNT privacy signal" to "Enviar sinal de privacidade DNT",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -1146,6 +1174,10 @@ internal object Translations {
             "This site wants to use your camera and microphone." to "Этот сайт хочет использовать камеру и микрофон.",
             "Allow" to "Разрешить",
             "Deny" to "Запретить",
+            "Global Privacy Control (GPC)" to "Глобальный контроль конфиденциальности (GPC)",
+            "Send GPC privacy signal" to "Отправлять сигнал GPC",
+            "Do Not Track (DNT)" to "Не отслеживать (DNT)",
+            "Send DNT privacy signal" to "Отправлять сигнал DNT",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -1289,6 +1321,10 @@ internal object Translations {
             "This site wants to use your camera and microphone." to "یہ سائٹ آپ کا کیمرہ اور مائیکروفون استعمال کرنا چاہتی ہے۔",
             "Allow" to "اجازت دیں",
             "Deny" to "انکار کریں",
+            "Global Privacy Control (GPC)" to "گلوبل پرائیویسی کنٹرول (GPC)",
+            "Send GPC privacy signal" to "GPC پرائیویسی سگنل بھیجیں",
+            "Do Not Track (DNT)" to "ٹریک نہ کریں (DNT)",
+            "Send DNT privacy signal" to "DNT پرائیویسی سگنل بھیجیں",
         ),
     )
 }

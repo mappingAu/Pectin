@@ -43,6 +43,7 @@ class BrowserViewModel(
         viewModelScope.launch {
             val settings = settingsRepository.settings.first()
             engine.setCustomUserAgent(settings.customUserAgent)
+            engine.setPrivacySignals(settings.gpcEnabled, settings.dntEnabled)
             engine.siteDesktopModeProvider = { host ->
                 settings.siteSettings[host]?.desktopMode == true
             }

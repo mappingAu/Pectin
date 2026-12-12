@@ -20,6 +20,8 @@ class BrowserSettingsTest {
         assertTrue(BrowserSettings().tabBarEnabled)
         assertTrue(BrowserSettings().swipeTabsEnabled)
         assertTrue(BrowserSettings().siteSettings.isEmpty())
+        assertTrue(BrowserSettings().gpcEnabled)
+        assertTrue(BrowserSettings().dntEnabled)
         assertEquals(BrowserSettings.CURRENT_SCHEMA, BrowserSettings().schemaVersion)
     }
 
@@ -35,7 +37,7 @@ class BrowserSettingsTest {
             schemaVersion = 1,
             quickDialEnabled = true,
         ).migrated()
-        assertEquals(10, migrated.schemaVersion)
+        assertEquals(11, migrated.schemaVersion)
         assertTrue(migrated.quickDialEnabled)
         assertTrue(migrated.floatingToolbar)
         assertTrue(migrated.restoreLastPage)

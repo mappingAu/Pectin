@@ -924,6 +924,23 @@
   - 最终版本 `1.0.0` / versionCode 42，package `org.pectin.wvbrowser`，签名沿用 PKCS12 证书。
 - **验证**：assembleRelease/assembleDebug/lint/test；真机安装；`aapt` versionName=1.0.0。
 
+---
+
+## ADR-055 GPC/DNT 隐私信号与 1.1.0 版本解除
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - Privacy 新增 **Global Privacy Control (GPC)** 与 **Do Not Track (DNT)**，默认开启；DataStore schema 11。
+  - 主文档导航通过 `WebView.loadUrl(url, headers)` 发送 `Sec-GPC: 1` / `DNT: 1`。
+  - `WebViewCompat.addDocumentStartJavaScript` 在 document-start 注入：
+    - `navigator.globalPrivacyControl`
+    - `navigator.doNotTrack`
+    - fetch/XHR 请求头补 Sec-GPC/DNT。
+  - 关闭开关后不再发送 header，JS 属性为 false/0。
+  - 版本从 1.0.0 解除，进入 1.1.0 / versionCode 43。
+- **验证**：本地 127.0.0.1 服务器记录 `GPC=1 DNT=1`；页面 JS 显示 `GPC=true DNT=1`；关闭后 `GPC=None DNT=None` / `GPC=false DNT=0`。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

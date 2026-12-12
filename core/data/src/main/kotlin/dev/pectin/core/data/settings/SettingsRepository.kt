@@ -37,6 +37,14 @@ class SettingsRepository private constructor(
         dataStore.updateData { current -> current.copy(restoreTabs = enabled) }
     }
 
+    suspend fun setGpcEnabled(enabled: Boolean) {
+        dataStore.updateData { current -> current.copy(gpcEnabled = enabled) }
+    }
+
+    suspend fun setDntEnabled(enabled: Boolean) {
+        dataStore.updateData { current -> current.copy(dntEnabled = enabled) }
+    }
+
     suspend fun setSiteAdBlockEnabled(host: String, enabled: Boolean?) {
         dataStore.updateData { current ->
             current.copy(

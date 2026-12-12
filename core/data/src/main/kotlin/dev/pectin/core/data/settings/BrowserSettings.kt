@@ -60,9 +60,13 @@ data class BrowserSettings(
     val swipeTabsEnabled: Boolean = true,
     /** Per-host overrides, keyed by normalized host. */
     val siteSettings: Map<String, SiteSettings> = emptyMap(),
+    /** Send Global Privacy Control signals. */
+    val gpcEnabled: Boolean = true,
+    /** Send Do Not Track signals. */
+    val dntEnabled: Boolean = true,
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 10
+        const val CURRENT_SCHEMA: Int = 11
     }
 }
 

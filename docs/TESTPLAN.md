@@ -472,6 +472,16 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | FINAL-5 | 真机安装/启动 | 成功 | ✅ |
 | FINAL-6 | 已知边界 | 文档化 | ✅ |
 
+## 2k. 第 38 轮 GPC/DNT（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R38-1 | 默认开 | GPC/DNT on | ✅ `r38-privacy-settings.png` |
+| R38-2 | header | Sec-GPC/DNT=1 | ✅ 服务器日志 |
+| R38-3 | JS | true/1 | ✅ `r38-privacy-signals.png` |
+| R38-4 | 关闭 | 无 header / false | ✅ |
+| R38-5 | 版本 | 1.1.0/43 | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

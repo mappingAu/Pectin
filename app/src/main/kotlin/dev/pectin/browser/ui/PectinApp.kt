@@ -229,6 +229,10 @@ fun PectinApp(
         }
     }
 
+    LaunchedEffect(settings.gpcEnabled, settings.dntEnabled) {
+        app.browserEngine.setPrivacySignals(settings.gpcEnabled, settings.dntEnabled)
+    }
+
     LaunchedEffect(settings.forceDarkEnabled) {
         app.browserEngine.setForceDarkEnabled(settings.forceDarkEnabled)
     }
