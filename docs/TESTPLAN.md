@@ -450,6 +450,17 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R36-3 | grant | 全部授予才 grant | ✅ |
 | R36-4 | 构建/单测 | assemble/lint/tests | ✅ |
 
+## 1.0.0 真机补充手测（2026-12-13）
+
+| # | 检查 | 结果 | 证据 |
+| --- | --- | --- | --- |
+| SMOKE-1 | 文件选择器 | ✅ 打开系统 PhotoPicker | `r37-file-chooser.png` |
+| SMOKE-2 | camera/mic 站点提示 | ✅ host + 拒绝/允许 | `r37-camera-permission.png` |
+| SMOKE-3 | camera/mic runtime | ✅ GrantPermissionsActivity | 同轮 |
+| SMOKE-4 | 全屏视频 | ✅ 自定义 View 全屏，返回退出 | `r37-fullscreen.png` |
+| SMOKE-5 | 标签组多选 UI | ✅ 选择模式/分组弹窗 | `r37-tab-group-select.png` |
+| SMOKE-6 | 标签组创建 | 🚧 adb 输入法未提交名称，未完成端到端确认 | 需人工输入组名验证 |
+
 ## 1.0.0 最终验收（2026-12-13）
 
 | # | 检查 | 期望 | 结果 |
