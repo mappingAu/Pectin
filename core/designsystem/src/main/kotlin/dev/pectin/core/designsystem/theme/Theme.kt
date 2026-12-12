@@ -8,6 +8,7 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 
 /**
@@ -40,11 +41,13 @@ fun PectinTheme(
         MotionLevel.Reduced, MotionLevel.Off -> MotionScheme.standard()
     }
 
-    MaterialExpressiveTheme(
-        colorScheme = colorScheme,
-        motionScheme = motionScheme,
-        typography = PectinTypography,
-        shapes = PectinShapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalMotionLevel provides motionLevel) {
+        MaterialExpressiveTheme(
+            colorScheme = colorScheme,
+            motionScheme = motionScheme,
+            typography = PectinTypography,
+            shapes = PectinShapes,
+            content = content,
+        )
+    }
 }

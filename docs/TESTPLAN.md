@@ -45,6 +45,26 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R1-9 | 规则资产 | 检查 APK `assets/filters/` | manifest + 列表文件存在；sha256 与 manifest 一致 |
 | R1-10 | 布局小屏 | 模拟器 1080×2400 与 720p | 快捷拨号 4 列不溢出；文字不截断 |
 
+## 1b. 第 2 轮首页改版验收（2026-12-12）
+
+设备：`90313d3`（23117RK66C，Android 17 / SDK 37，1440×3200，560 dpi）+ `emulator-5554`（API 36）。
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R2-1 | 首页无 Shield 开关 | 顶部只有 P 标、Pectin 标题、设置 | ✅ |
+| R2-2 | 首页无两张 Jump back in 卡片 | 只有搜索、快捷入口、快捷拨号 | ✅ |
+| R2-3 | 大字 Google Sans | 标题/Quick dial 标题字形正确 | ✅ 真机+模拟器 |
+| R2-4 | 小字 Google Sans Text（opsz14） | 按钮/标签/正文字形正确 | ✅ |
+| R2-5 | 图标径向渐变 | onPrimary 外环 + primary→primaryContainer 渐变 | ✅ 截图 `r2-final-light.png` / `r2-real-final-dark.png` |
+| R2-6 | 快捷 orb 按压 morph | Circle → Cookie9Sided + spring | ✅ 代码与模拟点击；截图难以捕捉按压帧 |
+| R2-7 | ButtonGroup 完整显示 | 三个标签在 411 dp 宽度不裁切 | ✅ |
+| R2-8 | FloatingToolbar | 后退/前进禁用且明显变暗；Home/Search/标签可点 | ✅ |
+| R2-9 | 横屏 | 紧凑 TopAppBar，内容限宽，工具栏不覆盖内容 | ✅ 快捷拨号需滚动 |
+| R2-9b | App bar 折叠 | 上滑后标题收缩、副标题隐藏、背景变 scrolledContainer | ✅ `artifacts/r2-collapsed.png` |
+| R2-10 | 真机安装/启动 | `adb install` Success；冷启动 < 1 s | ✅ 608 ms |
+| R2-11 | 字体与网页隔离 | 无 WebView 注入；WebView 接入后回归 | 🚧 待 WebView |
+| R2-12 | 构建/静态检查 | assembleDebug、lint、单测 | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
@@ -136,6 +156,9 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 - **`destroy()` 顺序**：先 `stopLoading()`、清 client、从父容器移除，再 `destroy()`；不可复用已 destroy 的实例。
 - **深链任务栈**：`singleTask` + 默认 taskAffinity 会把外部链接并入现有任务；分享/文件打开必须独立 taskAffinity。
 - **模拟器**：本机曾出现 `-gpu swiftshader_indirect` 下 qemu 段错误；若复现改用 `-gpu off`（首轮即以此完成，启动约 85 s，启动器会报一次 ANR，点 Wait 即可）。
+- **首页暗色截图**：切换 `cmd uimode night` 后立即截图会拍到主题过渡的中间帧（快捷拨号发暗）；等 3–5 s 再截。不是渲染 bug。
+- **横屏快捷拨号**：紧凑 TopAppBar 下第一屏只露出 Quick dial 标题，需滚动；后续可做双栏自适应（P2）。
+- **字体**：`scripts/fetch-fonts.sh` 子集只含 Latin；UI 若出现中文会回退系统 Noto Sans CJK，属预期。
 - **AGP 9 内置 Kotlin**：不要 apply `org.jetbrains.kotlin.android`；KGP 版本通过 compose/serialization 插件对齐。
 
 ## 5. 手测记录
@@ -144,3 +167,4 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | --- | --- | --- | --- | --- |
 | 2026-12-12 | 0.1.0 第 1 轮 | agent | 通过（R1-1…R1-10） | 模拟器 `emulator-5554`（API 36, `-gpu off`）；浅/深色、morph、旋转、状态栏、PSS 81 MB 均验证；Android 13+ 真实机未测 |
 | 2026-12-12 | 规则资产 | agent | 通过 | `scripts/fetch-filters.sh --update` → 8 列表 / 5.50 MiB；重新 `--verify` 通过 |
+| 2026-12-12 | 0.2.0 第 2 轮 | agent | 通过（R2-1…R2-10、R2-12） | 真机 90313d3 Android 17 深色 + 模拟器浅/深色；R2-11 待 WebView |

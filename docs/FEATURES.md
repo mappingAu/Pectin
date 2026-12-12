@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 1 轮）
+最后更新：2026-12-12（第 2 轮：首页 Expressive 改版 + 真机验证）
 
 ---
 
@@ -13,11 +13,12 @@
 | ID | 项目 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
 | FND-1 | Gradle KTS + version catalog + 多模块 | ✅ | `:app:assembleDebug` 成功；`:app` / `:core:designsystem` / `:core:adblock`；AGP 9.5.3 + Gradle 9.9.4 + 内置 Kotlin |
-| FND-2 | Material 3 Expressive 主题 | ✅ | `MaterialExpressiveTheme` + `MotionScheme.expressive()`；9 边 cookie→圆 morph（截图 `artifacts/home-r1-morphed.png`）；深色/浅色均已装机验证 |
+| FND-2 | Material 3 Expressive 主题 + 品牌字体 | ✅ | `MaterialExpressiveTheme` + `MotionScheme.expressive()`；Google Sans Flex display/text 双实例；`LargeFlexibleTopAppBar` / `HorizontalFloatingToolbar` / `ButtonGroup` / `MaterialShapes` 均已使用；真机与模拟器验证 |
+| FND-7 | 字体资产生成脚本 | ✅ | `scripts/fetch-fonts.sh` 从 OFL 上游生成 8 个 TTF（opsz 48/14），sha256 校验通过，APK +1.6 MB |
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.1.0-debug.apk`（约 16 MB，含规则资产） |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.2.0-debug.apk`（约 17 MB，含规则资产与字体） |
 
 ---
 
@@ -112,12 +113,14 @@
 
 | ID | 功能 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
-| F1 | 搜索框（聚焦弹键盘可选） | 🚧 | 当前为静态入口，无真实搜索 |
-| F2 | 快捷拨号增删改 + 拖拽排序 | 🚧 | 当前静态 8 项 |
-| F3 | 最近书签 / 常访问 | 🚧 | 当前为静态占位卡片 |
-| F4 | 当前拦截计数 | ❌ | 显示当日/本页计数 |
-| F5 | Expressive 入场动效 | ✅ | 首页 hero 形状 morph + 旋转（截图 `artifacts/home-r1-morphed.png`）；列表 stagger 入场待补 |
+| F1 | 搜索框（聚焦弹键盘可选） | 🚧 | 视觉与点击入口已完成（渐变搜索容器 + arrow orb）；真实地址栏/键盘在下一轮 |
+| F2 | 快捷拨号增删改 + 拖拽排序 | 🚧 | 当前静态 8 项；径向渐变 orb + 按压 morph 已完成，编辑/拖拽待做 |
+| F3 | 最近书签 / 常访问 | ❌ | **按用户 2026-12-12 要求移除首页两张 Jump back in 链接卡**；P0 的最近书签/常访问需以后续列表页或可折叠区回归，不能静默消失 |
+| F4 | 当前拦截计数 | ❌ | **按用户要求移除 Shield 开关**；计数面板随拦截引擎在设置/站点面板中呈现，不在首页做假开关 |
+| F5 | Expressive 入场动效 | ✅ | stagger fade+slide；P 标与快捷 orb 的按压 morph；`LocalMotionLevel=Off` 时跳过逐个入场 |
 | F6 | 零 WebView | ✅ | 新标签页全部 Compose 渲染 |
+| F7 | Google Sans / Google Sans Text | ✅ | 大字 Display opsz48、小字 Text opsz14；网页字体默认（WebView 尚未接入）；OFL 见 `docs/THIRD_PARTY.md` |
+| F8 | M3E 高级组件组合 | ✅ | `LargeFlexibleTopAppBar`（横屏紧凑 `TopAppBar`）、`HorizontalFloatingToolbar`+vibrant FAB、`ButtonGroup`、`MaterialShapes` 背景、760dp 限宽与 8 列自适应快捷拨号 |
 
 ---
 
@@ -159,6 +162,23 @@
 | I6 | 进程被杀后恢复标签 URL | ❌ | 见 ADR-008 |
 | I7 | `onRenderProcessGone` 恢复 | ❌ | 杀渲染进程后有重试而非白屏 |
 | I8 | WebView 泄漏检查 | ❌ | 旋转/退出后 `dumpsys meminfo` 不增长 |
+
+---
+
+## 第 2 轮验收记录（首页改版 + 真机）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 无需请示的首页改版 | ✅ | 无 Shield 开关、无两张 Jump back in 卡片；见 `artifacts/r2-final-light.png` |
+| Google Sans 大字 / 小字 | ✅ | 标题与正文分别为 Display/Text 家族；真机截图 `artifacts/r2-real-final-dark.png` |
+| 径向渐变图标 | ✅ | onPrimary 外环 + primary→primaryContainer 径向渐变；P 标同款 |
+| 更多 M3E 组件 | ✅ | LargeFlexibleTopAppBar、FloatingToolbar、ButtonGroup、MaterialShapes、stagger 动效 |
+| 竖屏 411dp 布局 | ✅ | 三按钮完整显示，无裁切 |
+| 横屏 2400×1080 | ✅ | 切紧凑 TopAppBar、内容限宽居中、底部工具栏不再覆盖内容；快捷拨号需滚动 |
+| App bar 折叠 | ✅ | 1080×1600 窗口上滑后标题收缩为 titleLarge、副标题隐藏，内容滚入 app bar 下方（`artifacts/r2-collapsed.png`） |
+| 真机验证 | ✅ | 23117RK66C / Android 17 / 1440×3200 / 560dpi：`adb install` Success，冷启动 608 ms（深色主题） |
+| 回归 | ✅ | `assembleDebug` ✅ / `lintDebug` ✅ / `testDebugUnitTest` 3/3 ✅ |
+| 产物 | ✅ | `dist/pectin-0.2.0-debug.apk` 17 MB，`sha256=a54f0df7…17adfc`，见 `dist/SHA256SUMS` |
 
 ---
 

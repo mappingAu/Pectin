@@ -10,9 +10,14 @@ a full settings surface, and a stable WebView lifecycle.
 ## Status
 
 Early development. See [docs/FEATURES.md](docs/FEATURES.md) for the honest, per-feature
-progress table (it is the source of truth). Round 1 delivers the build skeleton, the
-Expressive theme + shape-morph shell, the architecture/decision docs, and the filter
-asset pipeline.
+progress table (it is the source of truth).
+
+- **Round 1**: build skeleton, Material 3 Expressive shell, architecture/decision docs, filter
+  asset pipeline.
+- **Round 2**: expressive new-tab redesign — Google Sans Flex (OFL), radial-gradient quick-dial
+  orbs, `LargeFlexibleTopAppBar`, `ButtonGroup`, `HorizontalFloatingToolbar`, `MaterialShapes`
+  backdrop, responsive compact app bar; verified on a physical Android 17 device.
+- Next: the real WebView browser core (tabs, address bar, errors, session restore).
 
 ## Build
 
@@ -51,6 +56,15 @@ Target module graph (see `docs/ARCHITECTURE.md`) adds `:core:browser`,
 | [FEATURES.md](docs/FEATURES.md) | P0/P1/P2 matrix with acceptance checks |
 | [ACTIVITIES.md](docs/ACTIVITIES.md) | Activity inventory and result contracts |
 | [TESTPLAN.md](docs/TESTPLAN.md) | manual test checklist + performance budgets |
+
+## Fonts
+
+Pectin's Compose UI uses Google Sans Flex under the SIL Open Font License. The generated
+instances (`opsz=48` for display, `opsz=14` for text) are produced by
+`scripts/fetch-fonts.sh`, which requires Python `fonttools`
+(`python3 -m pip install --user fonttools`). Web page content is never
+forced into this font. See [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md) and the bundled OFL at
+`core/designsystem/src/main/assets/fonts/OFL-GoogleSansFlex.txt`.
 
 ## Filter assets
 

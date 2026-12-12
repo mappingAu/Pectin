@@ -103,6 +103,7 @@
 - **问题**：新标签页放 WebView 里（HTML）还是 Compose？
 - **裁决**：**纯 Compose**，作为 `Browser` 路由在 `activeTab == null` 或无页面时的内容；零 WebView。快捷拨号、最近书签、常访问、拦截计数都从仓库读；入场动效使用 expressive spring。
 - **代价**：不能复用网页版的快捷拨号生态；所有 UI 与交互要自己实现。收益是启动快、可主题化、可访问性可控。
+- **更新（v0.2）**：视觉组合由 ADR-017 定义；新标签页仍为纯 Compose，无 WebView。
 
 ---
 
@@ -196,6 +197,54 @@
 - **问题**：Android 12+ 的动态取色（Material You）很主流，但会让 Pectin 在所有设备上长得和系统应用一样，失去品牌识别；强制暗色/广告拦截需要一个稳定的视觉锚点。
 - **裁决**：默认关闭动态取色，使用 Pectin 的叶绿 + 果皮琥珀调色板；设置中可开启动态取色（跟随壁纸）。深色/浅色仍跟随系统，二者正交。
 - **代价**：偏好 Material You 的用户需要主动开启；动态色开启后部分组件的对比度由系统壁纸决定，需要回归。
+
+---
+
+## ADR-016 字体：Google Sans Flex（OFL）的 opsz 双实例，网页字体不动
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：用户要求大字使用 Google Sans、小字使用 Google Sans Text，网页内容保持站点字体。Google Sans Text 没有单独以 OFL 发布。
+- **选项**：
+  - A：从设备/非官方镜像提取 Google Sans / Google Sans Text。视觉最“正”，但字体许可不清晰，违反依赖许可约束。
+  - B：使用 SIL OFL 1.1 的 **Google Sans Flex** 变量字体，用 `opsz` 轴生成两套静态实例：`opsz=48`（显示）与 `opsz=14`（正文）。这正是 Google Sans / Google Sans Text 的光学尺寸设计。
+  - C：用 Roboto/其他 OFL 字体替代。许可最稳，但不符合用户明确的品牌要求。
+- **裁决**：**B**。`core/designsystem` 内置 8 个 TTF（display/text × regular/medium/semibold/bold），
+  按 Latin + 常用标点子集化，总 1.6 MB。`Typography` 的 display/headline 映射到 Display 家族，
+  title/body/label（含 emphasized）映射到 Text 家族。字体来源、sha256、OFL 全文见
+  `docs/THIRD_PARTY.md` 与 `assets/fonts/OFL-GoogleSansFlex.txt`；`scripts/fetch-fonts.sh` 可复现。
+- **网页字体**：不注入 WebView、不覆盖 `WebSettings` 字体；站点字体始终由网页自己决定。
+- **代价**：子集只覆盖 Latin；中文/阿拉伯文等 UI 文案会回退系统字体。Google Sans Text 的独立家族名
+  不可得，以 `opsz=14` 实例实现其设计意图。字体文件使 APK 增大约 1.6 MB。
+- **验证**：真机 23117RK66C（Android 17）与 API 36 模拟器截图均确认标题/正文为 Google Sans 字形。
+
+---
+
+## ADR-017 新标签页的 Expressive 视觉体系（v0.2）
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **背景**：用户反馈 v0.1 首页“最多算 Android 13 风格的 M3”，要求去除 Shield 开关与下方两个
+  Jump back in 链接卡，加大字体品牌感、图标改径向渐变，并加入更多 M3 Expressive 高级特性。
+- **裁决**：
+  - **顶部**：`LargeFlexibleTopAppBar`（可折叠、带 subtitle、标题用 Google Sans）；竖屏高度
+    < 520 dp 时切换为紧凑 `TopAppBar`，避免横屏内容被大标题挤压。导航位放 morphing P 标。
+  - **搜索**：渐变容器 + 圆形 arrow orb（primary→tertiary 径向渐变），非普通 TextField 外观。
+  - **快捷入口**：`ButtonGroup` 三个 `clickableItem`（Bookmarks / History / Downloads）；不使用
+    额外的“链接栏”卡片。横屏宽度下自动采用 8 列快捷拨号。
+  - **快捷拨号**：onPrimary 外环 + primary→primaryContainer 径向渐变内圆；按下时内圆从
+    Circle morph 成 Cookie9Sided，使用 fast spatial spring。
+  - **底部**：`HorizontalFloatingToolbar` + vibrant FAB（标签数），放在 bottomBar 中而非覆盖内容；
+    后退/前进禁用态通过 38% alpha 明确表达。
+  - **背景**：`MaterialShapes`（Cookie12Sided / Clover4Leaf / SoftBurst）+ primaryContainer 低透明度
+    渐变，形成形状层次；横向内容限宽 760 dp 并居中。
+  - **动效**：搜索/快捷组/快捷拨号的 stagger fade+slide entrance；所有动效尊重
+    `LocalMotionLevel`（Off 时不启动逐个入场）。
+- **明确移除**：Shield on/off（广告拦截状态在引擎与设置中呈现，不在首页做永远为真的开关）；
+  两张 Jump back in 链接卡（P0 的最近书签/常访问需以后续列表/可折叠区回归，不静默消失）。
+- **代价**：首页仍是壳（搜索/快捷入口的点击只给提示，真实浏览在下一轮）；横屏下第一屏只露出
+  快捷拨号标题，需滚动；快捷入口按钮在 411 dp 宽度下刚好放下，不支持自定义快捷键。
+- **验收**：见 `docs/TESTPLAN.md` R2 表；真机 23117RK66C 与模拟器均通过。
 
 ## 后续待决（不阻塞当前轮次）
 

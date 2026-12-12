@@ -1,5 +1,7 @@
 package dev.pectin.core.designsystem.theme
 
+import androidx.compose.runtime.staticCompositionLocalOf
+
 /**
  * User-facing motion preference. [Full] maps to M3's expressive motion scheme,
  * [Reduced] to the standard (utilitarian) scheme, [Off] additionally disables
@@ -10,3 +12,6 @@ enum class MotionLevel {
     Reduced,
     Off,
 }
+
+/** Current motion preference, provided by [PectinTheme]. */
+val LocalMotionLevel = staticCompositionLocalOf { MotionLevel.Full }

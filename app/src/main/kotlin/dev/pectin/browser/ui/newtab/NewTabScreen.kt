@@ -1,120 +1,225 @@
 package dev.pectin.browser.ui.newtab
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.automirrored.outlined.List
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.toPath
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.graphics.shapes.Morph
 import dev.pectin.core.designsystem.component.MorphingMark
-import dev.pectin.core.designsystem.component.PectinWordmark
+import dev.pectin.core.designsystem.theme.GoogleSansDisplay
+import dev.pectin.core.designsystem.theme.MotionLevel
+import dev.pectin.core.designsystem.theme.LocalMotionLevel
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/**
+ * Round-2 new tab page.
+ *
+ * Composition of M3 Expressive primitives:
+ * - [LargeFlexibleTopAppBar] with the morphing Pectin mark as navigation icon.
+ * - A contained gradient search field.
+ * - [ButtonGroup] shortcuts (bookmarks/history/downloads).
+ * - Quick dial orbs with a radial primary gradient on an onPrimary halo, and a
+ *   Cookie9Sided morph on press.
+ * - [HorizontalFloatingToolbar] with a vibrant FAB for tabs.
+ * - Decorative MaterialShapes in the backdrop.
+ *
+ * It renders zero WebView; the browser engine is wired in the next round.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun NewTabScreen(
-    adBlockEnabled: Boolean,
-    onAdBlockChange: (Boolean) -> Unit,
     markExpanded: Boolean,
     onToggleMark: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val motionLevel = LocalMotionLevel.current
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val listState = rememberLazyListState()
+    var contentVisible by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) { contentVisible = true }
+
     fun preview(message: String) {
         scope.launch { snackbarHostState.showSnackbar(message) }
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            NewTabTopBar(
-                adBlockEnabled = adBlockEnabled,
-                onAdBlockChange = onAdBlockChange,
-                onSettings = { preview("Settings arrive with the full P0 shell.") },
-            )
-        },
-        bottomBar = {
-            BrowserDock(
-                onBack = { preview("No history yet — browse first.") },
-                onForward = { preview("No forward history yet.") },
-                onTabs = { preview("Tab management is the next milestone.") },
-                onMenu = { preview("Menu is the next milestone.") },
-            )
-        },
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(28.dp),
-        ) {
-            item {
-                NewTabHero(
-                    expanded = markExpanded,
-                    onToggle = onToggleMark,
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface),
+    ) {
+        DecorativeBackdrop(Modifier.matchParentSize())
+
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                PectinTopBar(
+                    scrollBehavior = scrollBehavior,
+                    markExpanded = markExpanded,
+                    onToggleMark = onToggleMark,
+                    onSettings = { preview("Settings arrive with the full P0 shell.") },
                 )
-            }
-            item {
-                SearchLauncher(onClick = { preview("Search and URL entry arrive next.") })
-            }
-            item {
-                QuickDialSection(
-                    onOpen = { site ->
-                        preview("${site.label} opens in the next build.")
-                    },
-                )
-            }
-            item {
-                JumpBackInSection(
-                    onOpen = { title -> preview("$title opens in the next build.") },
-                )
+            },
+            bottomBar = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BrowserFloatingToolbar(
+                        onAction = { action -> preview("$action arrives with the browser core.") },
+                    )
+                }
+            },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(bottom = innerPadding.calculateBottomPadding()),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .widthIn(max = 760.dp)
+                        .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    contentPadding = PaddingValues(
+                        start = 20.dp,
+                        end = 20.dp,
+                        top = innerPadding.calculateTopPadding() + 8.dp,
+                        bottom = 24.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                ) {
+                item {
+                    AnimatedVisibility(
+                        visible = contentVisible,
+                        enter = fadeIn(tween(durationMillis = 420, delayMillis = 40)) +
+                            slideInVertically(
+                                animationSpec = tween(durationMillis = 520, delayMillis = 40),
+                                initialOffsetY = { it / 8 },
+                            ),
+                    ) {
+                        ExpressiveSearchField(onClick = { preview("The address bar lands with the browser core.") })
+                    }
+                }
+
+                item {
+                    AnimatedVisibility(
+                        visible = contentVisible,
+                        enter = fadeIn(tween(durationMillis = 420, delayMillis = 140)) +
+                            slideInVertically(
+                                animationSpec = tween(durationMillis = 520, delayMillis = 140),
+                                initialOffsetY = { it / 8 },
+                            ),
+                    ) {
+                        ShortcutButtonGroup(onAction = { label -> preview("$label is coming with the browser core.") })
+                    }
+                }
+
+                item {
+                    AnimatedVisibility(
+                        visible = contentVisible,
+                        enter = fadeIn(tween(durationMillis = 420, delayMillis = 220)) +
+                            slideInVertically(
+                                animationSpec = tween(durationMillis = 520, delayMillis = 220),
+                                initialOffsetY = { it / 8 },
+                            ),
+                    ) {
+                        QuickDialSection(
+                            onOpen = { site -> preview("${site.label} opens with the browser core.") },
+                            animate = motionLevel != MotionLevel.Off,
+                        )
+                    }
+                }
+                }
             }
         }
     }
@@ -122,103 +227,215 @@ fun NewTabScreen(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun NewTabTopBar(
-    adBlockEnabled: Boolean,
-    onAdBlockChange: (Boolean) -> Unit,
+private fun PectinTopBar(
+    scrollBehavior: TopAppBarScrollBehavior,
+    markExpanded: Boolean,
+    onToggleMark: () -> Unit,
     onSettings: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        PectinWordmark()
-        Spacer(Modifier.weight(1f))
-        ToggleButton(
-            checked = adBlockEnabled,
-            onCheckedChange = onAdBlockChange,
-            icon = {
-                Icon(
-                    imageVector = Icons.Outlined.Lock,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+    val compact = LocalConfiguration.current.screenHeightDp < 520
+    val colors = TopAppBarDefaults.topAppBarColors(
+        containerColor = Color.Transparent,
+        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+        navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        subtitleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (compact) {
+        TopAppBar(
+            title = {
+                Text(
+                    text = "Pectin",
+                    style = MaterialTheme.typography.headlineMediumEmphasized,
                 )
             },
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-        ) {
+            navigationIcon = {
+                MorphingMark(
+                    expanded = markExpanded,
+                    onToggle = onToggleMark,
+                    size = 40.dp,
+                )
+            },
+            actions = {
+                IconButton(onClick = onSettings) {
+                    Icon(Icons.Outlined.Settings, contentDescription = "Settings")
+                }
+            },
+            colors = colors,
+        )
+        return
+    }
+    val collapsed = scrollBehavior.state.collapsedFraction > 0.5f
+    LargeFlexibleTopAppBar(
+        title = {
             Text(
-                text = if (adBlockEnabled) "Shield on" else "Shield off",
-                style = MaterialTheme.typography.labelLarge,
+                text = "Pectin",
+                style = if (collapsed) {
+                    MaterialTheme.typography.titleLargeEmphasized
+                } else {
+                    MaterialTheme.typography.headlineLargeEmphasized
+                },
             )
-        }
-        Spacer(Modifier.width(8.dp))
-        IconButton(onClick = onSettings) {
-            Icon(Icons.Outlined.Settings, contentDescription = "Settings")
-        }
+        },
+        subtitle = {
+            if (!collapsed) {
+                Text(
+                    text = "Where to next?",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        },
+        navigationIcon = {
+            MorphingMark(
+                expanded = markExpanded,
+                onToggle = onToggleMark,
+                size = 44.dp,
+            )
+        },
+        actions = {
+            IconButton(onClick = onSettings) {
+                Icon(Icons.Outlined.Settings, contentDescription = "Settings")
+            }
+        },
+        colors = colors,
+        scrollBehavior = scrollBehavior,
+    )
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun DecorativeBackdrop(modifier: Modifier = Modifier) {
+    val cookie = MaterialShapes.Cookie12Sided.toShape()
+    val clover = MaterialShapes.Clover4Leaf.toShape()
+    val softBurst = MaterialShapes.SoftBurst.toShape()
+    Box(modifier = modifier) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(420.dp)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f),
+                            Color.Transparent,
+                        ),
+                    ),
+                ),
+        )
+        Box(
+            Modifier
+                .size(300.dp)
+                .offset(x = 220.dp, y = (-110).dp)
+                .graphicsLayer { rotationZ = 18f }
+                .clip(cookie)
+                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f)),
+        )
+        Box(
+            Modifier
+                .size(210.dp)
+                .offset(x = (-80).dp, y = 430.dp)
+                .graphicsLayer { rotationZ = -24f }
+                .clip(clover)
+                .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.30f)),
+        )
+        Box(
+            Modifier
+                .size(330.dp)
+                .offset(x = 250.dp, y = 640.dp)
+                .graphicsLayer { rotationZ = -12f }
+                .clip(softBurst)
+                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.16f)),
+        )
     }
 }
 
 @Composable
-private fun NewTabHero(
-    expanded: Boolean,
-    onToggle: () -> Unit,
-) {
-    Row(
+private fun ExpressiveSearchField(onClick: () -> Unit) {
+    val shape = RoundedCornerShape(32.dp)
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        MorphingMark(
-            expanded = expanded,
-            onToggle = onToggle,
-            size = 88.dp,
-        )
-        Spacer(Modifier.width(20.dp))
-        Column {
-            Text(
-                text = "Browse a little fresher.",
-                style = MaterialTheme.typography.headlineLargeEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
+            .height(66.dp)
+            .shadow(5.dp, shape)
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.surfaceContainerHighest,
+                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ),
+                ),
             )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = "Private by default. Yours by design.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun SearchLauncher(onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp),
+        contentAlignment = Alignment.CenterStart,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.Search, contentDescription = null)
+            Icon(
+                imageVector = Icons.Outlined.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp),
+            )
             Spacer(Modifier.width(14.dp))
             Text(
                 text = "Search or type a URL",
                 style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.weight(1f))
-            Icon(
-                imageVector = Icons.Outlined.Lock,
-                contentDescription = "Search is private",
-                modifier = Modifier.size(18.dp),
-            )
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.tertiary,
+                            ),
+                        ),
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun ShortcutButtonGroup(onAction: (String) -> Unit) {
+    ButtonGroup(
+        overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        clickableItem(
+            onClick = { onAction("Bookmarks") },
+            label = "Bookmarks",
+            weight = 1f,
+        )
+        clickableItem(
+            onClick = { onAction("History") },
+            label = "History",
+            weight = 1f,
+        )
+        clickableItem(
+            onClick = { onAction("Downloads") },
+            label = "Downloads",
+            weight = 1f,
+        )
     }
 }
 
@@ -239,242 +456,218 @@ private val quickSites = listOf(
     QuickSite("Bilibili", "https://www.bilibili.com", "B"),
 )
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun QuickDialSection(onOpen: (QuickSite) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(
-            title = "Quick dial",
-            action = null,
-            onAction = {},
-        )
-        quickSites.chunked(4).forEach { rowSites ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                rowSites.forEachIndexed { index, site ->
-                    QuickDialTile(
-                        site = site,
-                        index = index,
-                        modifier = Modifier.weight(1f),
-                        onClick = { onOpen(site) },
-                    )
-                }
-                repeat(4 - rowSites.size) {
-                    Spacer(Modifier.weight(1f))
+private fun QuickDialSection(
+    onOpen: (QuickSite) -> Unit,
+    animate: Boolean,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = if (maxWidth >= 600.dp) 8 else 4
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(
+                text = "Quick dial",
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            quickSites.chunked(columns).forEachIndexed { rowIndex, rowSites ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    rowSites.forEachIndexed { index, site ->
+                        QuickDialOrb(
+                            site = site,
+                            index = rowIndex * columns + index,
+                            animate = animate,
+                            modifier = Modifier.weight(1f),
+                            onClick = { onOpen(site) },
+                        )
+                    }
+                    repeat(columns - rowSites.size) {
+                        Spacer(Modifier.weight(1f))
+                    }
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun QuickDialTile(
+private fun QuickDialOrb(
     site: QuickSite,
     index: Int,
+    animate: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val palette = listOf(
-        MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer,
-        MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer,
-        MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer,
-        MaterialTheme.colorScheme.surfaceContainerHighest to MaterialTheme.colorScheme.onSurface,
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Cookie9Sided) }
+    val progress by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = 520f),
+        label = "quick-dial-morph-${site.label}",
     )
-    val (container, content) = palette[index % palette.size]
-
-    Surface(
-        onClick = onClick,
-        modifier = modifier.aspectRatio(1f),
-        shape = RoundedCornerShape(20.dp),
-        color = container,
-        contentColor = content,
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(10.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = site.mark,
-                style = MaterialTheme.typography.titleLargeEmphasized,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = site.label,
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+    val shape = remember(morph, progress) { MorphPathShape(morph, progress) }
+    val indication = LocalIndication.current
+    var appeared by rememberSaveable { mutableStateOf(!animate) }
+    LaunchedEffect(site.label) {
+        if (animate) {
+            kotlinx.coroutines.delay(index * 28L)
+            appeared = true
         }
     }
-}
 
-@Composable
-private fun JumpBackInSection(onOpen: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(title = "Jump back in", action = null, onAction = {})
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            JumpBackCard(
-                title = "Wikipedia",
-                subtitle = "The free encyclopedia",
-                modifier = Modifier.weight(1f),
-                onClick = { onOpen("Wikipedia") },
-            )
-            JumpBackCard(
-                title = "GitHub",
-                subtitle = "Where the world builds software",
-                modifier = Modifier.weight(1f),
-                onClick = { onOpen("GitHub") },
-            )
-        }
-    }
-}
-
-@Composable
-private fun JumpBackCard(
-    title: String,
-    subtitle: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    Card(
-        onClick = onClick,
-        modifier = modifier.height(132.dp),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Star,
-                    contentDescription = null,
-                    modifier = Modifier.padding(6.dp).size(16.dp),
-                )
-            }
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SectionHeader(
-    title: String,
-    action: String?,
-    onAction: () -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLargeEmphasized,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(Modifier.weight(1f))
-        if (action != null) {
-            TextButton(onClick = onAction) { Text(action) }
-        }
-    }
-}
-
-@Composable
-private fun BrowserDock(
-    onBack: () -> Unit,
-    onForward: () -> Unit,
-    onTabs: () -> Unit,
-    onMenu: () -> Unit,
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            DockButton(
-                icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                label = "Back",
-                enabled = false,
-                onClick = onBack,
-            )
-            DockButton(
-                icon = Icons.AutoMirrored.Outlined.ArrowForward,
-                label = "Forward",
-                enabled = false,
-                onClick = onForward,
-            )
-            DockButton(
-                icon = Icons.AutoMirrored.Outlined.List,
-                label = "Tabs",
-                badge = "1",
-                onClick = onTabs,
-            )
-            DockButton(
-                icon = Icons.Outlined.MoreVert,
-                label = "Menu",
-                onClick = onMenu,
-            )
-        }
-    }
-}
-
-@Composable
-private fun RowScope.DockButton(
-    icon: ImageVector,
-    label: String,
-    enabled: Boolean = true,
-    badge: String? = null,
-    onClick: () -> Unit,
-) {
     Column(
-        modifier = Modifier.weight(1f),
+        modifier = modifier
+            .graphicsLayer {
+                alpha = if (appeared) 1f else 0f
+                translationY = if (appeared) 0f else 24f
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        IconButton(onClick = onClick, enabled = enabled) {
-            if (badge != null) {
-                BadgedBox(badge = { Badge { Text(badge) } }) {
-                    Icon(icon, contentDescription = label, modifier = Modifier.size(24.dp))
-                }
-            } else {
-                Icon(icon, contentDescription = label, modifier = Modifier.size(24.dp))
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .shadow(2.dp, CircleShape)
+                .background(MaterialTheme.colorScheme.onPrimary, CircleShape)
+                .padding(5.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(shape)
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.primaryContainer,
+                            ),
+                        ),
+                    )
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = indication,
+                        onClickLabel = "Open ${site.label}",
+                        onClick = onClick,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = site.mark,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = GoogleSansDisplay,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = if (site.mark.length > 2) 14.sp else 18.sp,
+                    ),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    maxLines = 1,
+                )
             }
         }
+        Spacer(Modifier.height(7.dp))
         Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (enabled) {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            } else {
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-            },
+            text = site.label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun BrowserFloatingToolbar(onAction: (String) -> Unit) {
+    val colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors()
+    HorizontalFloatingToolbar(
+        expanded = true,
+        colors = colors,
+        floatingActionButton = {
+            FloatingToolbarDefaults.VibrantFloatingActionButton(
+                onClick = { onAction("Tabs") },
+            ) {
+                Text(
+                    text = "1",
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = GoogleSansDisplay,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    color = colors.fabContentColor,
+                )
+            }
+        },
+    ) {
+        ToolbarAction(
+            Icons.AutoMirrored.Outlined.ArrowBack,
+            "Back",
+            contentColor = colors.toolbarContentColor,
+            enabled = false,
+        )
+        ToolbarAction(
+            Icons.AutoMirrored.Outlined.ArrowForward,
+            "Forward",
+            contentColor = colors.toolbarContentColor,
+            enabled = false,
+        )
+        ToolbarAction(
+            Icons.Outlined.Home,
+            "Home",
+            contentColor = colors.toolbarContentColor,
+        ) { onAction("Home") }
+        ToolbarAction(
+            Icons.Outlined.Search,
+            "Search",
+            contentColor = colors.toolbarContentColor,
+        ) { onAction("Search") }
+    }
+}
+
+@Composable
+private fun ToolbarAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    contentColor: Color,
+    enabled: Boolean = true,
+    onClick: () -> Unit = {},
+) {
+    IconButton(onClick = onClick, enabled = enabled) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = if (enabled) contentColor else contentColor.copy(alpha = 0.38f),
+            modifier = Modifier.size(24.dp),
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private class MorphPathShape(
+    private val morph: Morph,
+    private val progress: Float,
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
+        val path = Path()
+        morph.toPath(progress = progress, path = path)
+        val bounds = path.getBounds()
+        if (bounds.width > 0f && bounds.height > 0f) {
+            val scale = minOf(size.width / bounds.width, size.height / bounds.height)
+            val dx = (size.width - bounds.width * scale) / 2f - bounds.left * scale
+            val dy = (size.height - bounds.height * scale) / 2f - bounds.top * scale
+            path.transform(
+                Matrix().apply {
+                    translate(dx, dy)
+                    scale(scale, scale)
+                },
+            )
+        }
+        return Outline.Generic(path)
     }
 }

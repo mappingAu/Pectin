@@ -9,12 +9,9 @@ import dev.pectin.browser.ui.newtab.NewTabScreen
 
 @Composable
 fun PectinApp() {
-    var adBlockEnabled by rememberSaveable { mutableStateOf(true) }
     var markExpanded by rememberSaveable { mutableStateOf(false) }
 
     NewTabScreen(
-        adBlockEnabled = adBlockEnabled,
-        onAdBlockChange = { adBlockEnabled = it },
         markExpanded = markExpanded,
         onToggleMark = { markExpanded = !markExpanded },
     )

@@ -233,6 +233,13 @@ sequenceDiagram
   Full/Reduced/Off。
 * 颜色全部走 M3 color roles；形状走 `MaterialTheme.shapes` 与 `MaterialShapes` 的 morph；
   不使用散落的 magic dp（必要的组件尺寸统一在 design system 内）。
+* 字体：Google Sans Flex（OFL）由 `scripts/fetch-fonts.sh` 生成 `opsz=48` 的 Display 家族与
+  `opsz=14` 的 Text 家族；display/headline 使用前者，title/body/label 使用后者。WebView 不注入
+  字体，网页保持站点自身字体（ADR-016）。
+* 动效偏好通过 `LocalMotionLevel` 下发；`MotionLevel.Off` 时跳过逐项入场动画。
+* 新标签页组合：`LargeFlexibleTopAppBar`（横屏紧凑 `TopAppBar`）+ 渐变搜索 + `ButtonGroup`
+  快捷入口 + 径向渐变快捷拨号 orb + `HorizontalFloatingToolbar` + `MaterialShapes` 背景；
+  纯 Compose，零 WebView（ADR-017）。
 * `:core:designsystem` 不依赖浏览器/数据层，可被任何 feature 复用。
 
 ## 8. 测试策略
@@ -245,7 +252,9 @@ sequenceDiagram
 ## 9. 演进顺序
 
 1. 第 1 轮：工程骨架 + Expressive 空壳 + 文档 + 规则资产流水线。
-2. 第 2 轮：真实 WebView 浏览、地址栏、错误分型、多标签、会话恢复。
-3. 第 3 轮：拦截引擎与 cosmetic/scriptlet、站点白名单、计数面板。
-4. 第 4 轮：下载服务、书签/历史、新标签页数据、设置全量。
-5. 第 5 轮：强制暗色、性能与稳定性、无痕、导入导出、发布构建。
+2. 第 2 轮：首页 Expressive 改版（Google Sans、径向渐变 orb、FloatingToolbar/ButtonGroup/
+   MaterialShapes）+ 真机验证 + 字体资产流水线。
+3. 第 3 轮：真实 WebView 浏览、地址栏、错误分型、多标签、会话恢复。
+4. 第 4 轮：拦截引擎与 cosmetic/scriptlet、站点白名单、计数面板。
+5. 第 5 轮：下载服务、书签/历史、新标签页数据、设置全量。
+6. 第 6 轮：强制暗色、性能与稳定性、无痕、导入导出、发布构建。
