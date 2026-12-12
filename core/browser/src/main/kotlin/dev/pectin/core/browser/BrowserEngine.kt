@@ -19,6 +19,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebViewClient
@@ -64,6 +65,7 @@ class BrowserEngine(context: Context) {
     var showCustomViewHandler: ((View, WebChromeClient.CustomViewCallback) -> Unit)? = null
     var hideCustomViewHandler: (() -> Unit)? = null
     var jsDialogHandler: ((WebView, JsDialogRequest) -> Boolean)? = null
+    var permissionRequestHandler: ((PermissionRequest) -> Boolean)? = null
 
     @Volatile
     var requestFilter: RequestFilter? = null
@@ -504,6 +506,9 @@ class BrowserEngine(context: Context) {
         callback: ValueCallback<Array<android.net.Uri>>,
         params: WebChromeClient.FileChooserParams,
     ): Boolean = fileChooserHandler?.invoke(view, callback, params) ?: false
+
+    internal fun handlePermissionRequest(request: PermissionRequest): Boolean =
+        permissionRequestHandler?.invoke(request) ?: false
 
     internal fun handleJsDialog(view: WebView, request: JsDialogRequest): Boolean =
         jsDialogHandler?.invoke(view, request) ?: false

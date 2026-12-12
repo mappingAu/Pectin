@@ -1,6 +1,11 @@
 package dev.pectin.browser.ui
 
 import android.app.Activity
+import androidx.core.content.ContextCompat
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
+import android.webkit.PermissionRequest
+import android.content.pm.PackageManager
+import android.Manifest
 import android.print.PrintAttributes
 import android.print.PrintManager
 import androidx.compose.runtime.DisposableEffect
@@ -104,6 +109,7 @@ fun PectinApp(
     var pendingFileCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
     var fullscreenView by remember { mutableStateOf<View?>(null) }
     var fullscreenCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
+    var permissionRequest by remember { mutableStateOf<PermissionRequest?>(null) }
     val jsDialogs = remember { mutableStateListOf<JsDialogRequest>() }
     var readerContent by remember { mutableStateOf<ReaderContent?>(null) }
 
@@ -140,7 +146,36 @@ fun PectinApp(
         callback.onReceiveValue(uris)
     }
 
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { grants ->
+        val request = permissionRequest
+        permissionRequest = null
+        if (request == null) return@rememberLauncherForActivityResult
+        if (grants.values.all { it }) {
+            request.grant(request.resources)
+        } else {
+            request.deny()
+        }
+    }
+
+    fun permissionsFor(resources: Array<String>): Array<String> {
+        val result = mutableListOf<String>()
+        if (resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) {
+            result += Manifest.permission.CAMERA
+        }
+        if (resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) {
+            result += Manifest.permission.RECORD_AUDIO
+        }
+        return result.toTypedArray()
+    }
+
     DisposableEffect(Unit) {
+        app.browserEngine.permissionRequestHandler = { request ->
+            permissionRequest?.deny()
+            permissionRequest = request
+            true
+        }
         app.browserEngine.fileChooserHandler = { _, callback, params ->
             pendingFileCallback?.onReceiveValue(null)
             pendingFileCallback = callback
@@ -162,6 +197,9 @@ fun PectinApp(
             fullscreenCallback = null
         }
         onDispose {
+            app.browserEngine.permissionRequestHandler = null
+            permissionRequest?.deny()
+            permissionRequest = null
             app.browserEngine.fileChooserHandler = null
             app.browserEngine.showCustomViewHandler = null
             app.browserEngine.hideCustomViewHandler = null
@@ -516,6 +554,43 @@ fun PectinApp(
                 {
                     TextButton(onClick = { finish(false) }) { Text(t("Cancel")) }
                 }
+            },
+        )
+    }
+
+    permissionRequest?.let { request ->
+        val host = active?.url?.let { runCatching { Uri.parse(it).host }.getOrNull() }
+        AlertDialog(
+            onDismissRequest = {
+                request.deny()
+                permissionRequest = null
+            },
+            title = { Text(host?.takeIf { it.isNotBlank() } ?: t("Camera and microphone")) },
+            text = { Text(t("This site wants to use your camera and microphone.")) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val needed = permissionsFor(request.resources)
+                        val missing = needed.filter {
+                            ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED
+                        }
+                        permissionRequest = null
+                        if (missing.isEmpty()) {
+                            request.grant(request.resources)
+                        } else {
+                            permissionRequest = request
+                            permissionLauncher.launch(missing.toTypedArray())
+                        }
+                    },
+                ) { Text(t("Allow")) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        request.deny()
+                        permissionRequest = null
+                    },
+                ) { Text(t("Deny")) }
             },
         )
     }

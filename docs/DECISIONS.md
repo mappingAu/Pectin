@@ -897,6 +897,20 @@
 - **验证**：0.31.0 构建/lint/单测。
 - **P1 状态**：P1 列表（查找/桌面/分享/打印/阅读/每站点/标签栏/标签组/手势/书签文件夹/同步占位）均已实现。
 
+---
+
+## ADR-053 camera/mic permission 请求
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - Manifest 增加 CAMERA/RECORD_AUDIO 权限，并声明 camera/microphone 硬件 required=false。
+  - WebChromeClient.onPermissionRequest → BrowserEngine.permissionRequestHandler。
+  - PectinApp 显示站点级 Compose 提示（host + 允许/拒绝）；允许后再请求 Android runtime permissions，
+    全部授予后 `PermissionRequest.grant(resources)`，否则 deny。
+  - 多请求时先 deny 旧请求；onDispose 统一 deny。
+- **验证**：0.32.0 build/lint/test（真机 getUserMedia 手测待补）。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

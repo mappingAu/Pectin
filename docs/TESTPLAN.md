@@ -441,6 +441,15 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R35-3 | 继承 | null 用全局 | ✅ |
 | R35-4 | P1 全项 | 11 项完成 | ✅ |
 
+## 2j. 第 36 轮 camera/mic 权限（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R36-1 | 站点提示 | host + Allow/Deny | ✅ |
+| R36-2 | runtime | CAMERA/RECORD_AUDIO | ✅ |
+| R36-3 | grant | 全部授予才 grant | ✅ |
+| R36-4 | 构建/单测 | assemble/lint/tests | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

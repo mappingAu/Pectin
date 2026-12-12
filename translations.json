@@ -136,7 +136,11 @@
     "Ungroup": "取消分组",
     "Group name": "分组名称",
     "Group": "分组",
-    "Block ads on this site": "拦截此站点的广告"
+    "Block ads on this site": "拦截此站点的广告",
+    "Camera and microphone": "摄像头和麦克风",
+    "This site wants to use your camera and microphone.": "此站点请求使用你的摄像头和麦克风。",
+    "Allow": "允许",
+    "Deny": "拒绝"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -275,7 +279,11 @@
     "Ungroup": "समूह हटाएँ",
     "Group name": "समूह का नाम",
     "Group": "समूह",
-    "Block ads on this site": "इस साइट पर विज्ञापन ब्लॉक करें"
+    "Block ads on this site": "इस साइट पर विज्ञापन ब्लॉक करें",
+    "Camera and microphone": "कैमरा और माइक्रोफ़ोन",
+    "This site wants to use your camera and microphone.": "यह साइट आपके कैमरा और माइक्रोफ़ोन का उपयोग करना चाहती है।",
+    "Allow": "अनुमति दें",
+    "Deny": "अस्वीकार करें"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -414,7 +422,11 @@
     "Ungroup": "Desagrupar",
     "Group name": "Nombre del grupo",
     "Group": "Agrupar",
-    "Block ads on this site": "Bloquear anuncios en este sitio"
+    "Block ads on this site": "Bloquear anuncios en este sitio",
+    "Camera and microphone": "Cámara y micrófono",
+    "This site wants to use your camera and microphone.": "Este sitio quiere usar tu cámara y micrófono.",
+    "Allow": "Permitir",
+    "Deny": "Denegar"
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -553,7 +565,11 @@
     "Ungroup": "Dégrouper",
     "Group name": "Nom du groupe",
     "Group": "Grouper",
-    "Block ads on this site": "Bloquer les publicités sur ce site"
+    "Block ads on this site": "Bloquer les publicités sur ce site",
+    "Camera and microphone": "Caméra et microphone",
+    "This site wants to use your camera and microphone.": "Ce site souhaite utiliser votre caméra et votre microphone.",
+    "Allow": "Autoriser",
+    "Deny": "Refuser"
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -692,7 +708,11 @@
     "Ungroup": "إلغاء التجميع",
     "Group name": "اسم المجموعة",
     "Group": "تجميع",
-    "Block ads on this site": "حظر الإعلانات على هذا الموقع"
+    "Block ads on this site": "حظر الإعلانات على هذا الموقع",
+    "Camera and microphone": "الكاميرا والميكروفون",
+    "This site wants to use your camera and microphone.": "يريد هذا الموقع استخدام الكاميرا والميكروفون.",
+    "Allow": "السماح",
+    "Deny": "رفض"
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -831,7 +851,11 @@
     "Ungroup": "আনগ্রুপ",
     "Group name": "গ্রুপের নাম",
     "Group": "গ্রুপ",
-    "Block ads on this site": "এই সাইটে বিজ্ঞাপন ব্লক করুন"
+    "Block ads on this site": "এই সাইটে বিজ্ঞাপন ব্লক করুন",
+    "Camera and microphone": "ক্যামেরা ও মাইক্রোফোন",
+    "This site wants to use your camera and microphone.": "এই সাইট আপনার ক্যামেরা ও মাইক্রোফোন ব্যবহার করতে চায়।",
+    "Allow": "অনুমতি দিন",
+    "Deny": "অনুমতি দিন না"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -970,7 +994,11 @@
     "Ungroup": "Desagrupar",
     "Group name": "Nome do grupo",
     "Group": "Agrupar",
-    "Block ads on this site": "Bloquear anúncios neste site"
+    "Block ads on this site": "Bloquear anúncios neste site",
+    "Camera and microphone": "Câmera e microfone",
+    "This site wants to use your camera and microphone.": "Este site quer usar sua câmera e microfone.",
+    "Allow": "Permitir",
+    "Deny": "Negar"
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -1109,7 +1137,11 @@
     "Ungroup": "Разгруппировать",
     "Group name": "Название группы",
     "Group": "Группировать",
-    "Block ads on this site": "Блокировать рекламу на этом сайте"
+    "Block ads on this site": "Блокировать рекламу на этом сайте",
+    "Camera and microphone": "Камера и микрофон",
+    "This site wants to use your camera and microphone.": "Этот сайт хочет использовать камеру и микрофон.",
+    "Allow": "Разрешить",
+    "Deny": "Запретить"
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -1248,6 +1280,10 @@
     "Ungroup": "گروپ ختم کریں",
     "Group name": "گروپ کا نام",
     "Group": "گروپ",
-    "Block ads on this site": "اس سائٹ پر اشتہارات بلاک کریں"
+    "Block ads on this site": "اس سائٹ پر اشتہارات بلاک کریں",
+    "Camera and microphone": "کیمرہ اور مائیکروفون",
+    "This site wants to use your camera and microphone.": "یہ سائٹ آپ کا کیمرہ اور مائیکروفون استعمال کرنا چاہتی ہے۔",
+    "Allow": "اجازت دیں",
+    "Deny": "انکار کریں"
   }
 }

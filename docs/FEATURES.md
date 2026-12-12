@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.31.0-release.apk`（13 MB，org.pectin.wvbrowser，P1 完成） |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.32.0-release.apk`（13 MB，org.pectin.wvbrowser，camera/mic 权限） |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -69,6 +69,7 @@
 | FND-57 | 同步接口占位 | ✅ | SyncService/Noop + Settings Sync 页 Not configured |
 | FND-58 | 书签文件夹 | ✅ | 新建/过滤/添加归类/移动/删除文件夹 |
 | FND-59 | 标签组 | ✅ | 多选 Group/命名/组头/Ungroup/持久化 |
+| FND-60 | Camera/mic 权限 | ✅ | 站点提示 + Android runtime permission + grant/deny |
 | FND-42 | More bump | ✅ | 按压权重 1.18/0.91 + 圆角 spring |
 | FND-43 | More 颜色交换 | ✅ | New tab ↔ Bookmarks container 交换 |
 
@@ -670,6 +671,17 @@
 | More 开关 | ✅ | Block ads on this site |
 | 继承全局 | ✅ | null 覆盖语义 |
 | P1 全项 | ✅ | 11 项均有实现 |
+| 构建/单测 | ✅ | assemble/lint/tests |
+
+---
+
+## 第 36 轮验收记录（camera/mic）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 站点提示 | ✅ | Compose AlertDialog |
+| runtime 权限 | ✅ | RequestMultiplePermissions |
+| grant/deny | ✅ | PermissionRequest.resources |
 | 构建/单测 | ✅ | assemble/lint/tests |
 
 ---

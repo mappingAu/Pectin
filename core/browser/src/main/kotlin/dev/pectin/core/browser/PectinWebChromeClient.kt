@@ -4,6 +4,7 @@ import android.net.Uri
 import android.os.Message
 import android.view.View
 import android.webkit.JsPromptResult
+import android.webkit.PermissionRequest
 import android.webkit.JsResult
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -19,6 +20,12 @@ class PectinWebChromeClient(
 
     override fun onReceivedTitle(view: WebView, title: String?) {
         engine.onTitleReceived(view, title.orEmpty())
+    }
+
+    override fun onPermissionRequest(request: PermissionRequest) {
+        if (!engine.handlePermissionRequest(request)) {
+            request.deny()
+        }
     }
 
     override fun onJsAlert(

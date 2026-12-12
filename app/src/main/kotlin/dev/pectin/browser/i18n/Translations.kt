@@ -141,6 +141,10 @@ internal object Translations {
             "Group name" to "分组名称",
             "Group" to "分组",
             "Block ads on this site" to "拦截此站点的广告",
+            "Camera and microphone" to "摄像头和麦克风",
+            "This site wants to use your camera and microphone." to "此站点请求使用你的摄像头和麦克风。",
+            "Allow" to "允许",
+            "Deny" to "拒绝",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -280,6 +284,10 @@ internal object Translations {
             "Group name" to "समूह का नाम",
             "Group" to "समूह",
             "Block ads on this site" to "इस साइट पर विज्ञापन ब्लॉक करें",
+            "Camera and microphone" to "कैमरा और माइक्रोफ़ोन",
+            "This site wants to use your camera and microphone." to "यह साइट आपके कैमरा और माइक्रोफ़ोन का उपयोग करना चाहती है।",
+            "Allow" to "अनुमति दें",
+            "Deny" to "अस्वीकार करें",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -419,6 +427,10 @@ internal object Translations {
             "Group name" to "Nombre del grupo",
             "Group" to "Agrupar",
             "Block ads on this site" to "Bloquear anuncios en este sitio",
+            "Camera and microphone" to "Cámara y micrófono",
+            "This site wants to use your camera and microphone." to "Este sitio quiere usar tu cámara y micrófono.",
+            "Allow" to "Permitir",
+            "Deny" to "Denegar",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -558,6 +570,10 @@ internal object Translations {
             "Group name" to "Nom du groupe",
             "Group" to "Grouper",
             "Block ads on this site" to "Bloquer les publicités sur ce site",
+            "Camera and microphone" to "Caméra et microphone",
+            "This site wants to use your camera and microphone." to "Ce site souhaite utiliser votre caméra et votre microphone.",
+            "Allow" to "Autoriser",
+            "Deny" to "Refuser",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -697,6 +713,10 @@ internal object Translations {
             "Group name" to "اسم المجموعة",
             "Group" to "تجميع",
             "Block ads on this site" to "حظر الإعلانات على هذا الموقع",
+            "Camera and microphone" to "الكاميرا والميكروفون",
+            "This site wants to use your camera and microphone." to "يريد هذا الموقع استخدام الكاميرا والميكروفون.",
+            "Allow" to "السماح",
+            "Deny" to "رفض",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -836,6 +856,10 @@ internal object Translations {
             "Group name" to "গ্রুপের নাম",
             "Group" to "গ্রুপ",
             "Block ads on this site" to "এই সাইটে বিজ্ঞাপন ব্লক করুন",
+            "Camera and microphone" to "ক্যামেরা ও মাইক্রোফোন",
+            "This site wants to use your camera and microphone." to "এই সাইট আপনার ক্যামেরা ও মাইক্রোফোন ব্যবহার করতে চায়।",
+            "Allow" to "অনুমতি দিন",
+            "Deny" to "অনুমতি দিন না",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -975,6 +999,10 @@ internal object Translations {
             "Group name" to "Nome do grupo",
             "Group" to "Agrupar",
             "Block ads on this site" to "Bloquear anúncios neste site",
+            "Camera and microphone" to "Câmera e microfone",
+            "This site wants to use your camera and microphone." to "Este site quer usar sua câmera e microfone.",
+            "Allow" to "Permitir",
+            "Deny" to "Negar",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -1114,6 +1142,10 @@ internal object Translations {
             "Group name" to "Название группы",
             "Group" to "Группировать",
             "Block ads on this site" to "Блокировать рекламу на этом сайте",
+            "Camera and microphone" to "Камера и микрофон",
+            "This site wants to use your camera and microphone." to "Этот сайт хочет использовать камеру и микрофон.",
+            "Allow" to "Разрешить",
+            "Deny" to "Запретить",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -1253,6 +1285,10 @@ internal object Translations {
             "Group name" to "گروپ کا نام",
             "Group" to "گروپ",
             "Block ads on this site" to "اس سائٹ پر اشتہارات بلاک کریں",
+            "Camera and microphone" to "کیمرہ اور مائیکروفون",
+            "This site wants to use your camera and microphone." to "یہ سائٹ آپ کا کیمرہ اور مائیکروفون استعمال کرنا چاہتی ہے۔",
+            "Allow" to "اجازت دیں",
+            "Deny" to "انکار کریں",
         ),
     )
 }
