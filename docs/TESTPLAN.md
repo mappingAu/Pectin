@@ -398,6 +398,14 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R30-3 | 恢复标签 | restore 前 provider | ✅ |
 | R30-4 | 构建/单测 | assemble/lint/tests | ✅ |
 
+## 2e. 第 31 轮 P1 同步占位（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R31-1 | SyncService | 接口/Noop | ✅ |
+| R31-2 | Settings | Not configured | ✅ |
+| R31-3 | 构建/单测 | assemble/lint/tests | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

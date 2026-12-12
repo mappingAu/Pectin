@@ -121,6 +121,9 @@ internal object Translations {
             "Swipe to switch tabs" to "滑动切换标签页",
             "Swipe the bottom toolbar left or right" to "左右滑动底部工具栏",
             "For this site" to "仅对此站点",
+            "Sync" to "同步",
+            "Not configured" to "未配置",
+            "Sync is not configured in this build." to "此版本尚未配置同步。",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -240,6 +243,9 @@ internal object Translations {
             "Swipe to switch tabs" to "टैब बदलने के लिए स्वाइप करें",
             "Swipe the bottom toolbar left or right" to "नीचे के टूलबार को बाएँ या दाएँ स्वाइप करें",
             "For this site" to "इस साइट के लिए",
+            "Sync" to "सिंक",
+            "Not configured" to "कॉन्फ़िगर नहीं है",
+            "Sync is not configured in this build." to "इस बिल्ड में सिंक कॉन्फ़िगर नहीं है।",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -359,6 +365,9 @@ internal object Translations {
             "Swipe to switch tabs" to "Deslizar para cambiar de pestaña",
             "Swipe the bottom toolbar left or right" to "Desliza la barra inferior a izquierda o derecha",
             "For this site" to "Para este sitio",
+            "Sync" to "Sincronización",
+            "Not configured" to "Sin configurar",
+            "Sync is not configured in this build." to "La sincronización no está configurada en esta compilación.",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -478,6 +487,9 @@ internal object Translations {
             "Swipe to switch tabs" to "Balayer pour changer d’onglet",
             "Swipe the bottom toolbar left or right" to "Balayez la barre inférieure vers la gauche ou la droite",
             "For this site" to "Pour ce site",
+            "Sync" to "Synchronisation",
+            "Not configured" to "Non configurée",
+            "Sync is not configured in this build." to "La synchronisation n’est pas configurée dans cette version.",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -597,6 +609,9 @@ internal object Translations {
             "Swipe to switch tabs" to "اسحب لتبديل علامات التبويب",
             "Swipe the bottom toolbar left or right" to "اسحب شريط الأدوات السفلي لليسار أو لليمين",
             "For this site" to "لهذا الموقع",
+            "Sync" to "المزامنة",
+            "Not configured" to "غير مهيأة",
+            "Sync is not configured in this build." to "المزامنة غير مهيأة في هذا الإصدار.",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -716,6 +731,9 @@ internal object Translations {
             "Swipe to switch tabs" to "ট্যাব বদলাতে স্বাইপ করুন",
             "Swipe the bottom toolbar left or right" to "নিচের টুলবার বাঁয়ে বা ডানে স্বাইপ করুন",
             "For this site" to "এই সাইটের জন্য",
+            "Sync" to "সিঙ্ক",
+            "Not configured" to "কনফিগার করা হয়নি",
+            "Sync is not configured in this build." to "এই বিল্ডে সিঙ্ক কনফিগার করা নেই।",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -835,6 +853,9 @@ internal object Translations {
             "Swipe to switch tabs" to "Deslizar para trocar de aba",
             "Swipe the bottom toolbar left or right" to "Deslize a barra inferior para a esquerda ou direita",
             "For this site" to "Para este site",
+            "Sync" to "Sincronização",
+            "Not configured" to "Não configurada",
+            "Sync is not configured in this build." to "A sincronização não está configurada nesta versão.",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -954,6 +975,9 @@ internal object Translations {
             "Swipe to switch tabs" to "Смахивайте для смены вкладок",
             "Swipe the bottom toolbar left or right" to "Смахивайте нижнюю панель влево или вправо",
             "For this site" to "Для этого сайта",
+            "Sync" to "Синхронизация",
+            "Not configured" to "Не настроена",
+            "Sync is not configured in this build." to "Синхронизация не настроена в этой сборке.",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -1073,6 +1097,9 @@ internal object Translations {
             "Swipe to switch tabs" to "ٹیبز بدلنے کے لیے سوائپ کریں",
             "Swipe the bottom toolbar left or right" to "نیچے کا ٹول بار بائیں یا دائیں سوائپ کریں",
             "For this site" to "صرف اس سائٹ کے لیے",
+            "Sync" to "سنک",
+            "Not configured" to "کنفیگر نہیں",
+            "Sync is not configured in this build." to "اس بلڈ میں سنک کنفیگر نہیں ہے۔",
         ),
     )
 }

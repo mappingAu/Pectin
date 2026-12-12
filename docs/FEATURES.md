@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.26.0-release.apk`（13 MB，org.pectin.wvbrowser，P1 每站点 Desktop） |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.27.0-release.apk`（13 MB，org.pectin.wvbrowser，同步占位） |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -66,6 +66,7 @@
 | FND-54 | 顶部标签栏 | ✅ | 地址栏下方横向标签条；选中/关闭；Settings 开关 |
 | FND-55 | 快捷手势 | ✅ | 底栏左右滑动切换标签；72dp 阈值；Settings 开关 |
 | FND-56 | 每站点设置 | 🚧 | 按 host 持久化 Desktop site；其他覆盖待做 |
+| FND-57 | 同步接口占位 | ✅ | SyncService/Noop + Settings Sync 页 Not configured |
 | FND-42 | More bump | ✅ | 按压权重 1.18/0.91 + 圆角 spring |
 | FND-43 | More 颜色交换 | ✅ | New tab ↔ Bookmarks container 交换 |
 
@@ -612,6 +613,16 @@
 | 每 host 持久化 | ✅ | siteSettings map, schema 9 |
 | loadUrl 应用 | ✅ | provider + UA/viewport |
 | NTP 禁用 | ✅ | desktopSiteAvailable |
+| 构建/单测 | ✅ | assemble/lint/tests |
+
+---
+
+## 第 31 轮验收记录（P1 同步占位）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| SyncService | ✅ | core:data 接口 + Noop |
+| Settings | ✅ | Sync 子页显示 Not configured |
 | 构建/单测 | ✅ | assemble/lint/tests |
 
 ---

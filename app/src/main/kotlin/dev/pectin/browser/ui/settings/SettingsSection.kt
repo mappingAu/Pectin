@@ -5,4 +5,5 @@ enum class SettingsSection {
     Appearance,
     Privacy,
     Advanced,
+    Sync,
 }

@@ -8,6 +8,8 @@ import dev.pectin.core.browser.BrowserEngine
 import dev.pectin.core.data.library.LibraryRepository
 import dev.pectin.core.data.session.SessionRepository
 import dev.pectin.core.data.settings.SettingsRepository
+import dev.pectin.core.data.sync.NoopSyncService
+import dev.pectin.core.data.sync.SyncService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,4 +37,5 @@ class PectinApplication : Application() {
     val adBlocker: AdBlocker by lazy { AdBlocker(this) }
     val libraryRepository: LibraryRepository by lazy { LibraryRepository(this) }
     val downloadRepository: DownloadRepository by lazy { DownloadRepository(this) }
+    val syncService: SyncService by lazy { NoopSyncService() }
 }

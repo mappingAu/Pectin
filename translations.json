@@ -116,7 +116,10 @@
     "Show open tabs below the address bar": "在地址栏下方显示打开的标签页",
     "Swipe to switch tabs": "滑动切换标签页",
     "Swipe the bottom toolbar left or right": "左右滑动底部工具栏",
-    "For this site": "仅对此站点"
+    "For this site": "仅对此站点",
+    "Sync": "同步",
+    "Not configured": "未配置",
+    "Sync is not configured in this build.": "此版本尚未配置同步。"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -235,7 +238,10 @@
     "Show open tabs below the address bar": "पता बार के नीचे खुले टैब दिखाएँ",
     "Swipe to switch tabs": "टैब बदलने के लिए स्वाइप करें",
     "Swipe the bottom toolbar left or right": "नीचे के टूलबार को बाएँ या दाएँ स्वाइप करें",
-    "For this site": "इस साइट के लिए"
+    "For this site": "इस साइट के लिए",
+    "Sync": "सिंक",
+    "Not configured": "कॉन्फ़िगर नहीं है",
+    "Sync is not configured in this build.": "इस बिल्ड में सिंक कॉन्फ़िगर नहीं है।"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -354,7 +360,10 @@
     "Show open tabs below the address bar": "Mostrar pestañas abiertas debajo de la barra de direcciones",
     "Swipe to switch tabs": "Deslizar para cambiar de pestaña",
     "Swipe the bottom toolbar left or right": "Desliza la barra inferior a izquierda o derecha",
-    "For this site": "Para este sitio"
+    "For this site": "Para este sitio",
+    "Sync": "Sincronización",
+    "Not configured": "Sin configurar",
+    "Sync is not configured in this build.": "La sincronización no está configurada en esta compilación."
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -473,7 +482,10 @@
     "Show open tabs below the address bar": "Afficher les onglets ouverts sous la barre d’adresse",
     "Swipe to switch tabs": "Balayer pour changer d’onglet",
     "Swipe the bottom toolbar left or right": "Balayez la barre inférieure vers la gauche ou la droite",
-    "For this site": "Pour ce site"
+    "For this site": "Pour ce site",
+    "Sync": "Synchronisation",
+    "Not configured": "Non configurée",
+    "Sync is not configured in this build.": "La synchronisation n’est pas configurée dans cette version."
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -592,7 +604,10 @@
     "Show open tabs below the address bar": "إظهار علامات التبويب المفتوحة أسفل شريط العنوان",
     "Swipe to switch tabs": "اسحب لتبديل علامات التبويب",
     "Swipe the bottom toolbar left or right": "اسحب شريط الأدوات السفلي لليسار أو لليمين",
-    "For this site": "لهذا الموقع"
+    "For this site": "لهذا الموقع",
+    "Sync": "المزامنة",
+    "Not configured": "غير مهيأة",
+    "Sync is not configured in this build.": "المزامنة غير مهيأة في هذا الإصدار."
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -711,7 +726,10 @@
     "Show open tabs below the address bar": "ঠিকানা বারের নিচে খোলা ট্যাব দেখান",
     "Swipe to switch tabs": "ট্যাব বদলাতে স্বাইপ করুন",
     "Swipe the bottom toolbar left or right": "নিচের টুলবার বাঁয়ে বা ডানে স্বাইপ করুন",
-    "For this site": "এই সাইটের জন্য"
+    "For this site": "এই সাইটের জন্য",
+    "Sync": "সিঙ্ক",
+    "Not configured": "কনফিগার করা হয়নি",
+    "Sync is not configured in this build.": "এই বিল্ডে সিঙ্ক কনফিগার করা নেই।"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -830,7 +848,10 @@
     "Show open tabs below the address bar": "Mostrar abas abertas abaixo da barra de endereço",
     "Swipe to switch tabs": "Deslizar para trocar de aba",
     "Swipe the bottom toolbar left or right": "Deslize a barra inferior para a esquerda ou direita",
-    "For this site": "Para este site"
+    "For this site": "Para este site",
+    "Sync": "Sincronização",
+    "Not configured": "Não configurada",
+    "Sync is not configured in this build.": "A sincronização não está configurada nesta versão."
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -949,7 +970,10 @@
     "Show open tabs below the address bar": "Показывать открытые вкладки под адресной строкой",
     "Swipe to switch tabs": "Смахивайте для смены вкладок",
     "Swipe the bottom toolbar left or right": "Смахивайте нижнюю панель влево или вправо",
-    "For this site": "Для этого сайта"
+    "For this site": "Для этого сайта",
+    "Sync": "Синхронизация",
+    "Not configured": "Не настроена",
+    "Sync is not configured in this build.": "Синхронизация не настроена в этой сборке."
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -1068,6 +1092,9 @@
     "Show open tabs below the address bar": "ایڈریس بار کے نیچے کھلے ٹیبز دکھائیں",
     "Swipe to switch tabs": "ٹیبز بدلنے کے لیے سوائپ کریں",
     "Swipe the bottom toolbar left or right": "نیچے کا ٹول بار بائیں یا دائیں سوائپ کریں",
-    "For this site": "صرف اس سائٹ کے لیے"
+    "For this site": "صرف اس سائٹ کے لیے",
+    "Sync": "سنک",
+    "Not configured": "کنفیگر نہیں",
+    "Sync is not configured in this build.": "اس بلڈ میں سنک کنفیگر نہیں ہے۔"
   }
 }

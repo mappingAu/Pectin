@@ -832,6 +832,18 @@
 - **验证**：0.26.0 构建/lint/单测。
 - **范围**：当前每站点设置仅 Desktop site；adblock/JS 等覆盖待后续。
 
+---
+
+## ADR-048 P1 同步接口占位
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - `core:data` 新增 `SyncService` 接口与 `NoopSyncService`；状态枚举 NotConfigured/Idle/Syncing/Error。
+  - PectinApplication 暴露 `syncService`，当前实现为 Noop；不包含账号/后端。
+  - Settings 首页新增 Sync 行，子页 `SyncSettingsScreen` 显示 “Not configured” 和说明；不提供伪同步按钮。
+- **验证**：0.27.0 构建/lint/单测。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

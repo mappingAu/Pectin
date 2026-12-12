@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -120,6 +121,14 @@ fun SettingsHomeScreen(
                 title = t("Advanced"),
                 summary = t("User agent"),
                 section = SettingsSection.Advanced,
+            ),
+            SettingsHomeEntry(
+                icon = Icons.Outlined.Refresh,
+                iconContainer = colors.secondaryContainer,
+                iconColor = colors.onSecondaryContainer,
+                title = t("Sync"),
+                summary = t("Not configured"),
+                section = SettingsSection.Sync,
             ),
         )
         val needle = query.trim()
@@ -427,6 +436,28 @@ fun AdvancedSettingsScreen(
                         },
                     ) { Text(t("Apply")) }
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SyncSettingsScreen(onBack: () -> Unit) {
+    SettingsSubScaffold(title = t("Sync"), onBack = onBack) {
+        SettingsGroup {
+            Column(modifier = Modifier.padding(18.dp)) {
+                Text(
+                    text = t("Sync is not configured in this build."),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = t("Not configured"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

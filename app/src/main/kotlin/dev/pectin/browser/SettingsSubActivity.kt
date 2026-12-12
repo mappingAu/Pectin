@@ -11,6 +11,7 @@ import dev.pectin.browser.ui.settings.AdvancedSettingsScreen
 import dev.pectin.browser.ui.settings.AppearanceSettingsScreen
 import dev.pectin.browser.ui.settings.BrowsingSettingsScreen
 import dev.pectin.browser.ui.settings.PrivacySettingsScreen
+import dev.pectin.browser.ui.settings.SyncSettingsScreen
 import dev.pectin.browser.ui.settings.SettingsSection
 import dev.pectin.core.data.settings.BrowserSettings
 import dev.pectin.core.designsystem.theme.PectinTheme
@@ -74,6 +75,8 @@ class SettingsSubActivity : ComponentActivity() {
                         },
                         onBack = { finish() },
                     )
+
+                    SettingsSection.Sync -> SyncSettingsScreen(onBack = { finish() })
 
                     SettingsSection.Advanced -> AdvancedSettingsScreen(
                         customUserAgent = settings.customUserAgent,

@@ -49,6 +49,7 @@ progress table (it is the source of truth).
   Russian and Urdu (with per-app locale config), direct custom UA editing, editable Quick dial with
   favicons, centered shortcut labels, and a fully static new-tab page without entrance/press/scroll
   animations or scrim.
+- **Round 31**: P1 sync interface placeholder and Settings Sync page.
 - **Round 30**: P1 per-site desktop override persisted by host.
 - **Round 29**: P1 quick gesture — swipe the bottom toolbar to switch tabs.
 - **Round 28**: P1 top tab bar with select/close and a Settings toggle.
