@@ -28,8 +28,10 @@ progress table (it is the source of truth).
 - **Round 6**: surface-colored loading background (no white flash in dark), bottom toolbar floats over the
   page by default with a reserved-space fallback, address progress shortened inside the capsule, and a
   Settings shell where Quick dial can be enabled (home page is empty when off).
-- Next: downloads, WebChromeClient callbacks, renderer/memory stress, then blocker engine and dark
-  mode; P1 follows.
+- **Round 7**: built-in download service — WebView DownloadListener, Content-Disposition names, RFC 5987,
+  foreground notification, pause/resume with HTTP Range, MediaStore `Download/Pectin`, data URLs and an
+  in-app Downloads screen. Blob downloads and long-press menus remain.
+- Next: WebChromeClient callbacks, blob/long-press downloads, blocker engine and dark mode; P1 follows.
 
 ## Build
 

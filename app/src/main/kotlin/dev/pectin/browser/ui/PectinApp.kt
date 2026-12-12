@@ -34,6 +34,7 @@ import dev.pectin.browser.PectinApplication
 import dev.pectin.browser.ui.browser.BrowserScreen
 import dev.pectin.browser.ui.browser.BrowserViewModel
 import dev.pectin.browser.ui.components.TabsSheet
+import dev.pectin.browser.ui.downloads.DownloadsScreen
 import dev.pectin.browser.ui.library.BookmarksScreen
 import dev.pectin.browser.ui.library.HistoryScreen
 import dev.pectin.browser.ui.library.LibraryRoute
@@ -65,6 +66,7 @@ fun PectinApp(
     var bookmarkTitle by rememberSaveable { mutableStateOf("") }
     val bookmarks by app.libraryRepository.bookmarks.collectAsStateWithLifecycle()
     val history by app.libraryRepository.history.collectAsStateWithLifecycle()
+    val downloads by app.downloadRepository.items.collectAsStateWithLifecycle()
 
     LaunchedEffect(initialUrl, restored) {
         if (restored && initialUrl != null) {
@@ -120,6 +122,14 @@ fun PectinApp(
             )
         }
 
+        LibraryRoute.Downloads -> {
+            DownloadsScreen(
+                repository = app.downloadRepository,
+                items = downloads,
+                onBack = { libraryRoute = null },
+            )
+        }
+
         null -> if (active == null || !active.hasPage) {
             NewTabScreen(
                 quickDialEnabled = settings.quickDialEnabled,
@@ -130,6 +140,7 @@ fun PectinApp(
                 onOpenTabs = { showTabs = true },
                 onOpenBookmarks = { libraryRoute = LibraryRoute.Bookmarks },
                 onOpenHistory = { libraryRoute = LibraryRoute.History },
+                onOpenDownloads = { libraryRoute = LibraryRoute.Downloads },
                 onOpenSettings = { showSettings = true },
             )
         } else {

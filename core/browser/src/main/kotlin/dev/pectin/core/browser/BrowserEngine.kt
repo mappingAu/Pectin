@@ -40,6 +40,9 @@ class BrowserEngine(context: Context) {
     private val _state = MutableStateFlow(BrowserUiState())
     val state: StateFlow<BrowserUiState> = _state.asStateFlow()
 
+    /** App-level download sink; the engine never writes files itself. */
+    var onDownloadRequested: ((DownloadRequest) -> Unit)? = null
+
     private var activeTabId: String? = null
     private var webViewDebugEnabled = false
 
@@ -289,6 +292,22 @@ class BrowserEngine(context: Context) {
         }
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
+        webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, contentLength ->
+            val request = DownloadRequest(
+                url = url,
+                userAgent = userAgent,
+                contentDisposition = contentDisposition,
+                mimeType = mimeType,
+                contentLength = contentLength,
+                sourceUrl = webView.url,
+            )
+            val handler = onDownloadRequested
+            if (handler != null) {
+                handler(request)
+            } else {
+                openExternalUrl(url)
+            }
+        }
     }
 
     internal fun createWindowWebView(): WebView? {

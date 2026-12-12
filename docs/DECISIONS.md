@@ -373,7 +373,8 @@
 - **裁决**：
   - **页面底色**：`BrowserScreen` 把 `MaterialTheme.colorScheme.surface` 传给 WebView
     `setBackgroundColor`（factory 与 update 都设置），Compose 内容区也铺同色。加载期看到主题 surface，
-    不再固定白。若未来 surface 与页面透明背景冲突，回退为暗色黑 / 亮色白（当前未触发）。
+    不再固定白。导航完成（`!isLoading`）后把 WebView 底色切回白色，避免透明页面继承深色 surface 后
+    出现黑字黑底。若未来 surface 与页面透明背景冲突，回退为暗色黑 / 亮色白（当前未触发）。
   - **悬浮底栏**：默认 `floatingToolbar=true`；`Scaffold(contentWindowInsets=0)`，WebView 填满内容区，
     `BrowserToolbar` 用 `align(BottomCenter)+navigationBarsPadding` 叠在页面上。关闭设置后回到
     `bottomBar` 保留空间布局。NTP 不在本次范围（无 WebView）。
@@ -386,6 +387,34 @@
   surface 底色可能与站点自身白底不同，但只影响加载期/透明页，不影响页面完成后的绘制。
 - **验证**：暗色真机加载 `10.255.255.1` 时内容区为 surface 深色；进度条铺满胶囊底部直边；
   悬浮/保留两种模式截图；设置开关持久化；Quick dial off 首页无占位。
+
+---
+
+## ADR-024 内建下载：前台 dataSync 服务 + 私有临时文件 + MediaStore 落地
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：WebView DownloadListener 只给 URL/Content-Disposition/MIME/长度；下载要跨 Activity 生命周期、
+  并发上限、暂停续传、通知、最终文件对用户可见，并且不能在主线程写文件。
+- **裁决**：
+  - `core:browser` 只发出 `DownloadRequest`；`app/download` 的 `DownloadService` 是唯一下载执行者，
+    foreground service type `dataSync`，通知渠道 `downloads`。
+  - 元数据存独立 SQLite `pectin_downloads.db`（`DownloadStore` / `DownloadRepository` StateFlow），
+    下载内容先写应用私有 `files/downloads/<id>.part`。
+  - 完成后再落 MediaStore `Download/Pectin`（API 29+，带 `IS_PENDING`）；API 26–28 回退公共
+    Downloads/Pectin（需 WRITE_EXTERNAL_STORAGE，声明 maxSdk 28）。这样暂停/续传/重试只操作私有
+    临时文件，不产生半可见的 MediaStore 条目。
+  - 并发 3（`MAX_CONCURRENT`）；暂停=先写 PAUSED 再取消 job、保留 `.part`；恢复=按临时文件长度发
+    `Range: bytes=N-`，只接受 206 追加，200 则截断重下；416 提示重试。
+  - 文件名解析支持 quoted `filename=` 与 RFC 5987 `filename*=UTF-8''`，经过 `/`、`\`、控制字符
+    清理；MIME 扩展名用内置映射，避免 JVM 单测依赖 Android `MimeTypeMap`。
+  - 失败保留 `.part`，状态 FAILED + 可读错误；通知只在有 RUNNING/QUEUED 时保持 foreground，
+    队列结束后 `stopForeground`/`stopSelf`。
+- **代价 / 当前缺口**：`blob:` 下载尚未实现（需要页面 JS 桥分块）；长按图片/链接菜单未接；
+  并发 3、重试、取消和跨进程服务重启仍待补测；`sample.bin` 早期的 0 B 元数据是临时文件被删后
+  取长度导致的 bug，已改为在 finalize 前记录字节数。
+- **验证**：本地 HTTP 服务经 `adb reverse`；Content-Disposition 1.5 MB、8 MB 慢速暂停/恢复（206）、
+  UTF-8 文件名、data URL、完成 Open、MediaStore `Download/Pectin` 文件；通知 `id=2101` 持续显示。
 
 ## 后续待决（不阻塞当前轮次）
 

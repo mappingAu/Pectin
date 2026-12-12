@@ -137,6 +137,7 @@ fun NewTabScreen(
     onOpenTabs: () -> Unit,
     onOpenBookmarks: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenDownloads: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -255,7 +256,7 @@ fun NewTabScreen(
                         ShortcutButtonGroup(
                             onBookmarks = onOpenBookmarks,
                             onHistory = onOpenHistory,
-                            onDownloads = { preview("Downloads arrive with the download service.") },
+                            onDownloads = onOpenDownloads,
                         )
                     }
                 }

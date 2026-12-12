@@ -99,6 +99,10 @@ fun BrowserScreen(
     val addressFocusRequester = remember { FocusRequester() }
 
     val pageBackground = MaterialTheme.colorScheme.surface
+    // Surface only while a navigation is in flight. Once the page is loaded,
+    // WebView's default white canvas is restored so transparent pages keep
+    // readable black text instead of inheriting the dark surface.
+    val webViewBackground = if (tab.isLoading) pageBackground else Color.White
     Scaffold(
         containerColor = pageBackground,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -135,9 +139,9 @@ fun BrowserScreen(
         ) {
             androidx.compose.runtime.key(tab.id) {
                 AndroidView(
-                    factory = { webViewProvider(tab.id).apply { setBackgroundColor(pageBackground.toArgb()) } },
+                    factory = { webViewProvider(tab.id).apply { setBackgroundColor(webViewBackground.toArgb()) } },
                     modifier = Modifier.fillMaxSize(),
-                    update = { it.setBackgroundColor(pageBackground.toArgb()) },
+                    update = { it.setBackgroundColor(webViewBackground.toArgb()) },
                 )
             }
             AnimatedVisibility(

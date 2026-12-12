@@ -70,6 +70,7 @@ import java.util.Locale
 enum class LibraryRoute {
     Bookmarks,
     History,
+    Downloads,
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

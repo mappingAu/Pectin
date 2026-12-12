@@ -143,6 +143,24 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R6-7 | 设置持久化 | force-stop/relaunch 后开关保持 | ✅ `r6-persist-ntp.png` / `r6-persist-browser.png` |
 | R6-8 | 构建/单测 | assembleDebug/lint/22 项单测 | ✅ |
 
+## 1g. 第 7 轮内建下载验收（2026-12-12）
+
+本地测试服务：`scripts/download-test-server.py`，设备经 `adb reverse tcp:8000 tcp:8000`
+访问 `http://127.0.0.1:8000/download.html`。
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R7-1 | DownloadListener | 点击 attachment 链接触发 FGS | ✅ `r7-download-page2.png` |
+| R7-2 | Content-Disposition | 文件名取 header | ✅ sample/slow/测试.txt |
+| R7-3 | 并发/通知 | 通知 id 2101 持续更新 | ✅ `dumpsys notification` |
+| R7-4 | 暂停 | 状态 Paused，私有 .part 保留 | ✅ `r7-downloads-paused2.png` |
+| R7-5 | 续传 | Range 206，临时文件追加 | ✅ 服务端 206；8.0 MB 完成 |
+| R7-6 | MediaStore | Download/Pectin 文件可见 | ✅ `adb shell ls` |
+| R7-7 | data URL | base64 内容落盘 | ✅ download.txt 20 B |
+| R7-8 | Open | 系统查看器 | ✅ ResolverActivity |
+| R7-9 | 构建/单测 | app 5 项 + 既有单测 | ✅ assemble/lint |
+| R7-10 | blob/长按/并发/重试/取消 | 剩余 D 项 | ❌ 未做/未压测 |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
@@ -250,3 +268,4 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | 2026-12-12 | 0.4.0 第 4 轮 | agent | 通过 R4-1…R4-10；R4-11/R4-12 未做 | 真机 Android 17 实页/标签/会话/错误/旋转；DNS wildcard 限制记录 |
 | 2026-12-12 | 0.5.0 第 5 轮 | agent | 通过 R5-1…R5-9；R5-10 待实测 | 书签/历史 SQLite、Netscape 导出导入、日期区间选择器真机通过 |
 | 2026-12-12 | 0.6.1 第 6 轮 | agent | R6-1…R6-7 通过 | 暗色加载/悬浮底栏/满直边进度/设置 Quick dial + 跨进程持久化真机通过 |
+| 2026-12-12 | 0.7.0 第 7 轮 | agent | R7-1…R7-9 通过；R7-10 未做 | 内建下载服务、MediaStore、暂停/续传、通知、data URL |

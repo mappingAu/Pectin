@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 6.1 轮：加载条铺满胶囊直边）
+最后更新：2026-12-12（第 7 轮：内建下载服务）
 
 ---
 
@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.6.1-debug.apk`（17.5 MB，含规则/字体/设置/浏览核心/书签历史/暗色加载/悬浮底栏/满直边进度）；`sha256=5670df2f…a2af93` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.7.0-debug.apk`（17.6 MB，含下载服务/暗色加载/悬浮底栏/书签历史）；`sha256=733527f5…8cb7c6` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -26,6 +26,7 @@
 | FND-12 | 书签/历史 SQLite + Repository | ✅ | 手写 DAO/Room-shaped Repository；书签唯一 URL upsert；历史按 visited_at 索引；StateFlow 更新 |
 | FND-13 | Netscape HTML 导入导出 | ✅ | `BookmarkHtmlCodec` 3 项单测；真机导出 `pectin-bookmarks.html` 后导入 2 条成功 |
 | FND-14 | Settings 壳 + 持久化开关 | ✅ | Quick dial / Floating toolbar 两个开关；DataStore schema 2 迁移；关闭 Quick dial 首页零占位 |
+| FND-15 | 内建下载服务 | ✅ | `DownloadService` + DownloadRepository/Store + DownloadsScreen；WebView DownloadListener 入队；MediaStore 落地 |
 
 ---
 
@@ -81,17 +82,17 @@
 
 | ID | 功能 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
-| D1 | 识别 `Content-Disposition` | ❌ | 下载文件名取 header，而非 URL |
-| D2 | `blob:` 下载 | ❌ | 分块桥接，大文件不 OOM |
+| D1 | 识别 `Content-Disposition` | ✅ | quoted + RFC 5987 解析；本地 1.5 MB/慢速 8 MB 文件名正确 |
+| D2 | `blob:` 下载 | ❌ | 仍需页面 JS 桥分块；当前会失败并提示 |
 | D3 | `data:` 下载 | ❌ | 文件名/类型推断正确 |
-| D4 | `magnet:` 交给外部 | ❌ | 不崩溃；无处理器时提示 |
-| D5 | 长按图片/链接下载 | ❌ | 上下文菜单触发入队 |
-| D6 | 下载队列并发上限 3 | ❌ | 同时入队 5 个，活跃数 ≤ 3 |
-| D7 | 暂停/续传/重试/取消 | ❌ | 续传字节数从断点继续；服务重启后恢复 |
-| D8 | 进度通知（可折叠） | ❌ | 通知随进度更新且不刷屏 |
-| D9 | 完成后点击打开 | ❌ | 调起系统查看器 |
-| D10 | 保存到 `Download/Pectin` | ❌ | API 29+ 走 MediaStore，文件可见 |
-| D11 | 失败原因可读 | ❌ | 网络/存储/HTTP/文件名非法分型展示 |
+| D4 | `magnet:` 交给外部 | 🚧 | 现有 shouldOverride 走系统 VIEW；未做无处理器提示 |
+| D5 | 长按图片/链接下载 | ❌ | WebView 长按菜单尚未接 |
+| D6 | 下载队列并发上限 3 | 🚧 | 服务 `MAX_CONCURRENT=3` 已实现；未同时入队 5 个压测 |
+| D7 | 暂停/续传/重试/取消 | 🚧 | 暂停/恢复实测：8 MB 从 ~50% Range 206 续传完成；重试/取消/服务重启待补测 |
+| D8 | 进度通知（可折叠） | ✅ | foreground `downloads` 通知 id 2101，进度/聚合文本；`dumpsys notification` 验证 |
+| D9 | 完成后点击打开 | ✅ | `测试.txt` Open 调起系统 ResolverActivity |
+| D10 | 保存到 `Download/Pectin` | ✅ | 真机 `/sdcard/Download/Pectin/sample.bin`、`测试.txt`、`slow (1).bin` 可见 |
+| D11 | 失败原因可读 | 🚧 | HTTP/网络/存储 IOException 映射到 UI；404 端到端未复现 |
 
 ---
 
@@ -147,11 +148,11 @@
 
 | ID | 分组 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
-| H1 | 外观：主题/动态色/强调色/强制暗色/工具栏位置/标签栏样式/字体/缩放/动效/触感 | 🚧 | 设置页已上线 Quick dial 与 Floating toolbar 两项并持久化；主题/强制暗色/字体/动效等待做 |
+| H1 | 外观：主题/动态色/强调色/强制暗色/工具栏位置/标签栏样式/字体/缩放/动效/触感 | 🚧 | 设置页已上线 Quick dial 与 Floating toolbar；主题/强制暗色/字体/动效等待做 |
 | H2 | 隐私与安全：隐身入口/退出清数据/第三方 Cookie/DNT/DoH/安全浏览/剪贴板/截图限制/JS/弹窗 | ❌ | 每项有默认值与说明 |
 | H3 | 广告拦截：总开关/列表管理/自定义规则/白名单/计数/日志导出 | ❌ | 见 E 组 |
 | H4 | 搜索：引擎/快捷切换/建议/新标签行为 | ❌ | 自定义 `%s` 模板校验 |
-| H5 | 下载：位置/Wi-Fi/并发数/通知/外部下载器 | ❌ | 并发数改变实时生效 |
+| H5 | 下载：位置/Wi-Fi/并发数/通知/外部下载器 | 🚧 | 服务默认并发 3、通知/位置已定；设置项待接 |
 | H6 | 高级：UA/WebView 调试/站点数据管理/实验 flag/配置导入导出 | ❌ | 导入非法配置不崩溃 |
 | H7 | 关于：版本/开源许可/规则来源/反馈 | ❌ | 许可列表自动生成 |
 
@@ -260,6 +261,25 @@
 | 开关持久化 | ✅ | force-stop/relaunch 后 Quick dial 仍关、Floating toolbar 仍开：`r6-persist-ntp.png` / `r6-persist-browser.png` |
 | 构建/静态检查 | ✅ | assembleDebug ✅ / lintDebug ✅ / 单测 22/22（browser 10、data 9、adblock 3） |
 | 真机 | ✅ | Android 17 / 1440×3200，暗色主题 |
+
+---
+
+## 第 7 轮验收记录（内建下载）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| WebView → 下载 | ✅ | 本地测试页 `sample.bin` 触发 service：`artifacts/r7-download-page2.png` |
+| Content-Disposition | ✅ | `sample.bin` 1.5 MB；`slow.bin` 8 MB；UTF-8 `测试.txt` |
+| data URL | ✅ | base64 落盘 `download.txt` 20 B |
+| 并发/通知 | ✅ | foreground notification id 2101（`dumpsys notification`）；进度/聚合 |
+| 暂停 | ✅ | `r7-downloads-paused2.png`，`.part` 保留 |
+| 续传 | ✅ | 恢复后服务端收到 `206`，8.0 MB 完成（`r7-downloads-completed2.png`） |
+| 完成列表 | ✅ | `r7-downloads-list.png`（download.txt/测试.txt/slow.bin） |
+| Open | ✅ | 系统 ResolverActivity 打开 `测试.txt`（`r7-open-file.png`） |
+| 构建/单测 | ✅ | assembleDebug ✅ / lintDebug ✅ / 27/27（新增 app 5 项 DownloadNaming） |
+| 真机 | ✅ | 23117RK66C / Android 17；MediaStore `Download/Pectin` |
+
+> 未完成：D2 blob、D5 长按菜单、D6 并发压测、D7 重试/取消/服务重启、D11 404 端到端。
 
 ---
 
