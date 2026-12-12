@@ -39,9 +39,10 @@ graph TD
     designsystem --> common
 ```
 
-已落地 `:app`、`:core:designsystem`、`:core:adblock`、`:core:data`。`:core:data` 目前承载
-DataStore 设置仓库（`quickDialEnabled` 默认 false，ADR-018），后续加入 Room 历史/书签/下载。
-`browser` / `common` 在后续轮次按上图的契约拆出，避免一次性铺 8 个空模块。
+已落地 `:app`、`:core:designsystem`、`:core:adblock`、`:core:data`、`:core:browser`。
+`:core:data` 承载 DataStore 设置（`quickDialEnabled` 默认 false，ADR-018）与会话快照；`:core:browser`
+承载 `BrowserEngine`（每 tab 一个 WebView 的生命周期）、`UrlClassifier`、错误分型与 WebView client。
+`:core:common` 尚未拆出；`app` 依赖 `browser`/`data`/`designsystem`。
 
 ### 2.1 包结构（目标态）
 
@@ -59,14 +60,15 @@ dev.pectin.browser
 └── di/                           # 手工构造的依赖图（无 Hilt，编译期零反射）
 
 dev.pectin.core.browser
-├── TabManager.kt                 # 标签生命周期与 WebView 池
-├── BrowserTab.kt                 # 不可变 UI 状态 + 内部 WebView 引用
-├── WebViewEngine.kt              # 全局 WebSettings / 多窗口 / 权限
-├── PectinWebViewClient.kt        # 请求拦截、错误分型、SSL
-├── PectinWebChromeClient.kt      # 进度、标题、图标、文件选择、全屏、JS 弹窗
-├── darkmode/                     # algorithmic darkening + CSS fallback
-├── findinpage/                   # 页内查找
-└── download/                     # 下载嗅探与前台下载服务
+├── BrowserEngine.kt              # 已实现：tab 生命周期、WebView 池、会话/内存策略
+├── BrowserTabState.kt            # 不可变 UI 状态
+├── UrlClassifier.kt              # 已实现：URL/搜索判别（单测）
+├── PageError.kt                  # 已实现：错误分型映射（单测）
+├── PectinWebViewClient.kt        # 已实现：错误、SSL、外链、渲染器
+├── PectinWebChromeClient.kt      # 已实现：进度/标题/window.open；其余待接
+├── darkmode/                     # P0 后续
+├── findinpage/                   # P1
+└── download/                     # P0 后续
 
 dev.pectin.core.adblock
 ├── FilterManifest.kt             # assets 清单（已有）
@@ -83,7 +85,10 @@ dev.pectin.core.data
 
 ## 3. 数据流
 
-### 3.1 一次地址栏导航
+### 3.1 一次地址栏导航（v0.4 已实现）
+
+NTP 搜索框与 Browser 地址栏都调用 `BrowserViewModel.navigate` → `BrowserEngine.navigate`；
+`UrlClassifier` 产出 URL 或搜索 URL；空 tab 会懒创建 WebView。
 
 ```mermaid
 sequenceDiagram
@@ -162,7 +167,7 @@ DataStore 使用 kotlinx.serialization JSON 序列化**整个对象**，带 `sch
 
 ## 4. WebView 生命周期时序
 
-### 4.1 创建与挂载
+### 4.1 创建与挂载（v0.4 已实现）
 
 ```mermaid
 sequenceDiagram
@@ -247,9 +252,10 @@ sequenceDiagram
 
 ## 8. 测试策略
 
-* JVM 单元测试：URL 分类、规则解析/匹配、书签 HTML 编解码、下载状态机。
-* Robolectric（后续）：DataStore 迁移、ViewModel 状态机。
-* 仪器测试（后续）：WebView 加载、标签切换不重建。
+* JVM 单元测试：URL 分类、错误分型、设置/会话序列化、规则解析/匹配（后续）、书签编解码（后续）。
+  当前 17 项：`core:browser` 10、`core:data` 4、`core:adblock` 3。
+* 真机手测（已验证）：WebView 加载、地址栏 Go、标签新建/切换/关闭、会话恢复、错误页、旋转。
+* 后续：Robolectric 设置迁移、仪器测试 WebView 生命周期/10 tab 压力。
 * 手测清单：`docs/TESTPLAN.md`，每轮按清单跑并记录。
 
 ## 9. 演进顺序
@@ -258,8 +264,8 @@ sequenceDiagram
 2. 第 2 轮：首页 Expressive 改版（Google Sans、径向渐变 orb、FloatingToolbar/ButtonGroup/
    MaterialShapes）+ 真机验证 + 字体资产流水线。
 3. 第 3 轮：Quick dial 默认关闭 + DataStore 设置 + 无字母 launcher 图标 + 更多动效。
-4. 第 4 轮：真实 WebView 浏览、地址栏、错误分型、多标签、会话恢复。
-5. 第 5 轮：拦截引擎与 cosmetic/scriptlet、站点白名单、计数面板。
-6. 第 6 轮：下载服务、书签/历史、新标签页数据、设置全量。
-7. 第 7 轮：强制暗色、性能与稳定性、无痕、导入导出、发布构建。
+4. 第 4 轮：真实 WebView 浏览、地址栏、错误分型、多标签、会话恢复（本轮）。
+5. 第 5 轮：书签/历史 Room + 下载器 + WebChromeClient 全回调 + 渲染器/内存压力。
+6. 第 6 轮：拦截引擎与 cosmetic/scriptlet、站点白名单、计数面板。
+7. 第 7 轮：强制暗色、设置全量、无痕、导入导出。
 8. 之后：P1（页内查找、桌面版、分享/PDF/打印、阅读模式、每站点设置、标签栏/手势、书签文件夹、同步占位）。

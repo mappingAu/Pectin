@@ -81,6 +81,33 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R3-8 | 构建/静态检查 | assembleDebug、lint、单测 | ✅ 5/5 |
 | R3-9 | 真机 | 默认 off，冷启动 < 1 s | ✅ 759 ms |
 
+## 1d. 第 4 轮真实浏览核心验收（2026-12-12）
+
+设备：`90313d3`（23117RK66C / Android 17 / 1440×3200）+ `emulator-5554`（API 36）。
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R4-1 | 深链加载真实页面 | VIEW https://example.com 打开并渲染 | ✅ `artifacts/r4-example.png` |
+| R4-2 | NTP 搜索导航 | 输入 example.org，IME Go | ✅ `artifacts/r4-search-nav.png` |
+| R4-3 | 地址栏替换/Go | 全选替换，地址栏 Go，键盘收起 | ✅ `artifacts/r4-go-button.png` |
+| R4-4 | 多标签新建 | TabsSheet New tab + NTP | ✅ 2 tabs `r4-tabs-two.png` |
+| R4-5 | 标签切换 | 选 example.com tab 不崩溃 | ✅ `r4-tab-switched2.png` |
+| R4-6 | 关闭标签 | 关闭后剩 1 tab | ✅ `r4-tab-closed.png` |
+| R4-7 | 会话恢复 | force-stop/relaunch 恢复页面 | ✅ `r4-restore.png` |
+| R4-8 | 错误页 | 连接失败显示 Compose 错误页 + Try again | ✅ `r4-error-page.png` |
+| R4-9 | 旋转 | 横屏 WebView/URL/tab 保持 | ✅ `r4-rotate.png` |
+| R4-10 | 构建/静态检查 | assembleDebug、lint、单测 | ✅ 17/17（browser 10、data 4、adblock 3） |
+| R4-11 | 10 tab / renderer / 30 min 后台 | 压力与恢复 | ❌ 未测（下轮） |
+| R4-12 | 下载/书签/拦截/暗色/设置 | P0 余项 | ❌ 未做 |
+
+已知限制：
+
+- 本网络对 `.invalid` 域名做 wildcard 解析，WebView 报 `ERR_CONNECTION_CLOSED`，因此 DNS 分型在真机
+  只能显示通用连接错误；代码在真实 NXDOMAIN 时会后台复核升级为 DNS 页。
+- 地址栏使用 `TextFieldValue` 在选择后下一帧全选；若用硬件 Enter 而非 IME Go，部分 IME 不触发 `onGo`，
+  地址栏右侧 Go 按钮始终可用。
+- WebChromeClient 的文件选择、JS 弹窗、全屏、权限请求尚未接入，接 P0-I2。
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
@@ -185,3 +212,4 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | 2026-12-12 | 规则资产 | agent | 通过 | `scripts/fetch-filters.sh --update` → 8 列表 / 5.50 MiB；重新 `--verify` 通过 |
 | 2026-12-12 | 0.2.0 第 2 轮 | agent | 通过（R2-1…R2-10、R2-12） | 真机 90313d3 Android 17 深色 + 模拟器浅/深色；R2-11 待 WebView |
 | 2026-12-12 | 0.3.0 第 3 轮 | agent | 通过（R3-1…R3-9） | 真机默认 off；DataStore 持久化双向验证；launcher 图标已更新 |
+| 2026-12-12 | 0.4.0 第 4 轮 | agent | 通过 R4-1…R4-10；R4-11/R4-12 未做 | 真机 Android 17 实页/标签/会话/错误/旋转；DNS wildcard 限制记录 |

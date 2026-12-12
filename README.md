@@ -20,7 +20,11 @@ progress table (it is the source of truth).
 - **Round 3**: Quick dial now defaults off with a DataStore-backed opt-in, the launcher icon is a
   letter-free gradient mark, and the new tab gains ambient/press/spring motion. `:core:data` now
   owns settings.
-- Next: the real WebView browser core (tabs, address bar, errors, session restore), then P1.
+- **Round 4**: real WebView browsing core — per-tab WebViews, editable address bar with URL/search
+  classification, tabs sheet (new/switch/close), Compose error pages, session restore, deep links,
+  rotation-safe WebViews. Verified on a physical Android 17 device.
+- Next: bookmarks/history, downloads, WebChromeClient callbacks, renderer/memory stress, then blocker
+  engine and dark mode; P1 follows.
 
 ## Build
 
@@ -45,7 +49,8 @@ Requirements:
 :app                  app shell, Compose UI, navigation, manual DI
 :core:designsystem    MaterialExpressiveTheme, Google Sans Flex, motion, shared components
 :core:adblock         filter asset manifest (+ engine in later rounds)
-:core:data            DataStore settings (+ Room in later rounds)
+:core:browser         WebView engine, tabs, URL classifier, error pages
+:core:data            DataStore settings/session (+ Room in later rounds)
 ```
 
 Target module graph (see `docs/ARCHITECTURE.md`) adds `:core:browser`,

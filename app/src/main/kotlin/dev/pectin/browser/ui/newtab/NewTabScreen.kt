@@ -18,6 +18,9 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -89,16 +92,24 @@ import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.graphics.shapes.Morph
+import dev.pectin.browser.ui.components.BrowserToolbar
 import dev.pectin.core.designsystem.component.MorphingMark
 import dev.pectin.core.designsystem.component.pectinOrbBrush
 import dev.pectin.core.designsystem.component.pectinOrbContentColor
@@ -128,6 +139,9 @@ fun NewTabScreen(
     onQuickDialEnabledChange: (Boolean) -> Unit,
     markExpanded: Boolean,
     onToggleMark: () -> Unit,
+    tabCount: Int,
+    onNavigate: (String) -> Unit,
+    onOpenTabs: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -135,6 +149,8 @@ fun NewTabScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val listState = rememberLazyListState()
     var contentVisible by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    val searchFocusRequester = remember { FocusRequester() }
 
     LaunchedEffect(Unit) { contentVisible = true }
 
@@ -170,8 +186,15 @@ fun NewTabScreen(
                         .padding(horizontal = 20.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    BrowserFloatingToolbar(
-                        onAction = { action -> preview("$action arrives with the browser core.") },
+                    BrowserToolbar(
+                        tabCount = tabCount,
+                        canGoBack = false,
+                        canGoForward = false,
+                        onBack = {},
+                        onForward = {},
+                        onHome = {},
+                        onSearch = { searchFocusRequester.requestFocus() },
+                        onTabs = onOpenTabs,
                     )
                 }
             },
@@ -209,7 +232,15 @@ fun NewTabScreen(
                                 initialOffsetY = { it / 8 },
                             ),
                     ) {
-                        ExpressiveSearchField(onClick = { preview("The address bar lands with the browser core.") })
+                        ExpressiveSearchField(
+                            query = searchQuery,
+                            onQueryChange = { searchQuery = it },
+                            onSubmit = {
+                                val query = searchQuery.trim()
+                                if (query.isNotEmpty()) onNavigate(query)
+                            },
+                            focusRequester = searchFocusRequester,
+                        )
                     }
                 }
 
@@ -265,7 +296,7 @@ fun NewTabScreen(
                         ) { enabled ->
                             if (enabled) {
                                 QuickDialSection(
-                                    onOpen = { site -> preview("${site.label} opens with the browser core.") },
+                                    onOpen = { site -> onNavigate(site.url) },
                                     animate = motionLevel != MotionLevel.Off,
                                     onDisable = { onQuickDialEnabledChange(false) },
                                 )
@@ -450,7 +481,12 @@ private fun DecorativeBackdrop(
 }
 
 @Composable
-private fun ExpressiveSearchField(onClick: () -> Unit) {
+private fun ExpressiveSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+    focusRequester: FocusRequester,
+) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val corner by animateFloatAsState(
@@ -469,7 +505,14 @@ private fun ExpressiveSearchField(onClick: () -> Unit) {
         label = "search-arrow-rotation",
     )
     val shape = RoundedCornerShape(corner.dp)
-    val indication = LocalIndication.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val submit = {
+        keyboard?.hide()
+        focusManager.clearFocus()
+        onSubmit()
+    }
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -488,11 +531,6 @@ private fun ExpressiveSearchField(onClick: () -> Unit) {
                     ),
                 ),
             )
-            .clickable(
-                interactionSource = interactionSource,
-                indication = indication,
-                onClick = onClick,
-            )
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -504,15 +542,48 @@ private fun ExpressiveSearchField(onClick: () -> Unit) {
                 imageVector = Icons.Outlined.Search,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier
+                    .size(24.dp)
+                    .clickable { focusRequester.requestFocus() },
             )
             Spacer(Modifier.width(14.dp))
-            Text(
-                text = "Search or type a URL",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.weight(1f))
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp)
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                    ) { focusRequester.requestFocus() },
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (query.isEmpty()) {
+                    Text(
+                        text = "Search or type a URL",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        color = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    singleLine = true,
+                    interactionSource = interactionSource,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Uri,
+                        imeAction = ImeAction.Go,
+                    ),
+                    keyboardActions = KeyboardActions(onGo = { submit() }),
+                )
+            }
+            Spacer(Modifier.width(10.dp))
             Box(
                 modifier = Modifier
                     .size(42.dp)
@@ -525,12 +596,13 @@ private fun ExpressiveSearchField(onClick: () -> Unit) {
                                 MaterialTheme.colorScheme.tertiary,
                             ),
                         ),
-                    ),
+                    )
+                    .clickable(onClick = submit),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
-                    contentDescription = null,
+                    contentDescription = "Search",
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(20.dp),
                 )
@@ -763,71 +835,6 @@ private fun QuickDialOrb(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun BrowserFloatingToolbar(onAction: (String) -> Unit) {
-    val colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors()
-    HorizontalFloatingToolbar(
-        expanded = true,
-        colors = colors,
-        floatingActionButton = {
-            FloatingToolbarDefaults.VibrantFloatingActionButton(
-                onClick = { onAction("Tabs") },
-            ) {
-                Text(
-                    text = "1",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontFamily = GoogleSansDisplay,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                    color = colors.fabContentColor,
-                )
-            }
-        },
-    ) {
-        ToolbarAction(
-            Icons.AutoMirrored.Outlined.ArrowBack,
-            "Back",
-            contentColor = colors.toolbarContentColor,
-            enabled = false,
-        )
-        ToolbarAction(
-            Icons.AutoMirrored.Outlined.ArrowForward,
-            "Forward",
-            contentColor = colors.toolbarContentColor,
-            enabled = false,
-        )
-        ToolbarAction(
-            Icons.Outlined.Home,
-            "Home",
-            contentColor = colors.toolbarContentColor,
-        ) { onAction("Home") }
-        ToolbarAction(
-            Icons.Outlined.Search,
-            "Search",
-            contentColor = colors.toolbarContentColor,
-        ) { onAction("Search") }
-    }
-}
-
-@Composable
-private fun ToolbarAction(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    contentColor: Color,
-    enabled: Boolean = true,
-    onClick: () -> Unit = {},
-) {
-    IconButton(onClick = onClick, enabled = enabled) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = if (enabled) contentColor else contentColor.copy(alpha = 0.38f),
-            modifier = Modifier.size(24.dp),
         )
     }
 }

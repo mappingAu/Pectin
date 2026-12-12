@@ -1,0 +1,526 @@
+package dev.pectin.core.browser
+
+import android.content.ActivityNotFoundException
+import android.content.ComponentCallbacks2
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.Uri
+import android.webkit.CookieManager
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.net.InetAddress
+import java.util.UUID
+
+/**
+ * Owns every WebView and tab. Must be created and driven on the main thread.
+ *
+ * Compose only receives immutable [BrowserUiState]; WebView instances are
+ * handed to AndroidView factories and never recreated on recomposition.
+ */
+class BrowserEngine(context: Context) {
+    private val appContext: Context = context.applicationContext
+    private val records = LinkedHashMap<String, TabRecord>()
+    private val webViewToTab = HashMap<WebView, String>()
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val _state = MutableStateFlow(BrowserUiState())
+    val state: StateFlow<BrowserUiState> = _state.asStateFlow()
+
+    private var activeTabId: String? = null
+    private var webViewDebugEnabled = false
+
+    init {
+        newTab()
+    }
+
+    // ---------------------------------------------------------------- tabs
+
+    fun newTab(
+        url: String? = null,
+        select: Boolean = true,
+    ): String {
+        val id = UUID.randomUUID().toString()
+        records[id] = TabRecord(id = id)
+        if (select) activeTabId = id
+        if (!url.isNullOrBlank()) {
+            val target = UrlClassifier.resolve(url) ?: url
+            loadUrl(records.getValue(id), target)
+            if (url.isNotBlank()) records.getValue(id).url = target
+        }
+        emit()
+        return id
+    }
+
+    fun selectTab(tabId: String) {
+        val record = records[tabId] ?: return
+        activeTabId = tabId
+        if (record.hasPage && record.webView == null) {
+            loadUrl(record, record.url)
+        } else {
+            emit()
+        }
+    }
+
+    fun closeTab(tabId: String) {
+        val record = records[tabId] ?: return
+        destroyWebView(record)
+        val ordered = records.values.toList()
+        val index = ordered.indexOfFirst { it.id == tabId }
+        records.remove(tabId)
+        if (activeTabId == tabId) {
+            activeTabId = when {
+                records.isEmpty() -> null
+                index <= 0 -> records.keys.first()
+                else -> ordered.getOrNull(index - 1)?.id ?: records.keys.first()
+            }
+        }
+        if (records.isEmpty()) {
+            newTab(select = true)
+        } else {
+            activeTabId?.let { id ->
+                val next = records[id]
+                if (next != null && next.hasPage && next.webView == null) {
+                    loadUrl(next, next.url)
+                }
+            }
+            emit()
+        }
+    }
+
+    fun closeAllTabs() {
+        records.values.toList().forEach { destroyWebView(it) }
+        records.clear()
+        webViewToTab.clear()
+        activeTabId = null
+        newTab(select = true)
+    }
+
+    fun showHome() {
+        newTab(select = true)
+    }
+
+    // ------------------------------------------------------------ navigation
+
+    fun navigate(
+        tabId: String,
+        input: String,
+        searchTemplate: String = UrlClassifier.DEFAULT_SEARCH_TEMPLATE,
+    ) {
+        val record = records[tabId] ?: return
+        val target = UrlClassifier.resolve(input, searchTemplate) ?: return
+        activeTabId = tabId
+        loadUrl(record, target)
+    }
+
+    fun navigateActive(input: String) {
+        val tabId = activeTabId ?: return
+        navigate(tabId, input)
+    }
+
+    private fun loadUrl(record: TabRecord, url: String) {
+        record.url = url
+        record.error = null
+        record.title = ""
+        record.progress = 0
+        record.isLoading = true
+        val webView = ensureWebView(record) ?: return
+        webView.loadUrl(url)
+        emit()
+    }
+
+    fun goBack(tabId: String? = null) {
+        val id = tabId ?: activeTabId ?: return
+        records[id]?.webView?.goBack()
+    }
+
+    fun goForward(tabId: String? = null) {
+        val id = tabId ?: activeTabId ?: return
+        records[id]?.webView?.goForward()
+    }
+
+    fun reload(tabId: String? = null) {
+        val id = tabId ?: activeTabId ?: return
+        val record = records[id] ?: return
+        if (record.error?.type == PageErrorType.Renderer || record.webView == null) {
+            retry(id)
+        } else {
+            record.error = null
+            record.isLoading = true
+            record.webView?.reload()
+            emit()
+        }
+    }
+
+    fun stopLoading(tabId: String? = null) {
+        val id = tabId ?: activeTabId ?: return
+        val record = records[id] ?: return
+        record.webView?.stopLoading()
+        record.isLoading = false
+        emit()
+    }
+
+    fun retry(tabId: String) {
+        val record = records[tabId] ?: return
+        val url = record.url
+        destroyWebView(record)
+        record.error = null
+        record.isLoading = false
+        if (url.isBlank()) {
+            emit()
+        } else {
+            loadUrl(record, url)
+        }
+    }
+
+    // -------------------------------------------------------------- session
+
+    fun restore(tabs: List<BrowserSessionTab>, activeIndex: Int) {
+        records.values.toList().forEach { destroyWebView(it) }
+        records.clear()
+        webViewToTab.clear()
+        tabs.forEach { tab ->
+            if (tab.url.isNotBlank()) {
+                val record = TabRecord(
+                    id = UUID.randomUUID().toString(),
+                    url = tab.url,
+                    title = tab.title,
+                )
+                records[record.id] = record
+            }
+        }
+        if (records.isEmpty()) {
+            newTab(select = true)
+            return
+        }
+        val ordered = records.keys.toList()
+        val targetIndex = activeIndex.coerceIn(0, ordered.lastIndex)
+        activeTabId = ordered[targetIndex]
+        emit()
+        selectTab(ordered[targetIndex])
+    }
+
+    fun ensureInitialTab() {
+        if (records.isEmpty()) newTab(select = true)
+    }
+
+    // -------------------------------------------------------------- WebView
+
+    /** Returns the WebView for a tab, creating an idle one if none exists yet. */
+    fun obtainWebView(tabId: String): WebView? {
+        val record = records[tabId] ?: return null
+        return ensureWebView(record)
+    }
+
+    private fun ensureWebView(record: TabRecord): WebView? {
+        record.webView?.let { return it }
+        val webView = WebView(appContext)
+        configure(webView)
+        webView.webViewClient = PectinWebViewClient(this)
+        webView.webChromeClient = PectinWebChromeClient(this)
+        webViewToTab[webView] = record.id
+        record.webView = webView
+        return webView
+    }
+
+    private fun configure(webView: WebView) {
+        if (!webViewDebugEnabled) {
+            val debuggable =
+                appContext.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            WebView.setWebContentsDebuggingEnabled(debuggable)
+            webViewDebugEnabled = true
+        }
+        webView.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            loadsImagesAutomatically = true
+            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            mediaPlaybackRequiresUserGesture = true
+            javaScriptCanOpenWindowsAutomatically = true
+            setSupportMultipleWindows(true)
+            useWideViewPort = true
+            loadWithOverviewMode = true
+            builtInZoomControls = true
+            displayZoomControls = false
+            setSupportZoom(true)
+            allowFileAccess = false
+            allowContentAccess = true
+            safeBrowsingEnabled = true
+            textZoom = 100
+            userAgentString = userAgentString + " Pectin/0.4"
+        }
+        CookieManager.getInstance().setAcceptCookie(true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
+    }
+
+    internal fun createWindowWebView(): WebView? {
+        val id = newTab(select = true)
+        return records[id]?.let { ensureWebView(it) }
+    }
+
+    private fun destroyWebView(record: TabRecord) {
+        val webView = record.webView ?: return
+        record.webView = null
+        webViewToTab.remove(webView)
+        (webView.parent as? android.view.ViewGroup)?.removeView(webView)
+        webView.stopLoading()
+        webView.webViewClient = WebViewClient()
+        webView.webChromeClient = null
+        webView.destroy()
+    }
+
+    // ------------------------------------------------------------ callbacks
+
+    internal fun onPageStarted(webView: WebView, url: String) {
+        val record = recordFor(webView) ?: return
+        record.url = url
+        record.error = null
+        record.progress = 0
+        record.isLoading = true
+        emit()
+    }
+
+    internal fun onPageFinished(webView: WebView, url: String) {
+        val record = recordFor(webView) ?: return
+        record.url = webView.url?.takeIf { it.isNotBlank() } ?: url
+        if (record.error == null) {
+            record.title = webView.title.orEmpty()
+        }
+        record.canGoBack = webView.canGoBack()
+        record.canGoForward = webView.canGoForward()
+        record.progress = 100
+        record.isLoading = false
+        emit()
+    }
+
+    internal fun onProgressChanged(webView: WebView, progress: Int) {
+        val record = recordFor(webView) ?: return
+        record.progress = progress.coerceIn(0, 100)
+        if (record.progress >= 100) record.isLoading = false
+        emit()
+    }
+
+    internal fun onTitleReceived(webView: WebView, title: String) {
+        val record = recordFor(webView) ?: return
+        if (record.error != null) return
+        record.title = title
+        emit()
+    }
+
+    internal fun onHistoryChanged(webView: WebView) {
+        val record = recordFor(webView) ?: return
+        record.canGoBack = webView.canGoBack()
+        record.canGoForward = webView.canGoForward()
+        emit()
+    }
+
+    internal fun onWebResourceError(
+        webView: WebView,
+        url: String,
+        code: Int,
+        description: String,
+    ) {
+        val record = recordFor(webView) ?: return
+        val error = PageErrorMapper.fromWebResource(code, description, url)
+        record.error = error
+        record.title = Uri.parse(url).host ?: record.title
+        record.isLoading = false
+        emit()
+        if (error.type == PageErrorType.Offline) {
+            disambiguateOfflineError(record, error)
+        }
+    }
+
+    internal fun onHttpError(
+        webView: WebView,
+        url: String,
+        statusCode: Int,
+        description: String,
+    ) {
+        val record = recordFor(webView) ?: return
+        record.error = PageErrorMapper.fromHttpStatus(statusCode, description, url)
+        record.title = Uri.parse(url).host ?: record.title
+        record.isLoading = false
+        emit()
+    }
+
+    internal fun onSslError(
+        webView: WebView,
+        url: String,
+        primaryError: Int,
+    ) {
+        val record = recordFor(webView) ?: return
+        record.error = PageErrorMapper.fromSsl(primaryError, url)
+        record.title = Uri.parse(url).host ?: record.title
+        record.isLoading = false
+        emit()
+    }
+
+    internal fun onRendererGone(webView: WebView, didCrash: Boolean) {
+        val record = recordFor(webView) ?: return
+        record.error = PageErrorMapper.fromRenderer(didCrash, record.url)
+        record.title = Uri.parse(record.url).host ?: record.title
+        record.isLoading = false
+        emit()
+    }
+
+    internal fun shouldOverrideUrlLoading(webView: WebView, url: String): Boolean {
+        return when {
+            url.startsWith("http://", ignoreCase = true) ||
+                url.startsWith("https://", ignoreCase = true) -> false
+
+            url.startsWith("intent:", ignoreCase = true) -> openIntentUrl(url)
+
+            url.startsWith("about:", ignoreCase = true) ||
+                url.startsWith("data:", ignoreCase = true) ||
+                url.startsWith("blob:", ignoreCase = true) ||
+                url.startsWith("javascript:", ignoreCase = true) -> false
+
+            else -> openExternalUrl(url)
+        }
+    }
+
+    private fun openIntentUrl(url: String): Boolean = try {
+        val intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        appContext.startActivity(intent)
+        true
+    } catch (e: ActivityNotFoundException) {
+        false
+    } catch (e: Exception) {
+        false
+    }
+
+    private fun openExternalUrl(url: String): Boolean = try {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        appContext.startActivity(intent)
+        true
+    } catch (e: ActivityNotFoundException) {
+        false
+    } catch (e: Exception) {
+        false
+    }
+
+    /**
+     * WebView reports DNS failures as generic connection errors (code -6,
+     * ERR_CONNECTION_CLOSED). If the device has a validated network but the host
+     * does not resolve, upgrade the error to the DNS-specific page.
+     */
+    private fun disambiguateOfflineError(record: TabRecord, error: PageError) {
+        val host = Uri.parse(error.url).host ?: return
+        ioScope.launch {
+            val manager = appContext.getSystemService(ConnectivityManager::class.java) ?: return@launch
+            val network = manager.activeNetwork ?: return@launch
+            val capabilities = manager.getNetworkCapabilities(network) ?: return@launch
+            if (!capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+                return@launch
+            }
+            val resolves = try {
+                InetAddress.getByName(host)
+                true
+            } catch (e: Exception) {
+                false
+            }
+            if (!resolves) {
+                withContext(Dispatchers.Main) {
+                    if (record.error?.url == error.url && record.error?.type == PageErrorType.Offline) {
+                        record.error = error.copy(type = PageErrorType.Dns)
+                        emit()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun recordFor(webView: WebView): TabRecord? {
+        val tabId = webViewToTab[webView] ?: return null
+        return records[tabId]
+    }
+
+    // --------------------------------------------------------------- memory
+
+    fun onTrimMemory(level: Int) {
+        if (records.isEmpty()) return
+        val activeId = activeTabId
+        val background = records.values.filter { it.id != activeId && it.webView != null }
+        when {
+            level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE -> {
+                background.forEach { destroyWebView(it) }
+                emit()
+            }
+
+            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW -> {
+                // Keep at most 6 WebViews in total, including the active one.
+                val retainBackground = MAX_RETAINED_WEBVIEWS - 1
+                background.dropLast(retainBackground).forEach { destroyWebView(it) }
+                emit()
+            }
+        }
+    }
+
+    fun pauseAll() {
+        records.values.forEach { it.webView?.onPause() }
+    }
+
+    fun resumeAll() {
+        records.values.forEach { it.webView?.onResume() }
+    }
+
+    fun destroyAll() {
+        records.values.toList().forEach { destroyWebView(it) }
+        records.clear()
+        webViewToTab.clear()
+        activeTabId = null
+        _state.value = BrowserUiState()
+    }
+
+    private fun emit() {
+        val tabs = records.values.map { record ->
+            BrowserTabState(
+                id = record.id,
+                url = record.url,
+                title = record.title,
+                progress = record.progress,
+                isLoading = record.isLoading,
+                canGoBack = record.canGoBack,
+                canGoForward = record.canGoForward,
+                hasPage = record.hasPage,
+                error = record.error,
+            )
+        }
+        _state.value = BrowserUiState(
+            tabs = tabs,
+            activeTabId = activeTabId?.takeIf { records.containsKey(it) },
+        )
+    }
+
+    private class TabRecord(
+        val id: String,
+        var url: String = "",
+        var title: String = "",
+        var progress: Int = 0,
+        var isLoading: Boolean = false,
+        var canGoBack: Boolean = false,
+        var canGoForward: Boolean = false,
+        var error: PageError? = null,
+        var webView: WebView? = null,
+    ) {
+        val hasPage: Boolean get() = url.isNotBlank()
+    }
+
+    private companion object {
+        const val MAX_RETAINED_WEBVIEWS = 6
+    }
+}

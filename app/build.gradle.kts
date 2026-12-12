@@ -13,8 +13,8 @@ android {
         applicationId = "dev.pectin.browser"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
 
         vectorDrawables { useSupportLibrary = true }
     }
@@ -83,6 +83,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:adblock"))
     implementation(project(":core:data"))
+    implementation(project(":core:browser"))
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

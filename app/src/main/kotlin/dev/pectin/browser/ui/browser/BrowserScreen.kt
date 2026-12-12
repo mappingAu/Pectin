@@ -1,0 +1,369 @@
+package dev.pectin.browser.ui.browser
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.toShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import dev.pectin.browser.ui.components.BrowserToolbar
+import dev.pectin.core.browser.BrowserTabState
+import dev.pectin.core.browser.PageError
+import dev.pectin.core.browser.PageErrorType
+import dev.pectin.core.designsystem.component.pectinOrbBrush
+import dev.pectin.core.designsystem.component.pectinOrbContentColor
+import android.webkit.WebView
+
+@Composable
+fun BrowserScreen(
+    tab: BrowserTabState,
+    tabCount: Int,
+    onNavigate: (String) -> Unit,
+    onBack: () -> Unit,
+    onForward: () -> Unit,
+    onHome: () -> Unit,
+    onTabs: () -> Unit,
+    onReload: () -> Unit,
+    onStop: () -> Unit,
+    onRetry: (String) -> Unit,
+    webViewProvider: (String) -> WebView,
+) {
+    val addressFocusRequester = remember { FocusRequester() }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        topBar = {
+            BrowserAddressBar(
+                tab = tab,
+                focusRequester = addressFocusRequester,
+                onNavigate = onNavigate,
+                onReload = onReload,
+                onStop = onStop,
+            )
+        },
+        bottomBar = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                BrowserToolbar(
+                    tabCount = tabCount,
+                    canGoBack = tab.canGoBack,
+                    canGoForward = tab.canGoForward,
+                    onBack = onBack,
+                    onForward = onForward,
+                    onHome = onHome,
+                    onSearch = { addressFocusRequester.requestFocus() },
+                    onTabs = onTabs,
+                )
+            }
+        },
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+        ) {
+            androidx.compose.runtime.key(tab.id) {
+                AndroidView(
+                    factory = { webViewProvider(tab.id) },
+                    modifier = Modifier.fillMaxSize(),
+                    update = { /* never load from Compose */ },
+                )
+            }
+            AnimatedVisibility(
+                visible = tab.error != null,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                tab.error?.let { error ->
+                    BrowserErrorPage(
+                        error = error,
+                        onRetry = { onRetry(tab.id) },
+                        onNewTab = onHome,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BrowserAddressBar(
+    tab: BrowserTabState,
+    focusRequester: FocusRequester,
+    onNavigate: (String) -> Unit,
+    onReload: () -> Unit,
+    onStop: () -> Unit,
+) {
+    var input by rememberSaveable(tab.id, stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(tab.url))
+    }
+    var focused by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
+    LaunchedEffect(tab.url) {
+        if (!focused) input = TextFieldValue(tab.url)
+    }
+    LaunchedEffect(focused) {
+        if (focused) {
+            // The tap that focused the field positions the cursor after this
+            // frame; select all on the next frame so typing replaces the URL.
+            withFrameNanos { }
+            input = input.copy(selection = TextRange(0, input.text.length))
+        }
+    }
+
+    val submit = {
+        val target = input.text.trim()
+        if (target.isNotEmpty()) {
+            focused = false
+            focusManager.clearFocus(force = true)
+            keyboard?.hide()
+            onNavigate(target)
+        }
+    }
+    val secure = tab.url.startsWith("https://", ignoreCase = true)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = if (secure) Icons.Outlined.Lock else Icons.Outlined.Search,
+                    contentDescription = if (secure) "Secure connection" else "Address",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(Modifier.width(10.dp))
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(40.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (input.text.isEmpty()) {
+                        Text(
+                            text = "Search or type a URL",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    BasicTextField(
+                        value = input,
+                        onValueChange = { input = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(focusRequester)
+                            .onFocusChanged { state ->
+                                focused = state.isFocused
+                            },
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurface,
+                        ),
+                        singleLine = true,
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Uri,
+                            imeAction = ImeAction.Go,
+                        ),
+                        keyboardActions = KeyboardActions(onGo = { submit() }),
+                    )
+                }
+                if (focused && input.text.isNotBlank()) {
+                    IconButton(onClick = submit, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            Icons.AutoMirrored.Outlined.ArrowForward,
+                            contentDescription = "Go",
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                } else if (tab.isLoading) {
+                    IconButton(onClick = onStop, modifier = Modifier.size(40.dp)) {
+                        Icon(Icons.Outlined.Close, contentDescription = "Stop loading")
+                    }
+                } else {
+                    IconButton(onClick = onReload, modifier = Modifier.size(40.dp)) {
+                        Icon(Icons.Outlined.Refresh, contentDescription = "Reload")
+                    }
+                }
+            }
+        }
+        if (tab.isLoading) {
+            LinearProgressIndicator(
+                progress = { tab.progress.coerceIn(0, 100) / 100f },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp)
+                    .height(2.dp),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun BrowserErrorPage(
+    error: PageError,
+    onRetry: () -> Unit,
+    onNewTab: () -> Unit,
+) {
+    val (title, message) = when (error.type) {
+        PageErrorType.Offline -> "You're offline" to
+            "Check your connection, then try loading this page again."
+        PageErrorType.Dns -> "Can't find that site" to
+            "The address couldn't be resolved. Check the URL or your network."
+        PageErrorType.Timeout -> "This site took too long" to
+            "The server didn't respond in time. Try again in a moment."
+        PageErrorType.Ssl -> "This connection isn't private" to
+            "Pectin blocked a certificate that failed validation. Your data was not sent."
+        PageErrorType.Http -> "The page returned an error" to
+            "The server responded with HTTP ${error.code}. Try again or open another page."
+        PageErrorType.Renderer -> "The page renderer stopped" to
+            "The page can be recovered. Reload it, or open a new tab."
+        PageErrorType.Unknown -> "This page couldn't be loaded" to
+            if (error.code != 0) "Error ${error.code}: ${error.description}" else "Unknown error."
+    }
+    val shape = MaterialShapes.Cookie9Sided.toShape()
+
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.surface,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(32.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(96.dp)
+                    .background(MaterialTheme.colorScheme.onPrimary, CircleShape)
+                    .padding(7.dp)
+                    .background(pectinOrbBrush(), shape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = if (error.type == PageErrorType.Ssl) {
+                        Icons.Outlined.Lock
+                    } else {
+                        Icons.Outlined.Warning
+                    },
+                    contentDescription = null,
+                    tint = pectinOrbContentColor(),
+                    modifier = Modifier.size(34.dp),
+                )
+            }
+            Spacer(Modifier.height(24.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineSmallEmphasized,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (error.url.isNotBlank()) {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = error.url,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.height(24.dp))
+            Button(onClick = onRetry) {
+                Icon(Icons.Outlined.Refresh, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("Try again")
+            }
+            TextButton(onClick = onNewTab) {
+                Text("Open a new tab")
+            }
+        }
+    }
+}

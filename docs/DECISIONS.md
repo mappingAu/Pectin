@@ -51,6 +51,8 @@
 - **裁决**：**C**。同时保留最多 **6 个** WebView 实例（含当前页）；后台超过阈值时销毁最久未用的实例，记录 URL/标题/滚动比例，`needsReload=true`。收到 `onTrimMemory(UI_HIDDEN)` 时把上限降到 1（只留当前页）；`TRIM_MEMORY_COMPLETE` 前把会话快照写入 DataStore。
 - **恢复**：重建被回收的 tab 时 `loadUrl` 上次 URL，并恢复滚动比例；WebView 自身历史栈不跨进程保留。`onRenderProcessGone` 单独走"渲染器崩溃"错误层，销毁实例后重建。
 - **代价**：被回收标签重新激活时有短暂白屏/重载；后台标签的 JS 定时器会暂停（对省电有利）。隐身标签不写入快照。
+- **实现（v0.4）**：`BrowserEngine` 持有每 tab 的 WebView，Compose 只通过 `AndroidView(factory)` 挂载；
+  `onTrimMemory(RUNNING_LOW)` 保留最多 6 个 WebView，`COMPLETE` 只留当前页。见 ADR-021。
 
 ---
 
@@ -115,6 +117,8 @@
 - **选项**：完整恢复 WebView 历史（不可行，无跨进程序列化）；只恢复首页（体验差）；恢复 URL 列表 + 活动索引（折中）。
 - **裁决**：持久化 tab 的 `url/title/faviconKey/isIncognito/scrollRatio` 与 `activeTabId`；只懒加载当前 tab，后台 tab 首次激活时再加载。表单内容、POST 结果、JS 状态不恢复。隐身 tab 不落盘。
 - **代价**：杀进程后无法前进/后退到旧历史；对"日常浏览器"可接受，且比白屏好。保存节流：页面停止加载/切后台时写，避免每帧写盘。
+- **实现（v0.4）**：`:core:data` 的 `SessionRepository` 用 DataStore JSON 保存 URL/title/activeIndex；
+  `BrowserViewModel` 对 URL/title/active 变化 debounce 350 ms 后写盘，启动时 restore 并懒加载活动 tab。
 
 ---
 
@@ -305,6 +309,37 @@
   AnimatedVisibility 入场仍会执行（后续把 MotionLevel 完整接入 Compose 动画时收紧）。
 - **验收**：设置齿轮/搜索按压/Quick dial 开关在真机与模拟器手测；截图见
   `artifacts/r3-final-on.png`。
+
+---
+
+## ADR-021 真实浏览核心：单进程多 WebView + Compose AndroidView 边界
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：从空壳进入真实浏览。WebView 在 Compose 中稍有不慎就会每次重组重建/重复 loadUrl；
+  进程死亡、渲染器崩溃、后台回收都要有路径。
+- **裁决**：
+  - 新增 `:core:browser`；`BrowserEngine` 是唯一的 WebView 所有者（applicationContext，主线程）。
+  - 每个 tab 一个 WebView，**懒创建**：空 tab 只存在状态里；首次导航或首次展示时才建。
+  - Compose 用 `key(tab.id) { AndroidView(factory = { engine.obtainWebView(id) }, update = {}) }`；
+    `update` 绝不 `loadUrl`。切换 tab 时旧 AndroidView 被移除，WebView 留在 engine 中复用。
+  - 只有两条加载路径：`navigate/loadUrl`（用户提交或恢复）和 WebView 自身的导航回调；
+    Compose 重组绝不触发加载。
+  - 错误由 Compose 覆盖层表达（offline / dns / timeout / ssl / http / renderer），不在 WebView
+    内部做 HTML 错误页；`onRenderProcessGone` 返回 true 并进入 Retry 路径。
+  - `shouldOverrideUrlLoading` 只放行 http(s)/about/data/blob；intent/mailto/tel/magnet 等交给系统，
+    无法处理时保持页面不崩。
+  - `onCreateWindow` 支持 `target=_blank` 新 tab；文件选择/JS 弹窗/全屏仍为后续项。
+  - 生命周期：Activity `onTrimMemory` 驱动 engine 回收；`onPause/onResume` 转发给 WebView；
+    只有 `isFinishing` 时 `destroyAll`；旋转不销毁 WebView。
+  - 会话：URL/title/activeIndex 经 `BrowserViewModel` debounce 写入 DataStore；不保存 POST/历史栈。
+  - 地址栏 Go：`TextFieldValue` 在获得焦点后下一帧全选，IME Go / 地址栏 Go 按钮都提交；
+    搜索与 URL 共用 `UrlClassifier`（有 JVM 单测）。
+- **代价 / 当前缺口**：WebChromeClient 只覆盖进度/标题/新窗口；文件选择、JS 弹窗、全屏、权限请求、
+  下载监听尚未接入。DNS 在个别网络的 wildcard 解析下会被 WebView 报成 generic
+  `ERR_CONNECTION_CLOSED`，Pectin 用后台 DNS 复核来区分，但不能保证所有网络都可区分。
+- **验证**：真机 Android 17：example.com 加载、地址栏 Go、tabs 新建/切换/关闭、会话恢复、
+  错误页、旋转保持；截图 `artifacts/r4-*.png`；单测 `core:browser` 10 项。
 
 ## 后续待决（不阻塞当前轮次）
 

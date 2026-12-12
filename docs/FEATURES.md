@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 3 轮：Quick dial 默认关闭、无字母 launcher 图标、更多动效）
+最后更新：2026-12-12（第 4 轮：真实 WebView 浏览核心 / 多标签 / 会话恢复 / 错误页）
 
 ---
 
@@ -12,15 +12,17 @@
 
 | ID | 项目 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
-| FND-1 | Gradle KTS + version catalog + 多模块 | ✅ | `:app:assembleDebug` 成功；`:app` / `:core:designsystem` / `:core:adblock`；AGP 9.5.3 + Gradle 9.9.4 + 内置 Kotlin |
+| FND-1 | Gradle KTS + version catalog + 多模块 | ✅ | `:app` / `:core:designsystem` / `:core:adblock` / `:core:data` / `:core:browser`；AGP 9.5.3 + Gradle 9.9.4 + 内置 Kotlin |
 | FND-2 | Material 3 Expressive 主题 + 品牌字体 | ✅ | `MaterialExpressiveTheme` + `MotionScheme.expressive()`；Google Sans Flex display/text 双实例；`LargeFlexibleTopAppBar` / `HorizontalFloatingToolbar` / `ButtonGroup` / `MaterialShapes` 均已使用；真机与模拟器验证 |
 | FND-7 | 字体资产生成脚本 | ✅ | `scripts/fetch-fonts.sh` 从 OFL 上游生成 8 个 TTF（opsz 48/14），sha256 校验通过，APK +1.6 MB |
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.3.0-debug.apk`（17.3 MB，含规则资产/字体/设置层）；`sha256=57e12246…6194b2` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.4.0-debug.apk`（17.4 MB，含规则资产/字体/设置/浏览核心）；`sha256=1aed8d4f…95ef22` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
+| FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
+| FND-11 | 会话快照 DataStore | ✅ | URL/title/activeIndex debounce 写入；force-stop/relaunch 恢复（`r4-restore.png`） |
 
 ---
 
@@ -28,16 +30,16 @@
 
 | ID | 功能 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
-| A1 | 新建标签 | ❌ | 进入新标签页且旧标签保留 |
-| A2 | 标签切换（不重建） | ❌ | 切 10 次后 WebView 实例数不增长；不重新 loadUrl |
-| A3 | 关闭标签 | ❌ | 关闭活动标签后激活相邻标签 |
-| A4 | 全部关闭 | ❌ | 清空后回到新标签页 |
-| A5 | 恢复上次会话 | ❌ | 杀进程重开，URL 列表与活动索引一致 |
-| A6 | 隐身标签（独立 Cookie/存储） | ❌ | 隐身登录状态不带到普通标签；见 ADR-011 |
-| A7 | 前进/后退/刷新/停止/回主页 | ❌ | 按钮 enabled 状态与 WebView 同步 |
+| A1 | 新建标签 | ✅ | TabsSheet「New tab」+ Home；旧标签保留（真机验证） |
+| A2 | 标签切换（不重建） | ✅ | TabsSheet 切换 example.com/org；WebView 实例保留，未重新 loadUrl |
+| A3 | 关闭标签 | ✅ | TabsSheet 关闭活动/非活动标签；数量更新，不崩溃（`r4-tab-closed.png`） |
+| A4 | 全部关闭 | ❌ | engine 有 `closeAllTabs`，UI 未接 |
+| A5 | 恢复上次会话 | ✅ | force-stop/relaunch 恢复 URL 列表/活动页（`r4-restore.png`） |
+| A6 | 隐身标签（独立 Cookie/存储） | ❌ | 见 ADR-011 |
+| A7 | 前进/后退/刷新/停止/回主页 | ✅ | 后退/前进/刷新/停止/Home 已接 WebView；后退状态同步；前进/刷新手测通过 |
 | A8 | 长按后退看历史 | ❌ | 弹层列出 `copyBackForwardList()` |
 | A9 | 下拉刷新（可选） | ❌ | 设置可关 |
-| A10 | 关闭最后标签回新标签页 | ❌ | 不退出应用 |
+| A10 | 关闭最后标签回新标签页 | 🚧 | engine 在最后一个 tab 关闭时创建空 tab；测试时按返回退出了 Activity，UI 证据待补 |
 | A11 | 10 标签 10 分钟不 OOM | ❌ | `adb shell dumpsys meminfo` + 压力手测 |
 | A12 | 后台 30 分钟返回不白屏 | ❌ | 模拟 `onTrimMemory`；render process gone 有恢复 |
 
@@ -47,15 +49,15 @@
 
 | ID | 功能 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
-| B1 | URL/关键词智能判别 | ❌ | `example.com` → URL；`cat videos` → 搜索；含空格/中文按搜索 |
+| B1 | URL/关键词智能判别 | ✅ | `UrlClassifier` 单测 6 项；真机输入 `example.com`/搜索均正确 |
 | B2 | 搜索建议（可关） | ❌ | 关闭后无网络请求（抓包/日志） |
 | B3 | 内联自动补全历史/书签 | ❌ | 输入前缀命中历史，行内高亮补全段 |
 | B4 | 粘贴并前往 | ❌ | 长按粘贴后直接提交 |
-| B5 | URL 内编辑不重排光标 | ❌ | 编辑中间字符时选区稳定 |
-| B6 | 键盘「前往」 | ❌ | IME action 触发导航 |
-| B7 | 错误页分型（离线/DNS/SSL/HTTP） | ❌ | 飞行模式 / 无效域名 / 自签证书 / 404 各显示不同文案与重试 |
-| B8 | 加载进度与标题同步 | ❌ | 进度条随 `onProgressChanged`，标题更新到 tab |
-| B9 | 搜索/地址栏共用一个输入面 | ❌ | 无页面时为新标签搜索框，有页面时为 URL |
+| B5 | URL 内编辑不重排光标 | ✅ | `TextFieldValue` 下一帧全选，IME/地址栏 Go 输入稳定（`r4-go-button.png`） |
+| B6 | 键盘「前往」 | ✅ | IME Go + 地址栏 Go 按钮均触发导航 |
+| B7 | 错误页分型（离线/DNS/SSL/HTTP） | 🚧 | Compose 错误页已覆盖 offline/dns/timeout/ssl/http/renderer；真机连接失败已显示；本网络 wildcard DNS 使 invalid 域名也解析，DNS 分型无法真机复现 |
+| B8 | 加载进度与标题同步 | 🚧 | 进度条/标题状态已接；标题在 TabsSheet 展示，地址栏仍以 URL 为主 |
+| B9 | 搜索/地址栏共用一个输入面 | ❌ | 目前 NTP 搜索框与 Browser 地址栏是两个输入面；待统一 |
 
 ---
 
@@ -156,13 +158,13 @@
 
 | ID | 功能 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
-| I1 | WebView 全局配置（UA/JS/DOM Storage/混合内容/安全浏览/Cookie/字体/缩放/媒体策略） | ❌ | 启动时统一应用；无 WebView 空指针 |
-| I2 | WebChromeClient 全回调 | ❌ | 进度/标题/图标/权限/全屏/文件选择/JS 弹窗逐项手测 |
-| I3 | 深链 intent-filter + launchMode/taskAffinity | ❌ | 从外部点链接进入现有任务不产生重复实例 |
+| I1 | WebView 全局配置（UA/JS/DOM Storage/混合内容/安全浏览/Cookie/字体/缩放/媒体策略） | 🚧 | JS/DOM/DB/混合内容/安全浏览/Cookie/UA/缩放/媒体手势已配；强制暗色/字体缩放设置后接 |
+| I2 | WebChromeClient 全回调 | 🚧 | 进度/标题/window.open 已接；权限/全屏/文件选择/JS 弹窗/图标待接 |
+| I3 | 深链 intent-filter + launchMode/taskAffinity | ✅ | `singleTask` + `onNewIntent`；真机 VIEW 深链打开新 tab（`r4-example.png`） |
 | I4 | 系统分享接收（独立入口） | ❌ | `ACTION_SEND` 不影响原任务栈 |
-| I5 | onTrimMemory 回收后台 WebView | ❌ | 见 ADR-003 |
-| I6 | 进程被杀后恢复标签 URL | ❌ | 见 ADR-008 |
-| I7 | `onRenderProcessGone` 恢复 | ❌ | 杀渲染进程后有重试而非白屏 |
+| I5 | onTrimMemory 回收后台 WebView | 🚧 | engine 已实现 6 个上限/COMPLETE 清理；未做真机压力测试 |
+| I6 | 进程被杀后恢复标签 URL | ✅ | `SessionRepository` + debounce 写盘；force-stop 恢复（`r4-restore.png`） |
+| I7 | `onRenderProcessGone` 恢复 | 🚧 | 错误页 + Retry 代码已接；未实测杀渲染器 |
 | I8 | WebView 泄漏检查 | ❌ | 旋转/退出后 `dumpsys meminfo` 不增长 |
 
 ---
@@ -196,6 +198,26 @@
 | 新动效 | ✅ | 背景漂移、搜索按压、齿轮 360°、Quick dial 开关 + orb spring 入场；录屏 `artifacts/r3-animations.mp4` |
 | 真机 | ✅ | 23117RK66C / Android 17：安装 Success，冷启动 633 ms，默认 off 正常 |
 | 构建/静态检查 | ✅ | assembleDebug ✅ / lintDebug ✅ / testDebugUnitTest 5/5 ✅（adblock 3 + data 2） |
+
+---
+
+## 第 4 轮验收记录（真实浏览核心）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 真实 WebView 加载 | ✅ | VIEW 深链打开 https://example.com，页面渲染：`artifacts/r4-example.png` |
+| NTP 搜索 → 网页 | ✅ | 输入 example.org，IME Go 导航：`artifacts/r4-search-nav.png` |
+| 地址栏编辑/Go | ✅ | 全选替换、地址栏 Go 按钮、键盘收起：`artifacts/r4-go-button.png` |
+| TabsSheet 新建/切换 | ✅ | 2 个 tab、切换活动页：`artifacts/r4-tabs-two.png` / `r4-tab-switched2.png` |
+| 关闭标签 | ✅ | 关闭后剩 1 个 tab，不崩溃：`artifacts/r4-tab-closed.png` |
+| 会话恢复 | ✅ | force-stop/relaunch 恢复最后活动 URL：`artifacts/r4-restore.png` |
+| 错误页 | ✅ | Compose 错误页 + Try again：`artifacts/r4-error-page.png` |
+| 旋转 | ✅ | 横屏后 URL/页面/标签保持：`artifacts/r4-rotate.png` |
+| 构建/静态检查 | ✅ | assembleDebug ✅ / lintDebug ✅ / 单测 17/17（browser 10、data 4、adblock 3） |
+| 真机 | ✅ | 23117RK66C / Android 17：冷启动 690–810 ms，浏览/标签/恢复/旋转均通过 |
+| 产物 | ✅ | `dist/pectin-0.4.0-debug.apk` 17.4 MB，`sha256=1aed8d4f…95ef22` |
+
+> 未完成：10 tab 压力/30 分钟后台、渲染器崩溃实测、WebChromeClient 全回调、下载/书签/广告拦截/暗色/设置（后续轮次）。
 
 ---
 
