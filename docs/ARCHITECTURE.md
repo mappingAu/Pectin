@@ -39,9 +39,9 @@ graph TD
     designsystem --> common
 ```
 
-第 1 轮已落地 `:app`、`:core:designsystem`、`:core:adblock` 的骨架（adblock 目前只有
-manifest 读取与测试）。`browser` / `data` / `common` 在后续轮次按上图的契约拆出，避免一次性
-铺 8 个空模块。
+已落地 `:app`、`:core:designsystem`、`:core:adblock`、`:core:data`。`:core:data` 目前承载
+DataStore 设置仓库（`quickDialEnabled` 默认 false，ADR-018），后续加入 Room 历史/书签/下载。
+`browser` / `common` 在后续轮次按上图的契约拆出，避免一次性铺 8 个空模块。
 
 ### 2.1 包结构（目标态）
 
@@ -236,7 +236,10 @@ sequenceDiagram
 * 字体：Google Sans Flex（OFL）由 `scripts/fetch-fonts.sh` 生成 `opsz=48` 的 Display 家族与
   `opsz=14` 的 Text 家族；display/headline 使用前者，title/body/label 使用后者。WebView 不注入
   字体，网页保持站点自身字体（ADR-016）。
-* 动效偏好通过 `LocalMotionLevel` 下发；`MotionLevel.Off` 时跳过逐项入场动画。
+* 动效偏好通过 `LocalMotionLevel` 下发；`MotionLevel.Off` 时背景漂移与逐项入场退化。新增
+  Expressive 动效（搜索按压、齿轮旋转、Quick dial 开关、orb 弹簧入场）见 ADR-020。
+* 设置：`:core:data` 的 `SettingsRepository` 从 `PectinApplication` 注入；Compose 通过
+  `collectAsStateWithLifecycle` 读取，写入走 `DataStore.updateData`，禁止主线程阻塞读。
 * 新标签页组合：`LargeFlexibleTopAppBar`（横屏紧凑 `TopAppBar`）+ 渐变搜索 + `ButtonGroup`
   快捷入口 + 径向渐变快捷拨号 orb + `HorizontalFloatingToolbar` + `MaterialShapes` 背景；
   纯 Compose，零 WebView（ADR-017）。
@@ -254,7 +257,9 @@ sequenceDiagram
 1. 第 1 轮：工程骨架 + Expressive 空壳 + 文档 + 规则资产流水线。
 2. 第 2 轮：首页 Expressive 改版（Google Sans、径向渐变 orb、FloatingToolbar/ButtonGroup/
    MaterialShapes）+ 真机验证 + 字体资产流水线。
-3. 第 3 轮：真实 WebView 浏览、地址栏、错误分型、多标签、会话恢复。
-4. 第 4 轮：拦截引擎与 cosmetic/scriptlet、站点白名单、计数面板。
-5. 第 5 轮：下载服务、书签/历史、新标签页数据、设置全量。
-6. 第 6 轮：强制暗色、性能与稳定性、无痕、导入导出、发布构建。
+3. 第 3 轮：Quick dial 默认关闭 + DataStore 设置 + 无字母 launcher 图标 + 更多动效。
+4. 第 4 轮：真实 WebView 浏览、地址栏、错误分型、多标签、会话恢复。
+5. 第 5 轮：拦截引擎与 cosmetic/scriptlet、站点白名单、计数面板。
+6. 第 6 轮：下载服务、书签/历史、新标签页数据、设置全量。
+7. 第 7 轮：强制暗色、性能与稳定性、无痕、导入导出、发布构建。
+8. 之后：P1（页内查找、桌面版、分享/PDF/打印、阅读模式、每站点设置、标签栏/手势、书签文件夹、同步占位）。

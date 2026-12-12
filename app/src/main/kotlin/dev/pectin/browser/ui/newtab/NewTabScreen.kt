@@ -1,7 +1,16 @@
 package dev.pectin.browser.ui.newtab
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -42,6 +51,7 @@ import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
@@ -51,8 +61,10 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -88,6 +100,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.graphics.shapes.Morph
 import dev.pectin.core.designsystem.component.MorphingMark
+import dev.pectin.core.designsystem.component.pectinOrbBrush
+import dev.pectin.core.designsystem.component.pectinOrbContentColor
 import dev.pectin.core.designsystem.theme.GoogleSansDisplay
 import dev.pectin.core.designsystem.theme.MotionLevel
 import dev.pectin.core.designsystem.theme.LocalMotionLevel
@@ -110,6 +124,8 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun NewTabScreen(
+    quickDialEnabled: Boolean,
+    onQuickDialEnabledChange: (Boolean) -> Unit,
     markExpanded: Boolean,
     onToggleMark: () -> Unit,
 ) {
@@ -131,7 +147,10 @@ fun NewTabScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface),
     ) {
-        DecorativeBackdrop(Modifier.matchParentSize())
+        DecorativeBackdrop(
+            modifier = Modifier.matchParentSize(),
+            animate = motionLevel == MotionLevel.Full,
+        )
 
         Scaffold(
             containerColor = Color.Transparent,
@@ -181,9 +200,12 @@ fun NewTabScreen(
                 item {
                     AnimatedVisibility(
                         visible = contentVisible,
-                        enter = fadeIn(tween(durationMillis = 420, delayMillis = 40)) +
+                        enter = fadeIn(tween(durationMillis = 320, delayMillis = 40)) +
                             slideInVertically(
-                                animationSpec = tween(durationMillis = 520, delayMillis = 40),
+                                animationSpec = spring(
+                                    dampingRatio = 0.82f,
+                                    stiffness = 360f,
+                                ),
                                 initialOffsetY = { it / 8 },
                             ),
                     ) {
@@ -194,9 +216,12 @@ fun NewTabScreen(
                 item {
                     AnimatedVisibility(
                         visible = contentVisible,
-                        enter = fadeIn(tween(durationMillis = 420, delayMillis = 140)) +
+                        enter = fadeIn(tween(durationMillis = 320, delayMillis = 100)) +
                             slideInVertically(
-                                animationSpec = tween(durationMillis = 520, delayMillis = 140),
+                                animationSpec = spring(
+                                    dampingRatio = 0.82f,
+                                    stiffness = 360f,
+                                ),
                                 initialOffsetY = { it / 8 },
                             ),
                     ) {
@@ -207,21 +232,77 @@ fun NewTabScreen(
                 item {
                     AnimatedVisibility(
                         visible = contentVisible,
-                        enter = fadeIn(tween(durationMillis = 420, delayMillis = 220)) +
+                        enter = fadeIn(tween(durationMillis = 320, delayMillis = 180)) +
                             slideInVertically(
-                                animationSpec = tween(durationMillis = 520, delayMillis = 220),
+                                animationSpec = spring(
+                                    dampingRatio = 0.82f,
+                                    stiffness = 360f,
+                                ),
                                 initialOffsetY = { it / 8 },
                             ),
                     ) {
-                        QuickDialSection(
-                            onOpen = { site -> preview("${site.label} opens with the browser core.") },
-                            animate = motionLevel != MotionLevel.Off,
-                        )
+                        AnimatedContent(
+                            targetState = quickDialEnabled,
+                            transitionSpec = {
+                                (
+                                    fadeIn(tween(durationMillis = 260)) +
+                                        slideInVertically(
+                                            animationSpec = spring(
+                                                dampingRatio = 0.78f,
+                                                stiffness = 420f,
+                                            ),
+                                            initialOffsetY = { it / 5 },
+                                        )
+                                    ) togetherWith (
+                                    fadeOut(tween(durationMillis = 150)) +
+                                        slideOutVertically(
+                                            animationSpec = tween(durationMillis = 150),
+                                            targetOffsetY = { -it / 8 },
+                                        )
+                                    )
+                            },
+                            label = "quick-dial-toggle",
+                        ) { enabled ->
+                            if (enabled) {
+                                QuickDialSection(
+                                    onOpen = { site -> preview("${site.label} opens with the browser core.") },
+                                    animate = motionLevel != MotionLevel.Off,
+                                    onDisable = { onQuickDialEnabledChange(false) },
+                                )
+                            } else {
+                                QuickDialOffCard(
+                                    onEnable = { onQuickDialEnabledChange(true) },
+                                )
+                            }
+                        }
                     }
                 }
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SettingsAction(onSettings: () -> Unit) {
+    var taps by rememberSaveable { mutableStateOf(0) }
+    val rotation by animateFloatAsState(
+        targetValue = taps * 360f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = 380f),
+        label = "settings-rotation",
+    )
+    IconButton(
+        onClick = {
+            taps += 1
+            onSettings()
+        },
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Settings,
+            contentDescription = "Settings",
+            modifier = Modifier.graphicsLayer { rotationZ = rotation },
+        )
     }
 }
 
@@ -258,9 +339,7 @@ private fun PectinTopBar(
                 )
             },
             actions = {
-                IconButton(onClick = onSettings) {
-                    Icon(Icons.Outlined.Settings, contentDescription = "Settings")
-                }
+                SettingsAction(onSettings = onSettings)
             },
             colors = colors,
         )
@@ -294,9 +373,7 @@ private fun PectinTopBar(
             )
         },
         actions = {
-            IconButton(onClick = onSettings) {
-                Icon(Icons.Outlined.Settings, contentDescription = "Settings")
-            }
+            SettingsAction(onSettings = onSettings)
         },
         colors = colors,
         scrollBehavior = scrollBehavior,
@@ -305,10 +382,28 @@ private fun PectinTopBar(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun DecorativeBackdrop(modifier: Modifier = Modifier) {
+private fun DecorativeBackdrop(
+    modifier: Modifier = Modifier,
+    animate: Boolean,
+) {
     val cookie = MaterialShapes.Cookie12Sided.toShape()
     val clover = MaterialShapes.Clover4Leaf.toShape()
     val softBurst = MaterialShapes.SoftBurst.toShape()
+    val drift = if (animate) {
+        val transition = rememberInfiniteTransition(label = "backdrop-ambient")
+        val value by transition.animateFloat(
+            initialValue = -5f,
+            targetValue = 5f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 14000, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "backdrop-drift",
+        )
+        value
+    } else {
+        0f
+    }
     Box(modifier = modifier) {
         Box(
             Modifier
@@ -327,7 +422,11 @@ private fun DecorativeBackdrop(modifier: Modifier = Modifier) {
             Modifier
                 .size(300.dp)
                 .offset(x = 220.dp, y = (-110).dp)
-                .graphicsLayer { rotationZ = 18f }
+                .graphicsLayer {
+                    rotationZ = 18f + drift
+                    scaleX = 1.02f
+                    scaleY = 1.02f
+                }
                 .clip(cookie)
                 .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f)),
         )
@@ -335,7 +434,7 @@ private fun DecorativeBackdrop(modifier: Modifier = Modifier) {
             Modifier
                 .size(210.dp)
                 .offset(x = (-80).dp, y = 430.dp)
-                .graphicsLayer { rotationZ = -24f }
+                .graphicsLayer { rotationZ = -24f + drift * 0.6f }
                 .clip(clover)
                 .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.30f)),
         )
@@ -343,7 +442,7 @@ private fun DecorativeBackdrop(modifier: Modifier = Modifier) {
             Modifier
                 .size(330.dp)
                 .offset(x = 250.dp, y = 640.dp)
-                .graphicsLayer { rotationZ = -12f }
+                .graphicsLayer { rotationZ = -12f + drift * 0.35f }
                 .clip(softBurst)
                 .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.16f)),
         )
@@ -352,11 +451,33 @@ private fun DecorativeBackdrop(modifier: Modifier = Modifier) {
 
 @Composable
 private fun ExpressiveSearchField(onClick: () -> Unit) {
-    val shape = RoundedCornerShape(32.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val corner by animateFloatAsState(
+        targetValue = if (pressed) 24f else 32f,
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = 520f),
+        label = "search-corner",
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.985f else 1f,
+        animationSpec = spring(dampingRatio = 0.75f, stiffness = 600f),
+        label = "search-scale",
+    )
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (pressed) 10f else 0f,
+        animationSpec = spring(dampingRatio = 0.7f, stiffness = 600f),
+        label = "search-arrow-rotation",
+    )
+    val shape = RoundedCornerShape(corner.dp)
+    val indication = LocalIndication.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(66.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .shadow(5.dp, shape)
             .clip(shape)
             .background(
@@ -367,7 +488,11 @@ private fun ExpressiveSearchField(onClick: () -> Unit) {
                     ),
                 ),
             )
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = indication,
+                onClick = onClick,
+            )
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -391,6 +516,7 @@ private fun ExpressiveSearchField(onClick: () -> Unit) {
             Box(
                 modifier = Modifier
                     .size(42.dp)
+                    .graphicsLayer { rotationZ = arrowRotation }
                     .clip(CircleShape)
                     .background(
                         Brush.radialGradient(
@@ -458,18 +584,79 @@ private val quickSites = listOf(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
+private fun QuickDialOffCard(onEnable: () -> Unit) {
+    val shape = MaterialShapes.Cookie9Sided.toShape()
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 1.dp,
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(60.dp)
+                        .shadow(3.dp, CircleShape)
+                        .background(MaterialTheme.colorScheme.onPrimary, CircleShape)
+                        .padding(5.dp),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .clip(shape)
+                            .background(pectinOrbBrush()),
+                    )
+                }
+                Spacer(Modifier.width(16.dp))
+                Column {
+                    Text(
+                        text = "Quick dial is off",
+                        style = MaterialTheme.typography.titleLargeEmphasized,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "Keep your home page quiet. Turn it on when you want your favourite sites one tap away.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            FilledTonalButton(onClick = onEnable) {
+                Text("Turn on quick dial")
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
 private fun QuickDialSection(
     onOpen: (QuickSite) -> Unit,
     animate: Boolean,
+    onDisable: () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columns = if (maxWidth >= 600.dp) 8 else 4
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(
-                text = "Quick dial",
-                style = MaterialTheme.typography.titleLargeEmphasized,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Quick dial",
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onDisable) {
+                    Text("Turn off")
+                }
+            }
             quickSites.chunked(columns).forEachIndexed { rowIndex, rowSites ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -519,12 +706,20 @@ private fun QuickDialOrb(
             appeared = true
         }
     }
+    val appear by animateFloatAsState(
+        targetValue = if (appeared) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.74f, stiffness = 320f),
+        label = "quick-dial-appear-${site.label}",
+    )
 
     Column(
         modifier = modifier
             .graphicsLayer {
-                alpha = if (appeared) 1f else 0f
-                translationY = if (appeared) 0f else 24f
+                alpha = appear
+                translationY = (1f - appear) * 24f
+                val scale = 0.85f + 0.15f * appear
+                scaleX = scale
+                scaleY = scale
             },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -540,14 +735,7 @@ private fun QuickDialOrb(
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(shape)
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primary,
-                                MaterialTheme.colorScheme.primaryContainer,
-                            ),
-                        ),
-                    )
+                    .background(pectinOrbBrush())
                     .clickable(
                         interactionSource = interactionSource,
                         indication = indication,
@@ -563,7 +751,7 @@ private fun QuickDialOrb(
                         fontWeight = FontWeight.Bold,
                         fontSize = if (site.mark.length > 2) 14.sp else 18.sp,
                     ),
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = pectinOrbContentColor(),
                     maxLines = 1,
                 )
             }

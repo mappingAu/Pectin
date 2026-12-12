@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 2 轮：首页 Expressive 改版 + 真机验证）
+最后更新：2026-12-12（第 3 轮：Quick dial 默认关闭、无字母 launcher 图标、更多动效）
 
 ---
 
@@ -18,7 +18,9 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.2.0-debug.apk`（约 17 MB，含规则资产与字体） |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.3.0-debug.apk`（17.3 MB，含规则资产/字体/设置层）；`sha256=57e12246…6194b2` |
+| FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
+| FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 
 ---
 
@@ -114,12 +116,12 @@
 | ID | 功能 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
 | F1 | 搜索框（聚焦弹键盘可选） | 🚧 | 视觉与点击入口已完成（渐变搜索容器 + arrow orb）；真实地址栏/键盘在下一轮 |
-| F2 | 快捷拨号增删改 + 拖拽排序 | 🚧 | 当前静态 8 项；径向渐变 orb + 按压 morph 已完成，编辑/拖拽待做 |
+| F2 | 快捷拨号增删改 + 拖拽排序 | 🚧 | **默认关闭**（ADR-018），空状态卡一键开启/Turn off 可逆并持久化；仍是静态 8 项，编辑/拖拽待做 |
 | F3 | 最近书签 / 常访问 | ❌ | **按用户 2026-12-12 要求移除首页两张 Jump back in 链接卡**；P0 的最近书签/常访问需以后续列表页或可折叠区回归，不能静默消失 |
 | F4 | 当前拦截计数 | ❌ | **按用户要求移除 Shield 开关**；计数面板随拦截引擎在设置/站点面板中呈现，不在首页做假开关 |
-| F5 | Expressive 入场动效 | ✅ | stagger fade+slide；P 标与快捷 orb 的按压 morph；`LocalMotionLevel=Off` 时跳过逐个入场 |
+| F5 | Expressive 动效 | ✅ | 背景 14 s 漂移、搜索按压形变、齿轮 360° spring、Quick dial AnimatedContent + orb 逐个 spring 入场、标题折叠收缩、品牌标/orb morph（ADR-020） |
 | F6 | 零 WebView | ✅ | 新标签页全部 Compose 渲染 |
-| F7 | Google Sans / Google Sans Text | ✅ | 大字 Display opsz48、小字 Text opsz14；网页字体默认（WebView 尚未接入）；OFL 见 `docs/THIRD_PARTY.md` |
+| F7 | Google Sans / Google Sans Text | ✅ | 大字 Display opsz48、小字 Text opsz14；**品牌标去掉字母 P**；网页字体默认（WebView 尚未接入）；OFL 见 `docs/THIRD_PARTY.md` |
 | F8 | M3E 高级组件组合 | ✅ | `LargeFlexibleTopAppBar`（横屏紧凑 `TopAppBar`）、`HorizontalFloatingToolbar`+vibrant FAB、`ButtonGroup`、`MaterialShapes` 背景、760dp 限宽与 8 列自适应快捷拨号 |
 
 ---
@@ -182,7 +184,25 @@
 
 ---
 
-## P1（排在 P0 之后）
+## 第 3 轮验收记录（Quick dial / 图标 / 动效）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| Quick dial 默认关闭 | ✅ | `pm clear` 后启动显示 off 空状态卡：`artifacts/r3-final-off.png` |
+| 一键开启并持久化 | ✅ | 点击 Turn on → 显示 orbs；force-stop/relaunch 仍开启：`artifacts/r3-final-on-persisted.png` |
+| 一键关闭并持久化 | ✅ | 点击 Turn off → 回到 off；force-stop/relaunch 仍 off：`artifacts/r3-final-off-persisted.png` |
+| 图标无 P | ✅ | 顶栏品牌标与 off 卡 orb 均无字母；launcher 前景无 P |
+| Launcher 图标 | ✅ | Pixel Launcher 首页截图：`artifacts/r3-launcher-icon.png` |
+| 新动效 | ✅ | 背景漂移、搜索按压、齿轮 360°、Quick dial 开关 + orb spring 入场；录屏 `artifacts/r3-animations.mp4` |
+| 真机 | ✅ | 23117RK66C / Android 17：安装 Success，冷启动 633 ms，默认 off 正常 |
+| 构建/静态检查 | ✅ | assembleDebug ✅ / lintDebug ✅ / testDebugUnitTest 5/5 ✅（adblock 3 + data 2） |
+
+---
+
+## P1（用户 2026-12-12 指定下一步；依赖 P0 浏览核心）
+
+> P1 的页面内查找、桌面版、分享/PDF/打印、阅读模式、每站点设置、标签组、手势都必须在真实
+> WebView 之上才成立。下一轮先落地浏览核心，然后逐项勾掉 P1；在此之前不把 P1 标成完成。
 
 | ID | 功能 | 状态 | 备注 |
 | --- | --- | --- | --- |

@@ -26,3 +26,4 @@ rootProject.name = "Pectin"
 include(":app")
 include(":core:designsystem")
 include(":core:adblock")
+include(":core:data")

@@ -65,6 +65,22 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R2-11 | 字体与网页隔离 | 无 WebView 注入；WebView 接入后回归 | 🚧 待 WebView |
 | R2-12 | 构建/静态检查 | assembleDebug、lint、单测 | ✅ |
 
+## 1c. 第 3 轮首页设置/图标/动效验收（2026-12-12）
+
+设备：`emulator-5554`（API 36）+ `90313d3`（Android 17 / 1440×3200 / 560 dpi）。
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R3-1 | Quick dial 默认关闭 | `pm clear` 后首屏显示空状态卡 | ✅ `artifacts/r3-final-off.png` |
+| R3-2 | 开启并持久化 | 点 Turn on；force-stop/relaunch 后仍开启 | ✅ `r3-final-on-persisted.png` |
+| R3-3 | 关闭并持久化 | 点 Turn off；force-stop/relaunch 后仍关闭 | ✅ `r3-final-off-persisted.png` |
+| R3-4 | 品牌标无 P | 顶栏标、off 卡 orb 均无字母 | ✅ |
+| R3-5 | Launcher 图标 | 绿底白 P 旧图标被替换为无字母渐变 9 瓣标 | ✅ `artifacts/r3-launcher-icon.png`（Pixel Launcher） |
+| R3-6 | 动效 | 搜索按压、齿轮 360°、Quick dial AnimatedContent、orb 逐个 spring、背景漂移 | ✅ `artifacts/r3-animations.mp4` |
+| R3-7 | DataStore 写线程 | 切换后无主线程 IO/ANR | ✅ 相关代码走 `updateData` |
+| R3-8 | 构建/静态检查 | assembleDebug、lint、单测 | ✅ 5/5 |
+| R3-9 | 真机 | 默认 off，冷启动 < 1 s | ✅ 759 ms |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
@@ -168,3 +184,4 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | 2026-12-12 | 0.1.0 第 1 轮 | agent | 通过（R1-1…R1-10） | 模拟器 `emulator-5554`（API 36, `-gpu off`）；浅/深色、morph、旋转、状态栏、PSS 81 MB 均验证；Android 13+ 真实机未测 |
 | 2026-12-12 | 规则资产 | agent | 通过 | `scripts/fetch-filters.sh --update` → 8 列表 / 5.50 MiB；重新 `--verify` 通过 |
 | 2026-12-12 | 0.2.0 第 2 轮 | agent | 通过（R2-1…R2-10、R2-12） | 真机 90313d3 Android 17 深色 + 模拟器浅/深色；R2-11 待 WebView |
+| 2026-12-12 | 0.3.0 第 3 轮 | agent | 通过（R3-1…R3-9） | 真机默认 off；DataStore 持久化双向验证；launcher 图标已更新 |

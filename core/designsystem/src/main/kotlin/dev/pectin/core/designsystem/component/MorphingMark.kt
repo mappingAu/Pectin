@@ -29,10 +29,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
@@ -64,10 +64,7 @@ fun MorphingMark(
         label = "pectin-mark-rotation",
     )
 
-    val colors = listOf(
-        MaterialTheme.colorScheme.primary,
-        MaterialTheme.colorScheme.primaryContainer,
-    )
+    val orbBrush = pectinOrbBrush()
 
     Box(
         modifier = modifier
@@ -97,21 +94,34 @@ fun MorphingMark(
                     scale(scale, scale)
                 },
             )
-            drawPath(
-                path = path,
-                brush = Brush.radialGradient(
-                    colors = colors,
-                    center = Offset(this.size.width / 2f, this.size.height / 2f),
-                    radius = this.size.minDimension / 2f,
-                ),
-            )
+            drawPath(path = path, brush = orbBrush)
         }
-        Text(
-            text = "P",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onPrimary,
-        )
+    }
+}
+
+/**
+ * The Pectin orb: a light-centre radial gradient on the theme's primary tonal
+ * pair, regardless of light/dark. This is the same visual language as the
+ * launcher icon. Returns the paired content colour for initials.
+ */
+@Composable
+fun pectinOrbBrush(): Brush {
+    val scheme = MaterialTheme.colorScheme
+    val primary = scheme.primary
+    val container = scheme.primaryContainer
+    val centerIsContainer = primary.luminance() < container.luminance()
+    return Brush.radialGradient(
+        colors = if (centerIsContainer) listOf(container, primary) else listOf(primary, container),
+    )
+}
+
+@Composable
+fun pectinOrbContentColor(): androidx.compose.ui.graphics.Color {
+    val scheme = MaterialTheme.colorScheme
+    return if (scheme.primary.luminance() < scheme.primaryContainer.luminance()) {
+        scheme.onPrimaryContainer
+    } else {
+        scheme.onPrimary
     }
 }
 

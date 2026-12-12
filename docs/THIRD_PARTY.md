@@ -24,3 +24,4 @@ Pectin 自身代码采用 Apache-2.0（见根目录 `LICENSE`）。随包分发�
 ## 图标
 
 应用图标与界面图标为项目自绘或 Material Symbols（Apache-2.0）路径，未引入第三方图标库运行时。
+Launcher 图标是无字母的 9 瓣径向渐变标（`ic_launcher_foreground.xml`），由项目生成/绘制。

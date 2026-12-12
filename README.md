@@ -17,7 +17,10 @@ progress table (it is the source of truth).
 - **Round 2**: expressive new-tab redesign — Google Sans Flex (OFL), radial-gradient quick-dial
   orbs, `LargeFlexibleTopAppBar`, `ButtonGroup`, `HorizontalFloatingToolbar`, `MaterialShapes`
   backdrop, responsive compact app bar; verified on a physical Android 17 device.
-- Next: the real WebView browser core (tabs, address bar, errors, session restore).
+- **Round 3**: Quick dial now defaults off with a DataStore-backed opt-in, the launcher icon is a
+  letter-free gradient mark, and the new tab gains ambient/press/spring motion. `:core:data` now
+  owns settings.
+- Next: the real WebView browser core (tabs, address bar, errors, session restore), then P1.
 
 ## Build
 
@@ -40,8 +43,9 @@ Requirements:
 
 ```
 :app                  app shell, Compose UI, navigation, manual DI
-:core:designsystem    MaterialExpressiveTheme, tokens, motion, shared components
+:core:designsystem    MaterialExpressiveTheme, Google Sans Flex, motion, shared components
 :core:adblock         filter asset manifest (+ engine in later rounds)
+:core:data            DataStore settings (+ Room in later rounds)
 ```
 
 Target module graph (see `docs/ARCHITECTURE.md`) adds `:core:browser`,

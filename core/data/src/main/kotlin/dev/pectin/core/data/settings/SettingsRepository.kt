@@ -1,0 +1,66 @@
+package dev.pectin.core.data.settings
+
+import android.content.Context
+import androidx.datastore.core.CorruptionException
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.DataStoreFactory
+import androidx.datastore.core.Serializer
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.dataStoreFile
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import java.io.InputStream
+import java.io.OutputStream
+
+class SettingsRepository private constructor(
+    private val dataStore: DataStore<BrowserSettings>,
+) {
+    val settings: Flow<BrowserSettings> = dataStore.data
+
+    suspend fun setQuickDialEnabled(enabled: Boolean) {
+        dataStore.updateData { current -> current.copy(quickDialEnabled = enabled) }
+    }
+
+    companion object {
+        fun create(context: Context): SettingsRepository {
+            val store = DataStoreFactory.create(
+                serializer = BrowserSettingsSerializer,
+                corruptionHandler = ReplaceFileCorruptionHandler { BrowserSettings() },
+                scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+                produceFile = { context.dataStoreFile("pectin_settings.json") },
+            )
+            return SettingsRepository(store)
+        }
+    }
+}
+
+private object BrowserSettingsSerializer : Serializer<BrowserSettings> {
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
+
+    override val defaultValue: BrowserSettings = BrowserSettings()
+
+    override suspend fun readFrom(input: InputStream): BrowserSettings {
+        val text = try {
+            input.readBytes().decodeToString()
+        } catch (e: Exception) {
+            throw CorruptionException("Unable to read settings", e)
+        }
+        if (text.isBlank()) return defaultValue
+        return try {
+            json.decodeFromString<BrowserSettings>(text).migrated()
+        } catch (e: SerializationException) {
+            throw CorruptionException("Invalid settings JSON", e)
+        }
+    }
+
+    override suspend fun writeTo(t: BrowserSettings, output: OutputStream) {
+        output.write(json.encodeToString(BrowserSettings.serializer(), t).encodeToByteArray())
+    }
+}

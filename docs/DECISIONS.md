@@ -246,6 +246,66 @@
   快捷拨号标题，需滚动；快捷入口按钮在 411 dp 宽度下刚好放下，不支持自定义快捷键。
 - **验收**：见 `docs/TESTPLAN.md` R2 表；真机 23117RK66C 与模拟器均通过。
 
+---
+
+## ADR-018 Quick dial 默认关闭 + DataStore 持久化
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：用户要求新标签页默认不展示 Quick dial；同时必须能开启/关闭且重启后保持。
+- **选项**：
+  - A：纯 `rememberSaveable`，进程重启后丢失。
+  - B：SharedPreferences。
+  - C：DataStore<BrowserSettings> + JSON 序列化（ADR-005 已定方向）。
+- **裁决**：**C**。新增 `:core:data` 模块；`BrowserSettings.quickDialEnabled = false` 为默认值；
+  `SettingsRepository` 暴露 `Flow<BrowserSettings>`，写入走 `updateData`（IO 线程）。新标签页在
+  off 时显示带品牌 orb 的空状态卡和「Turn on quick dial」，开启后以 `AnimatedContent` + 逐个
+  orb spring 入场切换；Quick dial 标题旁的「Turn off」可逆。
+- **代价**：首页首帧默认值（off）与 DataStore 首读之间理论上有一帧差异；冷启动首帧仍保持 off，
+  不会出现“闪一下开启”。`:core:data` 增加一个模块与少量构建时间。
+- **验收**：`pm clear` 后首次启动显示 off；点开启后 force-stop/relaunch 仍为 on；点 Turn off
+  后 force-stop/relaunch 仍为 off（截图 `artifacts/r3-final-off.png` / `r3-final-on-persisted.png`）。
+
+---
+
+## ADR-019 Launcher 图标：无字母的渐变 9 瓣标，替换旧 P 图标
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：旧 launcher 图标是绿底 + 白色 "P"；用户要求图标去掉 P，并使用当前主页的品牌渐变设计，
+  抛弃旧设计。
+- **裁决**：新 adaptive icon：
+  - 背景：`@color/ic_launcher_background`（浅色 #F7FBF1，深色 #0F150E）。
+  - 前景：9 瓣花瓣/曲奇路径，`aapt` 径向渐变 `#C9F7BC → #7DB56C → #356A2E`，无字母。
+  - monochrome 层使用同一路径，支持 Android 主题图标。
+  - 应用内 `MorphingMark` 同步去掉 "P" 字样，保留可变径向渐变 + morph 交互。
+- **说明**：用户文字中的“主页右上角图标”与当前布局的齿轮位置不一致；按“图标无 P + 渐变 orb”
+  理解为主页品牌标（左上角），未把设置齿轮做成浏览器图标。若确指齿轮样式，需要另行改 ADR。
+- **代价**：launcher 图标是矢量近似（9 个二次曲线瓣），不是运行时 MaterialShapes 的精确路径；
+  小尺寸下视觉一致，放大后瓣形略有差异。
+- **验收**：Pixel Launcher 首页截图 `artifacts/r3-launcher-icon.png`；旧 P 路径已删除。
+
+---
+
+## ADR-020 更多 Expressive 动效：环境漂移、按压形变、弹簧入场
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：用户要求“添加更多 m3e 高级动效”，但动效必须服务交互、尊重 reduce-motion。
+- **裁决**：
+  - 背景 MaterialShapes 以 14 s 周期的 ±5° 漂移缓慢呼吸（`Full` 才启动，`Off` 为静态）。
+  - 搜索容器按压：圆角 32→24 dp、整体 0.985 缩放、箭头 orb 10° 旋转，全部 spatial spring。
+  - 设置齿轮点击：360° spring 旋转 + 原有 Snackbar 提示。
+  - Quick dial 开关：`AnimatedContent` fade+slide；开启时每个 orb 以 28 ms 间隔 spring 入场
+    （alpha/scale/translation），关闭时反向。
+  - 顶部大标题折叠时收缩为 titleLarge，副标题隐藏；P 标/快捷 orb 保留按压 morph。
+  - 所有动效使用 `MaterialTheme.motionScheme` 的 spring 或 M3 token，不手写 magic duration（除
+    环境漂移这种非组件时长，已在此 ADR 说明）。
+- **代价**：首页有一个 14 s 无限动画；`Full` 模式下持续少量绘制。`Off` 时背景静态，但
+  AnimatedVisibility 入场仍会执行（后续把 MotionLevel 完整接入 Compose 动画时收紧）。
+- **验收**：设置齿轮/搜索按压/Quick dial 开关在真机与模拟器手测；截图见
+  `artifacts/r3-final-on.png`。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。
