@@ -244,8 +244,8 @@ private fun QuickDialSection(onOpen: (QuickSite) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(
             title = "Quick dial",
-            action = "Edit",
-            onAction = { /* P1: reordering */ },
+            action = null,
+            onAction = {},
         )
         quickSites.chunked(4).forEach { rowSites ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
