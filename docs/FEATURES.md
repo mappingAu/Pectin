@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 8 轮：网页正确收到暗色 + 两处冷启动新图标）
+最后更新：2026-12-12（第 9 轮：UA 恢复真实 Android 版本）
 
 ---
 
@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.7.3-debug.apk`（17.6 MB，含暗色上报/两处新 splash/下载/书签历史）；`sha256=5aa3f221…a69ebd` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.7.4-debug.apk`（17.6 MB，含真实 UA/暗色上报/新 splash/下载）；`sha256=0a4f6a56…6d33f0` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -29,6 +29,7 @@
 | FND-15 | 内建下载服务 | ✅ | `DownloadService` + DownloadRepository/Store + DownloadsScreen；WebView DownloadListener 入队；MediaStore 落地 |
 | FND-16 | WebView 向网页报告系统暗色 | ✅ | WebView 使用与 uiMode 匹配的 ContextThemeWrapper；暗色下 `prefers-color-scheme: dark` 为 true |
 | FND-17 | 两处冷启动 splash 图标 | ✅ | 系统 splash 显式 `ic_splash_mark`；Pectin 自己的加载页用同一矢量，不再用 MorphingMark 圆形旧标记 |
+| FND-18 | UA 真实 Android 版本 | ✅ | 将 WebView 默认 UA 的 `Android 10; K` 替换为 `Android 17; 23117RK66C`，保留 `wv` 与 Pectin token |
 
 ---
 
@@ -164,7 +165,7 @@
 
 | ID | 功能 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
-| I1 | WebView 全局配置（UA/JS/DOM Storage/混合内容/安全浏览/Cookie/字体/缩放/媒体策略） | 🚧 | JS/DOM/DB/混合内容/安全浏览/Cookie/UA/缩放/媒体手势已配；WebView 正确报告系统暗色；强制暗色/字体缩放设置后接 |
+| I1 | WebView 全局配置（UA/JS/DOM Storage/混合内容/安全浏览/Cookie/字体/缩放/媒体策略） | 🚧 | JS/DOM/DB/混合内容/安全浏览/Cookie/UA（真实 Android 版本/型号）/缩放/媒体手势已配；WebView 正确报告系统暗色 |
 | I2 | WebChromeClient 全回调 | 🚧 | 进度/标题/window.open 已接；权限/全屏/文件选择/JS 弹窗/图标待接 |
 | I3 | 深链 intent-filter + launchMode/taskAffinity | ✅ | `singleTask` + `onNewIntent`；真机 VIEW 深链打开新 tab（`r4-example.png`） |
 | I4 | 系统分享接收（独立入口） | ❌ | `ACTION_SEND` 不影响原任务栈 |
@@ -296,6 +297,17 @@
 
 > 说明：网页内容固定 light 是当前产品选择；首页 launcher 图标若仍显示旧缓存，需要系统清缓存/重装，
 > 但冷启动 splash 已不再依赖旧图标资源。
+
+---
+
+## 第 9 轮验收记录（UA 真实版本）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| UA Android 版本 | ✅ | 真机 UA 为 `Android 17; 23117RK66C`，不再是 `Android 10; K`：`r9-ua.png` |
+| Chromium 标记 | ✅ | 保留 `; wv`、`AppleWebKit/537.36`、`Mobile Safari`，末尾 `Pectin/0.7` |
+| 构建/单测 | ✅ | assembleDebug ✅ / lintDebug ✅ / 27/27 |
+| APK | ✅ | `dist/pectin-0.7.4-debug.apk`，sha 见 `dist/SHA256SUMS` |
 
 ---
 

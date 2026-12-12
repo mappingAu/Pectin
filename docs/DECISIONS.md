@@ -444,6 +444,22 @@
   （`r8-color-scheme.png`）；冷启动系统 splash 与 Pectin 加载页都是新 9 瓣
   （`r8-splash-new.png` / `r8-inapp-splash.png`）。
 
+---
+
+## ADR-026 移除 WebView UA 的 Android 10 / K 降级，恢复真实版本与型号
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：Chromium/WebView 的 User-Agent Reduction 会把 UA 固定成 `Android 10; K`，即使设备是
+  Android 17。站点/兼容性检测因此把 Pectin 当成 Android 10。
+- **裁决**：在 `BrowserEngine.configure` 里取 `WebSettings.getDefaultUserAgent()`，把
+  `Android 10; K` 替换为 `Android ${Build.VERSION.RELEASE}; ${Build.MODEL}`；若只剩
+  `Android 10` 也替换版本。保留 Chromium 的 `wv` 标记与其余 UA 结构，末尾追加 `Pectin/0.7`。
+- **代价**：UA 会暴露真实设备型号；这是本产品的选择（用户要求真实版本）。Client Hints 仍可能由
+  Chromium 自行降级，UA 字符串只修复传统 UA 检测。
+- **验证**：真机 Android 17 / 23117RK66C 的 `navigator.userAgent` 为
+  `Mozilla/5.0 (Linux; Android 17; 23117RK66C; wv) ... Pectin/0.7`（`r9-ua.png`）。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

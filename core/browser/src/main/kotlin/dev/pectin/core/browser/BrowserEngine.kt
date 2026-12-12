@@ -9,6 +9,7 @@ import android.content.pm.ApplicationInfo
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.ContextThemeWrapper
@@ -289,6 +290,7 @@ class BrowserEngine(context: Context) {
             WebView.setWebContentsDebuggingEnabled(debuggable)
             webViewDebugEnabled = true
         }
+        val userAgent = buildUserAgent()
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -307,7 +309,7 @@ class BrowserEngine(context: Context) {
             allowContentAccess = true
             safeBrowsingEnabled = true
             textZoom = 100
-            userAgentString = userAgentString + " Pectin/0.4"
+            userAgentString = userAgent
         }
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
@@ -327,6 +329,22 @@ class BrowserEngine(context: Context) {
                 openExternalUrl(url)
             }
         }
+    }
+
+    /**
+     * WebView's reduced UA reports `Android 10; K` regardless of the real
+     * device version. Restore the actual Android release and model while
+     * keeping the rest of Chromium's client hints-friendly UA intact.
+     */
+    private fun buildUserAgent(): String {
+        val default = WebSettings.getDefaultUserAgent(appContext)
+        val version = Build.VERSION.RELEASE.takeIf { it.isNotBlank() }
+            ?: Build.VERSION.SDK_INT.toString()
+        val model = Build.MODEL.takeIf { it.isNotBlank() } ?: "Android"
+        val real = default
+            .replace("Android 10; K", "Android $version; $model")
+            .replace(Regex("""Android 10\b"""), "Android $version")
+        return "$real Pectin/0.7"
     }
 
     internal fun createWindowWebView(): WebView? {

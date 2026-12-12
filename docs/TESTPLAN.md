@@ -169,6 +169,14 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R8-2 | 冷启动图标（两处） | launcher splash 与 Pectin 自有加载页都显示新 9 瓣 | ✅ `r8-splash-new.png` / `r8-inapp-splash.png` |
 | R8-3 | 构建/单测 | assemble/lint/27 项 | ✅ |
 
+## 1i. 第 9 轮 UA 验收（2026-12-12）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R9-1 | UA Android 版本 | `Android ${真实版本}; ${真实型号}`，无 `Android 10; K` | ✅ `r9-ua.png`（Android 17 / 23117RK66C） |
+| R9-2 | UA 结构 | 保留 `wv`、Chrome、Mobile Safari、Pectin token | ✅ |
+| R9-3 | 构建/单测 | assemble/lint/27 项 | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
@@ -278,3 +286,4 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | 2026-12-12 | 0.6.1 第 6 轮 | agent | R6-1…R6-7 通过 | 暗色加载/悬浮底栏/满直边进度/设置 Quick dial + 跨进程持久化真机通过 |
 | 2026-12-12 | 0.7.0 第 7 轮 | agent | R7-1…R7-9 通过；R7-10 未做 | 内建下载服务、MediaStore、暂停/续传、通知、data URL |
 | 2026-12-12 | 0.7.3 第 8 轮 | agent | R8-1…R8-3 通过 | 网页收到 dark=true；两处冷启动均为新图标 |
+| 2026-12-12 | 0.7.4 第 9 轮 | agent | R9-1…R9-3 通过 | UA 恢复真实 Android 17 / 23117RK66C |

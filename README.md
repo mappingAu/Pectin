@@ -34,6 +34,8 @@ progress table (it is the source of truth).
 - **Round 8**: WebView now reports the real system color scheme (`prefers-color-scheme: dark: true` in
   dark mode) by using a theme-matched context; both the system splash and Pectin's own loading page
   render the new nine-lobe icon.
+- **Round 9**: the reduced WebView UA (`Android 10; K`) is rewritten to the real Android release and
+  device model (`Android 17; 23117RK66C`) while keeping the Chromium/Pectin tokens.
 - Next: WebChromeClient callbacks, blob/long-press downloads, blocker engine and dark mode; P1 follows.
 
 ## Build
