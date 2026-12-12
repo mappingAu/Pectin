@@ -42,6 +42,7 @@ class BrowserViewModel(
     init {
         viewModelScope.launch {
             val settings = settingsRepository.settings.first()
+            engine.setCustomUserAgent(settings.customUserAgent)
             val snapshot = sessionRepository.read()
             val saved = snapshot.tabs.map { BrowserSessionTab(it.url, it.title) }
             val active = saved.getOrNull(snapshot.activeIndex)

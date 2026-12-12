@@ -96,6 +96,10 @@ internal object Translations {
             "Appearance" to "外观",
             "Force dark" to "强制暗色",
             "Apply algorithmic darkening to pages that do not support dark mode." to "对不支持暗色模式的页面应用算法暗色处理。",
+            "Browser" to "浏览器",
+            "Home page and tabs" to "主页与标签页",
+            "Ad blocking" to "广告拦截",
+            "Files you download from the web appear here, in Download." to "你从网页下载的文件会显示在这里，位于 Download。",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -190,6 +194,10 @@ internal object Translations {
             "Appearance" to "रूप",
             "Force dark" to "फ़ोर्स डार्क",
             "Apply algorithmic darkening to pages that do not support dark mode." to "जिन पेजों में डार्क मोड नहीं है, उन पर एल्गोरिदमिक डार्क लागू करें।",
+            "Browser" to "ब्राउज़र",
+            "Home page and tabs" to "होम पेज और टैब",
+            "Ad blocking" to "विज्ञापन ब्लॉकिंग",
+            "Files you download from the web appear here, in Download." to "वेब से डाउनलोड की गई फ़ाइलें यहाँ, Download में दिखाई देंगी।",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -284,6 +292,10 @@ internal object Translations {
             "Appearance" to "Apariencia",
             "Force dark" to "Modo oscuro forzado",
             "Apply algorithmic darkening to pages that do not support dark mode." to "Aplica oscurecimiento algorítmico a páginas sin modo oscuro.",
+            "Browser" to "Navegador",
+            "Home page and tabs" to "Página de inicio y pestañas",
+            "Ad blocking" to "Bloqueo de anuncios",
+            "Files you download from the web appear here, in Download." to "Los archivos que descargues de la web aparecerán aquí, en Download.",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -378,6 +390,10 @@ internal object Translations {
             "Appearance" to "Apparence",
             "Force dark" to "Mode sombre forcé",
             "Apply algorithmic darkening to pages that do not support dark mode." to "Applique un assombrissement algorithmique aux pages sans mode sombre.",
+            "Browser" to "Navigateur",
+            "Home page and tabs" to "Page d’accueil et onglets",
+            "Ad blocking" to "Blocage des publicités",
+            "Files you download from the web appear here, in Download." to "Les fichiers téléchargés depuis le web apparaissent ici, dans Download.",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -472,6 +488,10 @@ internal object Translations {
             "Appearance" to "المظهر",
             "Force dark" to "الوضع الداكن القسري",
             "Apply algorithmic darkening to pages that do not support dark mode." to "تطبيق التعتيم الخوارزمي على الصفحات التي لا تدعم الوضع الداكن.",
+            "Browser" to "المتصفح",
+            "Home page and tabs" to "الصفحة الرئيسية وعلامات التبويب",
+            "Ad blocking" to "حظر الإعلانات",
+            "Files you download from the web appear here, in Download." to "تظهر الملفات التي تنزّلها من الويب هنا، في Download.",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -566,6 +586,10 @@ internal object Translations {
             "Appearance" to "অ্যাপিয়ারেন্স",
             "Force dark" to "জোরপূর্বক ডার্ক",
             "Apply algorithmic darkening to pages that do not support dark mode." to "যেসব পেজে ডার্ক মোড নেই সেগুলিতে অ্যালগরিদমিক ডার্ক প্রয়োগ করুন।",
+            "Browser" to "ব্রাউজার",
+            "Home page and tabs" to "হোম পেজ ও ট্যাব",
+            "Ad blocking" to "বিজ্ঞাপন ব্লকিং",
+            "Files you download from the web appear here, in Download." to "ওয়েব থেকে ডাউনলোড করা ফাইল এখানে, Download-এ দেখা যাবে।",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -660,6 +684,10 @@ internal object Translations {
             "Appearance" to "Aparência",
             "Force dark" to "Modo escuro forçado",
             "Apply algorithmic darkening to pages that do not support dark mode." to "Aplica escurecimento algorítmico a páginas sem modo escuro.",
+            "Browser" to "Navegador",
+            "Home page and tabs" to "Página inicial e abas",
+            "Ad blocking" to "Bloqueio de anúncios",
+            "Files you download from the web appear here, in Download." to "Os arquivos baixados da web aparecem aqui, em Download.",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -754,6 +782,10 @@ internal object Translations {
             "Appearance" to "Внешний вид",
             "Force dark" to "Принудительно тёмная тема",
             "Apply algorithmic darkening to pages that do not support dark mode." to "Применять алгоритмическое затемнение к страницам без тёмной темы.",
+            "Browser" to "Браузер",
+            "Home page and tabs" to "Домашняя страница и вкладки",
+            "Ad blocking" to "Блокировка рекламы",
+            "Files you download from the web appear here, in Download." to "Файлы, скачанные из интернета, появятся здесь, в Download.",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -848,6 +880,10 @@ internal object Translations {
             "Appearance" to "ظاہری شکل",
             "Force dark" to "زبردستی ڈارک",
             "Apply algorithmic darkening to pages that do not support dark mode." to "جن صفحات میں ڈارک موڈ نہیں ہے ان پر الگورتھمک ڈارک لاگو کریں۔",
+            "Browser" to "براؤزر",
+            "Home page and tabs" to "ہوم پیج اور ٹیبز",
+            "Ad blocking" to "اشتہارات بلاک کرنا",
+            "Files you download from the web appear here, in Download." to "ویب سے ڈاؤن لوڈ کی گئی فائلیں یہاں، Download میں دکھائی دیں گی۔",
         ),
     )
 }

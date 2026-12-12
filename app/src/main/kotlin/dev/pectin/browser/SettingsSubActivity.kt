@@ -71,6 +71,8 @@ class SettingsSubActivity : ComponentActivity() {
                         customUserAgent = settings.customUserAgent,
                         defaultUserAgent = app.browserEngine.defaultUserAgent(),
                         onCustomUserAgentChange = { value ->
+                            app.browserEngine.setCustomUserAgent(value)
+                            app.browserEngine.reload()
                             scope.launch { app.settingsRepository.setCustomUserAgent(value) }
                         },
                         onBack = { finish() },

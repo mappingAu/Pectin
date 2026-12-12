@@ -91,7 +91,11 @@
     "More": "更多",
     "Appearance": "外观",
     "Force dark": "强制暗色",
-    "Apply algorithmic darkening to pages that do not support dark mode.": "对不支持暗色模式的页面应用算法暗色处理。"
+    "Apply algorithmic darkening to pages that do not support dark mode.": "对不支持暗色模式的页面应用算法暗色处理。",
+    "Browser": "浏览器",
+    "Home page and tabs": "主页与标签页",
+    "Ad blocking": "广告拦截",
+    "Files you download from the web appear here, in Download.": "你从网页下载的文件会显示在这里，位于 Download。"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -185,7 +189,11 @@
     "More": "अधिक",
     "Appearance": "रूप",
     "Force dark": "फ़ोर्स डार्क",
-    "Apply algorithmic darkening to pages that do not support dark mode.": "जिन पेजों में डार्क मोड नहीं है, उन पर एल्गोरिदमिक डार्क लागू करें।"
+    "Apply algorithmic darkening to pages that do not support dark mode.": "जिन पेजों में डार्क मोड नहीं है, उन पर एल्गोरिदमिक डार्क लागू करें।",
+    "Browser": "ब्राउज़र",
+    "Home page and tabs": "होम पेज और टैब",
+    "Ad blocking": "विज्ञापन ब्लॉकिंग",
+    "Files you download from the web appear here, in Download.": "वेब से डाउनलोड की गई फ़ाइलें यहाँ, Download में दिखाई देंगी।"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -279,7 +287,11 @@
     "More": "Más",
     "Appearance": "Apariencia",
     "Force dark": "Modo oscuro forzado",
-    "Apply algorithmic darkening to pages that do not support dark mode.": "Aplica oscurecimiento algorítmico a páginas sin modo oscuro."
+    "Apply algorithmic darkening to pages that do not support dark mode.": "Aplica oscurecimiento algorítmico a páginas sin modo oscuro.",
+    "Browser": "Navegador",
+    "Home page and tabs": "Página de inicio y pestañas",
+    "Ad blocking": "Bloqueo de anuncios",
+    "Files you download from the web appear here, in Download.": "Los archivos que descargues de la web aparecerán aquí, en Download."
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -373,7 +385,11 @@
     "More": "Plus",
     "Appearance": "Apparence",
     "Force dark": "Mode sombre forcé",
-    "Apply algorithmic darkening to pages that do not support dark mode.": "Applique un assombrissement algorithmique aux pages sans mode sombre."
+    "Apply algorithmic darkening to pages that do not support dark mode.": "Applique un assombrissement algorithmique aux pages sans mode sombre.",
+    "Browser": "Navigateur",
+    "Home page and tabs": "Page d’accueil et onglets",
+    "Ad blocking": "Blocage des publicités",
+    "Files you download from the web appear here, in Download.": "Les fichiers téléchargés depuis le web apparaissent ici, dans Download."
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -467,7 +483,11 @@
     "More": "المزيد",
     "Appearance": "المظهر",
     "Force dark": "الوضع الداكن القسري",
-    "Apply algorithmic darkening to pages that do not support dark mode.": "تطبيق التعتيم الخوارزمي على الصفحات التي لا تدعم الوضع الداكن."
+    "Apply algorithmic darkening to pages that do not support dark mode.": "تطبيق التعتيم الخوارزمي على الصفحات التي لا تدعم الوضع الداكن.",
+    "Browser": "المتصفح",
+    "Home page and tabs": "الصفحة الرئيسية وعلامات التبويب",
+    "Ad blocking": "حظر الإعلانات",
+    "Files you download from the web appear here, in Download.": "تظهر الملفات التي تنزّلها من الويب هنا، في Download."
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -561,7 +581,11 @@
     "More": "আরও",
     "Appearance": "অ্যাপিয়ারেন্স",
     "Force dark": "জোরপূর্বক ডার্ক",
-    "Apply algorithmic darkening to pages that do not support dark mode.": "যেসব পেজে ডার্ক মোড নেই সেগুলিতে অ্যালগরিদমিক ডার্ক প্রয়োগ করুন।"
+    "Apply algorithmic darkening to pages that do not support dark mode.": "যেসব পেজে ডার্ক মোড নেই সেগুলিতে অ্যালগরিদমিক ডার্ক প্রয়োগ করুন।",
+    "Browser": "ব্রাউজার",
+    "Home page and tabs": "হোম পেজ ও ট্যাব",
+    "Ad blocking": "বিজ্ঞাপন ব্লকিং",
+    "Files you download from the web appear here, in Download.": "ওয়েব থেকে ডাউনলোড করা ফাইল এখানে, Download-এ দেখা যাবে।"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -655,7 +679,11 @@
     "More": "Mais",
     "Appearance": "Aparência",
     "Force dark": "Modo escuro forçado",
-    "Apply algorithmic darkening to pages that do not support dark mode.": "Aplica escurecimento algorítmico a páginas sem modo escuro."
+    "Apply algorithmic darkening to pages that do not support dark mode.": "Aplica escurecimento algorítmico a páginas sem modo escuro.",
+    "Browser": "Navegador",
+    "Home page and tabs": "Página inicial e abas",
+    "Ad blocking": "Bloqueio de anúncios",
+    "Files you download from the web appear here, in Download.": "Os arquivos baixados da web aparecem aqui, em Download."
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -749,7 +777,11 @@
     "More": "Ещё",
     "Appearance": "Внешний вид",
     "Force dark": "Принудительно тёмная тема",
-    "Apply algorithmic darkening to pages that do not support dark mode.": "Применять алгоритмическое затемнение к страницам без тёмной темы."
+    "Apply algorithmic darkening to pages that do not support dark mode.": "Применять алгоритмическое затемнение к страницам без тёмной темы.",
+    "Browser": "Браузер",
+    "Home page and tabs": "Домашняя страница и вкладки",
+    "Ad blocking": "Блокировка рекламы",
+    "Files you download from the web appear here, in Download.": "Файлы, скачанные из интернета, появятся здесь, в Download."
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -843,6 +875,10 @@
     "More": "مزید",
     "Appearance": "ظاہری شکل",
     "Force dark": "زبردستی ڈارک",
-    "Apply algorithmic darkening to pages that do not support dark mode.": "جن صفحات میں ڈارک موڈ نہیں ہے ان پر الگورتھمک ڈارک لاگو کریں۔"
+    "Apply algorithmic darkening to pages that do not support dark mode.": "جن صفحات میں ڈارک موڈ نہیں ہے ان پر الگورتھمک ڈارک لاگو کریں۔",
+    "Browser": "براؤزر",
+    "Home page and tabs": "ہوم پیج اور ٹیبز",
+    "Ad blocking": "اشتہارات بلاک کرنا",
+    "Files you download from the web appear here, in Download.": "ویب سے ڈاؤن لوڈ کی گئی فائلیں یہاں، Download میں دکھائی دیں گی۔"
   }
 }

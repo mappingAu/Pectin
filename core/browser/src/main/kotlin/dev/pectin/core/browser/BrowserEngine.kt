@@ -384,6 +384,9 @@ class BrowserEngine(context: Context) {
 
     private fun buildUserAgent(): String = customUserAgent ?: defaultUserAgent()
 
+    /** Current UA for this process, custom override or real-device default. */
+    fun currentUserAgent(): String = buildUserAgent()
+
     /** The real-device default, independent of the user's custom override. */
     fun defaultUserAgent(): String {
         val default = WebSettings.getDefaultUserAgent(appContext)

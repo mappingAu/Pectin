@@ -275,6 +275,16 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R17-7 | UA 默认值 | Advanced 显示真实默认 UA | ✅ `r16-settings-advanced.png` |
 | R17-8 | 底栏 More | 点击弹出菜单 | ✅ `r16-more-menu.png` |
 
+## 1r. 第 18 轮设置视觉/下载/UA 验收（2026-12-12）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R18-1 | 设置视觉 | 首页/子页统一分组卡 | ✅ `r17-settings-home.png` / `r17-settings-browsing.png` |
+| R18-2 | 二级文案 | 无文档式长说明 | ✅ |
+| R18-3 | 下载路径 | `Download/` 根目录 | ✅ 真机实测 `/storage/emulated/0/Download/pectin-test.txt` |
+| R18-4 | UA 持久 | 重启/首屏保持 custom UA；下载同 UA | ✅ 代码 |
+| R18-5 | 构建/单测 | assemble/lint/tests | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

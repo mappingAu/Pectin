@@ -49,6 +49,8 @@ progress table (it is the source of truth).
   Russian and Urdu (with per-app locale config), direct custom UA editing, editable Quick dial with
   favicons, centered shortcut labels, and a fully static new-tab page without entrance/press/scroll
   animations or scrim.
+- **Round 18**: unified AOSP grouped Settings visuals with documentation-style subtitles removed,
+  downloads saved directly to `Download/`, and UA applied before session restore/on Apply.
 - **Round 17**: AOSP-style settings home with separate sub-Activities, default UA shown in Advanced,
   a More menu in the bottom toolbar, and an Appearance → Force dark option.
 - **Round 16**: embedded EasyList/uBlock host + cosmetic filtering through

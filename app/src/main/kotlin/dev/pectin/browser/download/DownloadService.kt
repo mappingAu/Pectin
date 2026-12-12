@@ -257,7 +257,8 @@ class DownloadService : Service() {
             instanceFollowRedirects = true
             connectTimeout = 30_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", USER_AGENT)
+            val app = application as PectinApplication
+            setRequestProperty("User-Agent", app.browserEngine.currentUserAgent())
             setRequestProperty("Accept-Encoding", "identity")
             if (existing > 0) setRequestProperty("Range", "bytes=$existing-")
         }
@@ -335,11 +336,11 @@ class DownloadService : Service() {
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, item.fileName)
                 put(MediaStore.MediaColumns.MIME_TYPE, item.mimeType)
-                put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Pectin")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-                ?: throw IOException("Could not create a file in Downloads/Pectin")
+                ?: throw IOException("Could not create a file in Downloads")
             try {
                 val output = contentResolver.openOutputStream(uri)
                     ?: throw IOException("Could not open the Downloads destination")
@@ -357,11 +358,10 @@ class DownloadService : Service() {
 
         @Suppress("DEPRECATION")
         val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        val directory = File(downloads, "Pectin")
-        if (!directory.exists() && !directory.mkdirs()) {
-            throw IOException("Could not create Downloads/Pectin")
+        if (!downloads.exists() && !downloads.mkdirs()) {
+            throw IOException("Could not create Downloads")
         }
-        val target = uniqueFile(directory, item.fileName)
+        val target = uniqueFile(downloads, item.fileName)
         temp.copyTo(target, overwrite = false)
         temp.delete()
         repository.update(item.id) { it.copy(bytesDownloaded = bytes) }

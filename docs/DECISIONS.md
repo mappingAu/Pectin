@@ -639,6 +639,24 @@
     API 29–32 用 `WebSettings.forceDark`；默认关闭，DataStore schema 6。
 - **验证**：assembleDebug/lint/test 通过；release 待 0.14.0 打包。
 
+---
+
+## ADR-035 AOSP 分组设置视觉、下载根目录、UA 持久化
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **裁决**：
+  - Settings 首页与子页统一为 AOSP 分组卡片：`Surface(RoundedCornerShape(28.dp), surfaceContainer)`，
+    行间 inset divider；首页行含 40dp 圆形色块图标 + 标题/短摘要 + chevron；子页开关行使用
+    title + 竖分隔 + Switch。**删除文档式二级说明**（“关闭后……”、“用于……”等），只保留短标签。
+  - 下载保存根目录改为 `Environment.DIRECTORY_DOWNLOADS`，即
+    `/storage/emulated/0/Download`；不再创建 `Download/Pectin` 子目录。Scoped Storage 用
+    MediaStore `RELATIVE_PATH=Download`，旧系统用公共 Download 目录。
+  - UA 持久化：`BrowserViewModel` 在 session restore 之前把 DataStore 中的 custom UA 写入
+    `BrowserEngine`，避免首屏用默认 UA；Advanced Apply/Reset 立即更新现有 WebView 并 reload，
+    后续新标签/弹窗继承同一 custom UA。
+- **验证**：待 0.15.0 真机截图/构建。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

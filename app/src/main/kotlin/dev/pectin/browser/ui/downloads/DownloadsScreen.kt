@@ -97,7 +97,7 @@ fun DownloadsScreen(
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = t("Files you download from the web appear here, in Download/Pectin."),
+                        text = t("Files you download from the web appear here, in Download."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
