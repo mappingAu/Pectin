@@ -11,6 +11,9 @@ data class BrowserTabState(
     val hasPage: Boolean = false,
     val error: PageError? = null,
     val isIncognito: Boolean = false,
+    val groupId: String? = null,
+    val groupName: String? = null,
+    val groupColor: Int = 0,
 ) {
     val displayTitle: String
         get() = title.ifBlank { url.ifBlank { "New tab" } }
@@ -28,4 +31,7 @@ data class BrowserUiState(
 data class BrowserSessionTab(
     val url: String,
     val title: String = "",
+    val groupId: String? = null,
+    val groupName: String? = null,
+    val groupColor: Int = 0,
 )

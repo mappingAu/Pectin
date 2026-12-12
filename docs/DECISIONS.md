@@ -870,6 +870,19 @@
   - 文件夹创建/过滤/添加时归类/移动/删除形成闭环；HTML 导入导出仍不保留文件夹层级。
 - **验证**：0.29.0 构建/lint/单测。
 
+---
+
+## ADR-051 P1 标签组
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - `BrowserTabState`/`TabRecord` 增加 groupId/groupName/groupColor；SessionTab schema 2 持久化。
+  - Tabs sheet 顶部 Group 进入多选，选择多个标签后命名分组；组头显示颜色、名称、数量、Ungroup。
+  - 分组颜色从 primary/secondary/tertiary/error 取，按名称 hash 选择。
+  - 关闭组内标签后组头自动消失；session restore 保留组信息。
+- **验证**：0.30.0 构建/lint/单测。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

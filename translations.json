@@ -129,7 +129,13 @@
     "Move to folder": "移动到文件夹",
     "Delete folder?": "删除文件夹？",
     "Delete folder": "删除文件夹",
-    "This folder's bookmarks will become unfiled.": "此文件夹中的书签将变为未分类。"
+    "This folder's bookmarks will become unfiled.": "此文件夹中的书签将变为未分类。",
+    "Select tabs": "选择标签页",
+    "Group (%d)": "分组 (%d)",
+    "Group tabs": "分组标签页",
+    "Ungroup": "取消分组",
+    "Group name": "分组名称",
+    "Group": "分组"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -261,7 +267,13 @@
     "Move to folder": "फ़ोल्डर में ले जाएँ",
     "Delete folder?": "फ़ोल्डर हटाएँ?",
     "Delete folder": "फ़ोल्डर हटाएँ",
-    "This folder's bookmarks will become unfiled.": "इस फ़ोल्डर के बुकमार्क बिना फ़ोल्डर हो जाएँगे।"
+    "This folder's bookmarks will become unfiled.": "इस फ़ोल्डर के बुकमार्क बिना फ़ोल्डर हो जाएँगे।",
+    "Select tabs": "टैब चुनें",
+    "Group (%d)": "समूह (%d)",
+    "Group tabs": "टैब समूहित करें",
+    "Ungroup": "समूह हटाएँ",
+    "Group name": "समूह का नाम",
+    "Group": "समूह"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -393,7 +405,13 @@
     "Move to folder": "Mover a carpeta",
     "Delete folder?": "¿Eliminar carpeta?",
     "Delete folder": "Eliminar carpeta",
-    "This folder's bookmarks will become unfiled.": "Los marcadores de esta carpeta quedarán sin carpeta."
+    "This folder's bookmarks will become unfiled.": "Los marcadores de esta carpeta quedarán sin carpeta.",
+    "Select tabs": "Seleccionar pestañas",
+    "Group (%d)": "Agrupar (%d)",
+    "Group tabs": "Agrupar pestañas",
+    "Ungroup": "Desagrupar",
+    "Group name": "Nombre del grupo",
+    "Group": "Agrupar"
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -525,7 +543,13 @@
     "Move to folder": "Déplacer vers un dossier",
     "Delete folder?": "Supprimer le dossier ?",
     "Delete folder": "Supprimer le dossier",
-    "This folder's bookmarks will become unfiled.": "Les favoris de ce dossier seront sans dossier."
+    "This folder's bookmarks will become unfiled.": "Les favoris de ce dossier seront sans dossier.",
+    "Select tabs": "Sélectionner des onglets",
+    "Group (%d)": "Grouper (%d)",
+    "Group tabs": "Grouper les onglets",
+    "Ungroup": "Dégrouper",
+    "Group name": "Nom du groupe",
+    "Group": "Grouper"
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -657,7 +681,13 @@
     "Move to folder": "نقل إلى مجلد",
     "Delete folder?": "حذف المجلد؟",
     "Delete folder": "حذف المجلد",
-    "This folder's bookmarks will become unfiled.": "ستصبح إشارات هذا المجلد بدون مجلد."
+    "This folder's bookmarks will become unfiled.": "ستصبح إشارات هذا المجلد بدون مجلد.",
+    "Select tabs": "تحديد علامات التبويب",
+    "Group (%d)": "تجميع (%d)",
+    "Group tabs": "تجميع علامات التبويب",
+    "Ungroup": "إلغاء التجميع",
+    "Group name": "اسم المجموعة",
+    "Group": "تجميع"
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -789,7 +819,13 @@
     "Move to folder": "ফোল্ডারে সরান",
     "Delete folder?": "ফোল্ডার মুছবেন?",
     "Delete folder": "ফোল্ডার মুছুন",
-    "This folder's bookmarks will become unfiled.": "এই ফোল্ডারের বুকমার্কগুলো ফোল্ডারহীন হয়ে যাবে।"
+    "This folder's bookmarks will become unfiled.": "এই ফোল্ডারের বুকমার্কগুলো ফোল্ডারহীন হয়ে যাবে।",
+    "Select tabs": "ট্যাব নির্বাচন করুন",
+    "Group (%d)": "গ্রুপ (%d)",
+    "Group tabs": "ট্যাব গ্রুপ করুন",
+    "Ungroup": "আনগ্রুপ",
+    "Group name": "গ্রুপের নাম",
+    "Group": "গ্রুপ"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -921,7 +957,13 @@
     "Move to folder": "Mover para pasta",
     "Delete folder?": "Excluir pasta?",
     "Delete folder": "Excluir pasta",
-    "This folder's bookmarks will become unfiled.": "Os favoritos desta pasta ficarão sem pasta."
+    "This folder's bookmarks will become unfiled.": "Os favoritos desta pasta ficarão sem pasta.",
+    "Select tabs": "Selecionar abas",
+    "Group (%d)": "Agrupar (%d)",
+    "Group tabs": "Agrupar abas",
+    "Ungroup": "Desagrupar",
+    "Group name": "Nome do grupo",
+    "Group": "Agrupar"
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -1053,7 +1095,13 @@
     "Move to folder": "Переместить в папку",
     "Delete folder?": "Удалить папку?",
     "Delete folder": "Удалить папку",
-    "This folder's bookmarks will become unfiled.": "Закладки этой папки станут без папки."
+    "This folder's bookmarks will become unfiled.": "Закладки этой папки станут без папки.",
+    "Select tabs": "Выбрать вкладки",
+    "Group (%d)": "Группировать (%d)",
+    "Group tabs": "Сгруппировать вкладки",
+    "Ungroup": "Разгруппировать",
+    "Group name": "Название группы",
+    "Group": "Группировать"
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -1185,6 +1233,12 @@
     "Move to folder": "فولڈر میں منتقل کریں",
     "Delete folder?": "فولڈر حذف کریں؟",
     "Delete folder": "فولڈر حذف کریں",
-    "This folder's bookmarks will become unfiled.": "اس فولڈر کے بک مارکس بغیر فولڈر ہو جائیں گے۔"
+    "This folder's bookmarks will become unfiled.": "اس فولڈر کے بک مارکس بغیر فولڈر ہو جائیں گے۔",
+    "Select tabs": "ٹیبز منتخب کریں",
+    "Group (%d)": "گروپ (%d)",
+    "Group tabs": "ٹیبز گروپ کریں",
+    "Ungroup": "گروپ ختم کریں",
+    "Group name": "گروپ کا نام",
+    "Group": "گروپ"
   }
 }

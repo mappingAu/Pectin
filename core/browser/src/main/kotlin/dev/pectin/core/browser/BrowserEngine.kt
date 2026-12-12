@@ -126,6 +126,29 @@ class BrowserEngine(context: Context) {
         selectTab(ordered[next])
     }
 
+    fun groupTabs(tabIds: List<String>, name: String, color: Int) {
+        val clean = name.trim()
+        if (clean.isBlank()) return
+        val groupId = java.util.UUID.randomUUID().toString()
+        tabIds.forEach { id ->
+            records[id]?.let { record ->
+                record.groupId = groupId
+                record.groupName = clean
+                record.groupColor = color
+            }
+        }
+        emit()
+    }
+
+    fun ungroup(groupId: String) {
+        records.values.filter { it.groupId == groupId }.forEach { record ->
+            record.groupId = null
+            record.groupName = null
+            record.groupColor = 0
+        }
+        emit()
+    }
+
     fun closeTab(tabId: String) {
         val record = records[tabId] ?: return
         destroyWebView(record)
@@ -255,6 +278,9 @@ class BrowserEngine(context: Context) {
                     id = UUID.randomUUID().toString(),
                     url = tab.url,
                     title = tab.title,
+                    groupId = tab.groupId,
+                    groupName = tab.groupName,
+                    groupColor = tab.groupColor,
                 )
                 records[record.id] = record
             }
@@ -759,6 +785,9 @@ class BrowserEngine(context: Context) {
                 canGoForward = record.canGoForward,
                 hasPage = record.hasPage,
                 error = record.error,
+                groupId = record.groupId,
+                groupName = record.groupName,
+                groupColor = record.groupColor,
             )
         }
         _state.value = BrowserUiState(
@@ -780,6 +809,9 @@ class BrowserEngine(context: Context) {
         var loadGeneration: Int = 0,
         var timeoutRunnable: Runnable? = null,
         var desktopMode: Boolean = false,
+        var groupId: String? = null,
+        var groupName: String? = null,
+        var groupColor: Int = 0,
     ) {
         val hasPage: Boolean get() = url.isNotBlank()
     }

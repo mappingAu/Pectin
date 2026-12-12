@@ -423,6 +423,15 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R33-2 | 删除文件夹 | 书签回 Unfiled | ✅ |
 | R33-3 | 构建/单测 | assemble/lint/tests | ✅ |
 
+## 2h. 第 34 轮 P1 标签组（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R34-1 | 分组 | 多选 + 名称 | ✅ |
+| R34-2 | 组头 | 颜色/名称/数量 | ✅ |
+| R34-3 | Ungroup | 解散组 | ✅ |
+| R34-4 | 持久化 | session 保留 | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

@@ -375,6 +375,12 @@ fun PectinApp(
                 viewModel.closeAllTabs()
                 showTabs = false
             },
+            onGroupTabs = { tabIds, name, color ->
+                app.browserEngine.groupTabs(tabIds, name, color)
+            },
+            onUngroup = { groupId ->
+                app.browserEngine.ungroup(groupId)
+            },
         )
     }
 

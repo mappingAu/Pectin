@@ -10,7 +10,7 @@ data class SessionSnapshot(
     val activeIndex: Int = 0,
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 1
+        const val CURRENT_SCHEMA: Int = 2
     }
 }
 
@@ -18,4 +18,7 @@ data class SessionSnapshot(
 data class SessionTab(
     val url: String,
     val title: String = "",
+    val groupId: String? = null,
+    val groupName: String? = null,
+    val groupColor: Int = 0,
 )

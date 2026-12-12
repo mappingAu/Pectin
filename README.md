@@ -49,6 +49,7 @@ progress table (it is the source of truth).
   Russian and Urdu (with per-app locale config), direct custom UA editing, editable Quick dial with
   favicons, centered shortcut labels, and a fully static new-tab page without entrance/press/scroll
   animations or scrim.
+- **Round 34**: P1 tab groups with multi-select, named colored groups and persistence.
 - **Round 33**: bookmark folder move and delete management.
 - **Round 32**: P1 bookmark folders with folder filter and add-to-folder.
 - **Round 31**: P1 sync interface placeholder and Settings Sync page.

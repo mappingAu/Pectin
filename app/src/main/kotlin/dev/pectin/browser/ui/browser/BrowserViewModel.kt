@@ -47,7 +47,7 @@ class BrowserViewModel(
                 settings.siteSettings[host]?.desktopMode == true
             }
             val snapshot = sessionRepository.read()
-            val saved = snapshot.tabs.map { BrowserSessionTab(it.url, it.title) }
+            val saved = snapshot.tabs.map { BrowserSessionTab(it.url, it.title, it.groupId, it.groupName, it.groupColor) }
             val active = saved.getOrNull(snapshot.activeIndex)
             when {
                 settings.restoreTabs && saved.isNotEmpty() -> engine.restore(
@@ -101,7 +101,7 @@ class BrowserViewModel(
                         lastActivePageIndex.coerceIn(0, (saved.size - 1).coerceAtLeast(0))
                     }
                     SessionSnapshot(
-                        tabs = saved.map { SessionTab(it.url, it.title) },
+                        tabs = saved.map { SessionTab(it.url, it.title, it.groupId, it.groupName, it.groupColor) },
                         activeIndex = activeIndex,
                     )
                 }
