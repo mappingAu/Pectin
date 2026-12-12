@@ -106,6 +106,8 @@ internal object Translations {
             "For light-only pages" to "仅对无暗色模式的页面",
             "EasyList + uBlock" to "EasyList + uBlock",
             "Search settings" to "搜索设置",
+            "OK" to "确定",
+            "JavaScript" to "JavaScript",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -210,6 +212,8 @@ internal object Translations {
             "For light-only pages" to "केवल बिना डार्क मोड वाले पेजों के लिए",
             "EasyList + uBlock" to "EasyList + uBlock",
             "Search settings" to "सेटिंग खोजें",
+            "OK" to "ठीक है",
+            "JavaScript" to "JavaScript",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -314,6 +318,8 @@ internal object Translations {
             "For light-only pages" to "Solo para páginas sin modo oscuro",
             "EasyList + uBlock" to "EasyList + uBlock",
             "Search settings" to "Buscar ajustes",
+            "OK" to "Aceptar",
+            "JavaScript" to "JavaScript",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -418,6 +424,8 @@ internal object Translations {
             "For light-only pages" to "Uniquement pour les pages sans mode sombre",
             "EasyList + uBlock" to "EasyList + uBlock",
             "Search settings" to "Rechercher dans les paramètres",
+            "OK" to "OK",
+            "JavaScript" to "JavaScript",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -522,6 +530,8 @@ internal object Translations {
             "For light-only pages" to "للصفحات التي لا تدعم الوضع الداكن فقط",
             "EasyList + uBlock" to "EasyList + uBlock",
             "Search settings" to "بحث في الإعدادات",
+            "OK" to "موافق",
+            "JavaScript" to "JavaScript",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -626,6 +636,8 @@ internal object Translations {
             "For light-only pages" to "শুধু ডার্ক মোডহীন পেজের জন্য",
             "EasyList + uBlock" to "EasyList + uBlock",
             "Search settings" to "সেটিংস খুঁজুন",
+            "OK" to "ঠিক আছে",
+            "JavaScript" to "JavaScript",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -730,6 +742,8 @@ internal object Translations {
             "For light-only pages" to "Somente para páginas sem modo escuro",
             "EasyList + uBlock" to "EasyList + uBlock",
             "Search settings" to "Pesquisar configurações",
+            "OK" to "OK",
+            "JavaScript" to "JavaScript",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -834,6 +848,8 @@ internal object Translations {
             "For light-only pages" to "Только для страниц без тёмной темы",
             "EasyList + uBlock" to "EasyList + uBlock",
             "Search settings" to "Поиск настроек",
+            "OK" to "ОК",
+            "JavaScript" to "JavaScript",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -938,6 +954,8 @@ internal object Translations {
             "For light-only pages" to "صرف ڈارک موڈ کے بغیر صفحات کے لیے",
             "EasyList + uBlock" to "EasyList + uBlock",
             "Search settings" to "ترتیبات تلاش کریں",
+            "OK" to "ٹھیک ہے",
+            "JavaScript" to "JavaScript",
         ),
     )
 }

@@ -3,6 +3,8 @@ package dev.pectin.core.browser
 import android.net.Uri
 import android.os.Message
 import android.view.View
+import android.webkit.JsPromptResult
+import android.webkit.JsResult
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -18,6 +20,37 @@ class PectinWebChromeClient(
     override fun onReceivedTitle(view: WebView, title: String?) {
         engine.onTitleReceived(view, title.orEmpty())
     }
+
+    override fun onJsAlert(
+        view: WebView,
+        url: String,
+        message: String,
+        result: JsResult,
+    ): Boolean = engine.handleJsDialog(
+        view,
+        JsDialogRequest(JsDialogRequest.Type.Alert, url, message, null, result),
+    )
+
+    override fun onJsConfirm(
+        view: WebView,
+        url: String,
+        message: String,
+        result: JsResult,
+    ): Boolean = engine.handleJsDialog(
+        view,
+        JsDialogRequest(JsDialogRequest.Type.Confirm, url, message, null, result),
+    )
+
+    override fun onJsPrompt(
+        view: WebView,
+        url: String,
+        message: String,
+        defaultValue: String?,
+        result: JsPromptResult,
+    ): Boolean = engine.handleJsDialog(
+        view,
+        JsDialogRequest(JsDialogRequest.Type.Prompt, url, message, defaultValue, result),
+    )
 
     override fun onShowFileChooser(
         webView: WebView,

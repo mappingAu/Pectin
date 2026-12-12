@@ -336,6 +336,15 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R23-3 | 全屏 | custom view 覆盖、返回退出 | ✅ |
 | R23-4 | 构建/单测 | assemble/lint/tests | ✅ |
 
+## 1x. 第 24 轮 JS 对话框验收（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R24-1 | alert | Compose 对话框显示 | ✅ `r23-js-dialog.png` |
+| R24-2 | confirm | 确认/取消回传 | ✅ 代码 |
+| R24-3 | prompt | 输入文本回传 | ✅ 代码 |
+| R24-4 | 构建/单测 | assemble/lint/tests | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

@@ -101,7 +101,9 @@
     "On next launch": "下次启动时",
     "For light-only pages": "仅对无暗色模式的页面",
     "EasyList + uBlock": "EasyList + uBlock",
-    "Search settings": "搜索设置"
+    "Search settings": "搜索设置",
+    "OK": "确定",
+    "JavaScript": "JavaScript"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -205,7 +207,9 @@
     "On next launch": "अगली बार लॉन्च पर",
     "For light-only pages": "केवल बिना डार्क मोड वाले पेजों के लिए",
     "EasyList + uBlock": "EasyList + uBlock",
-    "Search settings": "सेटिंग खोजें"
+    "Search settings": "सेटिंग खोजें",
+    "OK": "ठीक है",
+    "JavaScript": "JavaScript"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -309,7 +313,9 @@
     "On next launch": "En el próximo inicio",
     "For light-only pages": "Solo para páginas sin modo oscuro",
     "EasyList + uBlock": "EasyList + uBlock",
-    "Search settings": "Buscar ajustes"
+    "Search settings": "Buscar ajustes",
+    "OK": "Aceptar",
+    "JavaScript": "JavaScript"
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -413,7 +419,9 @@
     "On next launch": "Au prochain lancement",
     "For light-only pages": "Uniquement pour les pages sans mode sombre",
     "EasyList + uBlock": "EasyList + uBlock",
-    "Search settings": "Rechercher dans les paramètres"
+    "Search settings": "Rechercher dans les paramètres",
+    "OK": "OK",
+    "JavaScript": "JavaScript"
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -517,7 +525,9 @@
     "On next launch": "عند التشغيل التالي",
     "For light-only pages": "للصفحات التي لا تدعم الوضع الداكن فقط",
     "EasyList + uBlock": "EasyList + uBlock",
-    "Search settings": "بحث في الإعدادات"
+    "Search settings": "بحث في الإعدادات",
+    "OK": "موافق",
+    "JavaScript": "JavaScript"
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -621,7 +631,9 @@
     "On next launch": "পরের বার চালু হলে",
     "For light-only pages": "শুধু ডার্ক মোডহীন পেজের জন্য",
     "EasyList + uBlock": "EasyList + uBlock",
-    "Search settings": "সেটিংস খুঁজুন"
+    "Search settings": "সেটিংস খুঁজুন",
+    "OK": "ঠিক আছে",
+    "JavaScript": "JavaScript"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -725,7 +737,9 @@
     "On next launch": "Na próxima inicialização",
     "For light-only pages": "Somente para páginas sem modo escuro",
     "EasyList + uBlock": "EasyList + uBlock",
-    "Search settings": "Pesquisar configurações"
+    "Search settings": "Pesquisar configurações",
+    "OK": "OK",
+    "JavaScript": "JavaScript"
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -829,7 +843,9 @@
     "On next launch": "При следующем запуске",
     "For light-only pages": "Только для страниц без тёмной темы",
     "EasyList + uBlock": "EasyList + uBlock",
-    "Search settings": "Поиск настроек"
+    "Search settings": "Поиск настроек",
+    "OK": "ОК",
+    "JavaScript": "JavaScript"
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -933,6 +949,8 @@
     "On next launch": "اگلی بار لانچ پر",
     "For light-only pages": "صرف ڈارک موڈ کے بغیر صفحات کے لیے",
     "EasyList + uBlock": "EasyList + uBlock",
-    "Search settings": "ترتیبات تلاش کریں"
+    "Search settings": "ترتیبات تلاش کریں",
+    "OK": "ٹھیک ہے",
+    "JavaScript": "JavaScript"
   }
 }

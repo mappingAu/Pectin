@@ -35,6 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -53,6 +54,7 @@ import dev.pectin.browser.SettingsActivity
 import dev.pectin.browser.ui.browser.BrowserScreen
 import dev.pectin.browser.ui.browser.BrowserViewModel
 import dev.pectin.browser.ui.components.MoreSheetContent
+import dev.pectin.core.browser.JsDialogRequest
 import dev.pectin.browser.ui.components.TabsSheet
 import dev.pectin.browser.ui.library.LibraryRoute
 import dev.pectin.browser.ui.newtab.NewTabScreen
@@ -83,6 +85,7 @@ fun PectinApp(
     var pendingFileCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
     var fullscreenView by remember { mutableStateOf<View?>(null) }
     var fullscreenCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
+    val jsDialogs = remember { mutableStateListOf<JsDialogRequest>() }
 
     // AOSP Settings-style navigation: destinations are real Activities, so the
     // system owns the cross-activity predictive-back animation. This activity
@@ -147,6 +150,18 @@ fun PectinApp(
             (fullscreenView?.parent as? ViewGroup)?.removeView(fullscreenView)
             fullscreenView = null
             fullscreenCallback = null
+        }
+    }
+
+    DisposableEffect(Unit) {
+        app.browserEngine.jsDialogHandler = { _, request ->
+            jsDialogs.add(request)
+            true
+        }
+        onDispose {
+            app.browserEngine.jsDialogHandler = null
+            jsDialogs.forEach { it.result.cancel() }
+            jsDialogs.clear()
         }
     }
 
@@ -332,6 +347,53 @@ fun PectinApp(
             },
         )
     }
+    val jsDialog = jsDialogs.firstOrNull()
+    if (jsDialog != null) {
+        var promptValue by remember(jsDialog) { mutableStateOf(jsDialog.defaultValue.orEmpty()) }
+        val finish: (Boolean) -> Unit = { confirmed ->
+            jsDialogs.remove(jsDialog)
+            if (confirmed) {
+                if (jsDialog.type == JsDialogRequest.Type.Prompt) {
+                    (jsDialog.result as android.webkit.JsPromptResult).confirm(promptValue)
+                } else {
+                    jsDialog.result.confirm()
+                }
+            } else {
+                jsDialog.result.cancel()
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { finish(false) },
+            title = {
+                Text(jsDialog.host.ifBlank { t("JavaScript") })
+            },
+            text = {
+                Column {
+                    Text(jsDialog.message)
+                    if (jsDialog.type == JsDialogRequest.Type.Prompt) {
+                        Spacer(Modifier.height(12.dp))
+                        OutlinedTextField(
+                            value = promptValue,
+                            onValueChange = { promptValue = it },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { finish(true) }) { Text(t("OK")) }
+            },
+            dismissButton = if (jsDialog.type == JsDialogRequest.Type.Alert) {
+                null
+            } else {
+                {
+                    TextButton(onClick = { finish(false) }) { Text(t("Cancel")) }
+                }
+            },
+        )
+    }
+
     fullscreenView?.let { view ->
         BackHandler(enabled = true) {
             fullscreenCallback?.onCustomViewHidden()

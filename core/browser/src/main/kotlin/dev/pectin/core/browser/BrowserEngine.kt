@@ -63,6 +63,7 @@ class BrowserEngine(context: Context) {
 
     var showCustomViewHandler: ((View, WebChromeClient.CustomViewCallback) -> Unit)? = null
     var hideCustomViewHandler: (() -> Unit)? = null
+    var jsDialogHandler: ((WebView, JsDialogRequest) -> Boolean)? = null
 
     @Volatile
     var requestFilter: RequestFilter? = null
@@ -417,6 +418,9 @@ class BrowserEngine(context: Context) {
         callback: ValueCallback<Array<android.net.Uri>>,
         params: WebChromeClient.FileChooserParams,
     ): Boolean = fileChooserHandler?.invoke(view, callback, params) ?: false
+
+    internal fun handleJsDialog(view: WebView, request: JsDialogRequest): Boolean =
+        jsDialogHandler?.invoke(view, request) ?: false
 
     internal fun handleShowCustomView(view: View, callback: WebChromeClient.CustomViewCallback) {
         showCustomViewHandler?.invoke(view, callback)

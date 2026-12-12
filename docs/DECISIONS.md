@@ -735,6 +735,21 @@
 - **验证**：0.19.0 构建/lint/单测；文件选择与视频全屏代码路径接入真实 WebView。
 - **剩余**：JS alert/confirm/prompt 仍走 WebView 默认实现；camera/mic 权限请求待 P1 每站点设置。
 
+---
+
+## ADR-041 JS alert/confirm/prompt 走 Compose 对话框
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - `BrowserEngine.jsDialogHandler` + `JsDialogRequest(type, url, message, defaultValue, JsResult)`。
+  - `PectinWebChromeClient` 实现 `onJsAlert` / `onJsConfirm` / `onJsPrompt`；app 用 Compose `AlertDialog`
+    显示，host 作为标题，prompt 使用 `OutlinedTextField`。
+  - 多个 dialog 进入队列，第一个显示；确认/取消后调用 `JsResult.confirm/cancel`，再显示下一个。
+  - onDispose 统一 cancel，避免 WebView 永久挂起。
+- **验证**：真机 127.0.0.1 测试页 `alert('Hello Pectin JS dialog')` 成功显示 Compose 对话框。
+- **剩余**：camera/mic `onPermissionRequest`、完整 uBO 语义、稳定性回归。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。
