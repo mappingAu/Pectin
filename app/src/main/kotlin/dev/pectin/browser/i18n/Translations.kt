@@ -116,6 +116,8 @@ internal object Translations {
             "Share link" to "分享链接",
             "Print / Save as PDF" to "打印 / 保存为 PDF",
             "Reader mode" to "阅读模式",
+            "Tab bar" to "标签栏",
+            "Show open tabs below the address bar" to "在地址栏下方显示打开的标签页",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -230,6 +232,8 @@ internal object Translations {
             "Share link" to "लिंक साझा करें",
             "Print / Save as PDF" to "प्रिंट करें / PDF में सहेजें",
             "Reader mode" to "रीडर मोड",
+            "Tab bar" to "टैब बार",
+            "Show open tabs below the address bar" to "पता बार के नीचे खुले टैब दिखाएँ",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -344,6 +348,8 @@ internal object Translations {
             "Share link" to "Compartir enlace",
             "Print / Save as PDF" to "Imprimir / Guardar como PDF",
             "Reader mode" to "Modo lectura",
+            "Tab bar" to "Barra de pestañas",
+            "Show open tabs below the address bar" to "Mostrar pestañas abiertas debajo de la barra de direcciones",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -458,6 +464,8 @@ internal object Translations {
             "Share link" to "Partager le lien",
             "Print / Save as PDF" to "Imprimer / Enregistrer en PDF",
             "Reader mode" to "Mode lecture",
+            "Tab bar" to "Barre d’onglets",
+            "Show open tabs below the address bar" to "Afficher les onglets ouverts sous la barre d’adresse",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -572,6 +580,8 @@ internal object Translations {
             "Share link" to "مشاركة الرابط",
             "Print / Save as PDF" to "طباعة / حفظ كملف PDF",
             "Reader mode" to "وضع القارئ",
+            "Tab bar" to "شريط علامات التبويب",
+            "Show open tabs below the address bar" to "إظهار علامات التبويب المفتوحة أسفل شريط العنوان",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -686,6 +696,8 @@ internal object Translations {
             "Share link" to "লিংক শেয়ার করুন",
             "Print / Save as PDF" to "প্রিন্ট / PDF হিসেবে সংরক্ষণ করুন",
             "Reader mode" to "রিডার মোড",
+            "Tab bar" to "ট্যাব বার",
+            "Show open tabs below the address bar" to "ঠিকানা বারের নিচে খোলা ট্যাব দেখান",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -800,6 +812,8 @@ internal object Translations {
             "Share link" to "Compartilhar link",
             "Print / Save as PDF" to "Imprimir / Salvar como PDF",
             "Reader mode" to "Modo de leitura",
+            "Tab bar" to "Barra de abas",
+            "Show open tabs below the address bar" to "Mostrar abas abertas abaixo da barra de endereço",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -914,6 +928,8 @@ internal object Translations {
             "Share link" to "Поделиться ссылкой",
             "Print / Save as PDF" to "Печать / Сохранить в PDF",
             "Reader mode" to "Режим чтения",
+            "Tab bar" to "Панель вкладок",
+            "Show open tabs below the address bar" to "Показывать открытые вкладки под адресной строкой",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -1028,6 +1044,8 @@ internal object Translations {
             "Share link" to "لنک شیئر کریں",
             "Print / Save as PDF" to "پرنٹ کریں / PDF میں محفوظ کریں",
             "Reader mode" to "ریڈر موڈ",
+            "Tab bar" to "ٹیب بار",
+            "Show open tabs below the address bar" to "ایڈریس بار کے نیچے کھلے ٹیبز دکھائیں",
         ),
     )
 }

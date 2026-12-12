@@ -237,7 +237,11 @@ fun PectinApp(
     } else {
         BrowserScreen(
             tab = active,
+            tabs = uiState.tabs,
             tabCount = tabCount,
+            showTabBar = settings.tabBarEnabled,
+            onSelectTab = viewModel::selectTab,
+            onCloseTab = viewModel::closeTab,
             onNavigate = viewModel::navigate,
             onBack = viewModel::goBack,
             onForward = viewModel::goForward,

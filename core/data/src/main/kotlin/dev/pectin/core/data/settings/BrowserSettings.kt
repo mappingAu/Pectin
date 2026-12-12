@@ -47,9 +47,11 @@ data class BrowserSettings(
     val adBlockEnabled: Boolean = true,
     /** Ask WebView to algorithmically darken light-only pages. */
     val forceDarkEnabled: Boolean = false,
+    /** Show the horizontal tab strip under the address bar. */
+    val tabBarEnabled: Boolean = true,
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 6
+        const val CURRENT_SCHEMA: Int = 7
     }
 }
 

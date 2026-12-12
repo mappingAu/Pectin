@@ -791,6 +791,19 @@
   - 无文章正文（<40 字符）时不打开阅读模式。
 - **验证**：example.com 真机进入阅读模式；`r25-reader-mode.png`。
 
+---
+
+## ADR-045 P1 顶部标签栏布局
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - Settings → Browsing 增加 **Tab bar** 开关（DataStore schema 7）。
+  - 浏览器地址栏下方增加横向 `LazyRow` 标签条，仅在 `tabs.size > 1` 且开关开启时显示。
+  - 每个标签是 36dp、18dp 圆角的 Surface；选中使用 primaryContainer，点击选中，右侧关闭按钮。
+  - NTP 不显示标签条；标签条使用 `BrowserTabState.displayTitle`，超长省略。
+- **验证**：0.24.0 构建/lint/单测；标签条代码路径。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

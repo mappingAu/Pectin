@@ -282,10 +282,12 @@ fun BrowsingSettingsScreen(
     floatingToolbar: Boolean,
     restoreLastPage: Boolean,
     restoreTabs: Boolean,
+    tabBarEnabled: Boolean,
     onQuickDialEnabledChange: (Boolean) -> Unit,
     onFloatingToolbarChange: (Boolean) -> Unit,
     onRestoreLastPageChange: (Boolean) -> Unit,
     onRestoreTabsChange: (Boolean) -> Unit,
+    onTabBarEnabledChange: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     SettingsSubScaffold(title = t("Browsing"), onBack = onBack) {
@@ -304,6 +306,12 @@ fun BrowsingSettingsScreen(
                 onCheckedChange = onFloatingToolbarChange,
             )
             SettingsDivider()
+            SettingsToggleRow(
+                title = t("Tab bar"),
+                subtitle = t("Show open tabs below the address bar"),
+                checked = tabBarEnabled,
+                onCheckedChange = onTabBarEnabledChange,
+            )
             SettingsToggleRow(
                 title = t("Restore last page"),
                 subtitle = t("On next launch"),

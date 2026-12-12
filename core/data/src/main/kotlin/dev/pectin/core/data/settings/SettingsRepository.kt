@@ -37,6 +37,10 @@ class SettingsRepository private constructor(
         dataStore.updateData { current -> current.copy(restoreTabs = enabled) }
     }
 
+    suspend fun setTabBarEnabled(enabled: Boolean) {
+        dataStore.updateData { current -> current.copy(tabBarEnabled = enabled) }
+    }
+
     suspend fun setForceDarkEnabled(enabled: Boolean) {
         dataStore.updateData { current -> current.copy(forceDarkEnabled = enabled) }
     }

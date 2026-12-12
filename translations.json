@@ -111,7 +111,9 @@
     "Desktop site": "桌面版网站",
     "Share link": "分享链接",
     "Print / Save as PDF": "打印 / 保存为 PDF",
-    "Reader mode": "阅读模式"
+    "Reader mode": "阅读模式",
+    "Tab bar": "标签栏",
+    "Show open tabs below the address bar": "在地址栏下方显示打开的标签页"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -225,7 +227,9 @@
     "Desktop site": "डेस्कटॉप साइट",
     "Share link": "लिंक साझा करें",
     "Print / Save as PDF": "प्रिंट करें / PDF में सहेजें",
-    "Reader mode": "रीडर मोड"
+    "Reader mode": "रीडर मोड",
+    "Tab bar": "टैब बार",
+    "Show open tabs below the address bar": "पता बार के नीचे खुले टैब दिखाएँ"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -339,7 +343,9 @@
     "Desktop site": "Sitio de escritorio",
     "Share link": "Compartir enlace",
     "Print / Save as PDF": "Imprimir / Guardar como PDF",
-    "Reader mode": "Modo lectura"
+    "Reader mode": "Modo lectura",
+    "Tab bar": "Barra de pestañas",
+    "Show open tabs below the address bar": "Mostrar pestañas abiertas debajo de la barra de direcciones"
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -453,7 +459,9 @@
     "Desktop site": "Site pour ordinateur",
     "Share link": "Partager le lien",
     "Print / Save as PDF": "Imprimer / Enregistrer en PDF",
-    "Reader mode": "Mode lecture"
+    "Reader mode": "Mode lecture",
+    "Tab bar": "Barre d’onglets",
+    "Show open tabs below the address bar": "Afficher les onglets ouverts sous la barre d’adresse"
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -567,7 +575,9 @@
     "Desktop site": "موقع سطح المكتب",
     "Share link": "مشاركة الرابط",
     "Print / Save as PDF": "طباعة / حفظ كملف PDF",
-    "Reader mode": "وضع القارئ"
+    "Reader mode": "وضع القارئ",
+    "Tab bar": "شريط علامات التبويب",
+    "Show open tabs below the address bar": "إظهار علامات التبويب المفتوحة أسفل شريط العنوان"
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -681,7 +691,9 @@
     "Desktop site": "ডেস্কটপ সাইট",
     "Share link": "লিংক শেয়ার করুন",
     "Print / Save as PDF": "প্রিন্ট / PDF হিসেবে সংরক্ষণ করুন",
-    "Reader mode": "রিডার মোড"
+    "Reader mode": "রিডার মোড",
+    "Tab bar": "ট্যাব বার",
+    "Show open tabs below the address bar": "ঠিকানা বারের নিচে খোলা ট্যাব দেখান"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -795,7 +807,9 @@
     "Desktop site": "Site para computador",
     "Share link": "Compartilhar link",
     "Print / Save as PDF": "Imprimir / Salvar como PDF",
-    "Reader mode": "Modo de leitura"
+    "Reader mode": "Modo de leitura",
+    "Tab bar": "Barra de abas",
+    "Show open tabs below the address bar": "Mostrar abas abertas abaixo da barra de endereço"
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -909,7 +923,9 @@
     "Desktop site": "Версия для ПК",
     "Share link": "Поделиться ссылкой",
     "Print / Save as PDF": "Печать / Сохранить в PDF",
-    "Reader mode": "Режим чтения"
+    "Reader mode": "Режим чтения",
+    "Tab bar": "Панель вкладок",
+    "Show open tabs below the address bar": "Показывать открытые вкладки под адресной строкой"
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -1023,6 +1039,8 @@
     "Desktop site": "ڈیسک ٹاپ سائٹ",
     "Share link": "لنک شیئر کریں",
     "Print / Save as PDF": "پرنٹ کریں / PDF میں محفوظ کریں",
-    "Reader mode": "ریڈر موڈ"
+    "Reader mode": "ریڈر موڈ",
+    "Tab bar": "ٹیب بار",
+    "Show open tabs below the address bar": "ایڈریس بار کے نیچے کھلے ٹیبز دکھائیں"
   }
 }

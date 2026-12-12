@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -91,7 +94,11 @@ import android.webkit.WebView
 @Composable
 fun BrowserScreen(
     tab: BrowserTabState,
+    tabs: List<BrowserTabState>,
     tabCount: Int,
+    showTabBar: Boolean,
+    onSelectTab: (String) -> Unit,
+    onCloseTab: (String) -> Unit,
     onNavigate: (String) -> Unit,
     onBack: () -> Unit,
     onForward: () -> Unit,
@@ -162,6 +169,14 @@ fun BrowserScreen(
                     onBookmarkClick = onBookmarkClick,
                     onFind = { findVisible = !findVisible },
                 )
+                if (showTabBar && tabs.size > 1) {
+                    BrowserTabBar(
+                        tabs = tabs,
+                        activeTabId = tab.id,
+                        onSelect = onSelectTab,
+                        onClose = onCloseTab,
+                    )
+                }
                 if (findVisible) {
                     FindInPageBar(
                         query = findQuery,
@@ -229,6 +244,63 @@ fun BrowserScreen(
                     onTabs = onTabs,
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BrowserTabBar(
+    tabs: List<BrowserTabState>,
+    activeTabId: String,
+    onSelect: (String) -> Unit,
+    onClose: (String) -> Unit,
+) {
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(tabs, key = { it.id }) { item ->
+            val selected = item.id == activeTabId
+            Surface(
+                onClick = { onSelect(item.id) },
+                modifier = Modifier.height(36.dp),
+                shape = RoundedCornerShape(18.dp),
+                color = if (selected) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+                contentColor = if (selected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            ) {
+                Row(
+                    modifier = Modifier.padding(start = 12.dp, end = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = item.displayTitle,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 150.dp),
+                    )
+                    IconButton(
+                        onClick = { onClose(item.id) },
+                        modifier = Modifier.size(28.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = t("Close tab"),
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
             }
         }
     }
