@@ -13,11 +13,14 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.ContextThemeWrapper
+import android.view.View
 import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebViewClient
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
@@ -50,6 +53,16 @@ class BrowserEngine(context: Context) {
 
     /** App-level download sink; the engine never writes files itself. */
     var onDownloadRequested: ((DownloadRequest) -> Unit)? = null
+
+    /** App-layer file chooser bridge; return true when handled. */
+    var fileChooserHandler: ((
+        WebView,
+        ValueCallback<Array<android.net.Uri>>,
+        WebChromeClient.FileChooserParams,
+    ) -> Boolean)? = null
+
+    var showCustomViewHandler: ((View, WebChromeClient.CustomViewCallback) -> Unit)? = null
+    var hideCustomViewHandler: (() -> Unit)? = null
 
     @Volatile
     var requestFilter: RequestFilter? = null
@@ -397,6 +410,20 @@ class BrowserEngine(context: Context) {
             .replace("Android 10; K", "Android $version; $model")
             .replace(Regex("""Android 10\b"""), "Android $version")
         return "$real Pectin/0.17"
+    }
+
+    internal fun handleFileChooser(
+        view: WebView,
+        callback: ValueCallback<Array<android.net.Uri>>,
+        params: WebChromeClient.FileChooserParams,
+    ): Boolean = fileChooserHandler?.invoke(view, callback, params) ?: false
+
+    internal fun handleShowCustomView(view: View, callback: WebChromeClient.CustomViewCallback) {
+        showCustomViewHandler?.invoke(view, callback)
+    }
+
+    internal fun handleHideCustomView() {
+        hideCustomViewHandler?.invoke()
     }
 
     internal fun createWindowWebView(): WebView? {

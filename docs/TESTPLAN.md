@@ -327,6 +327,15 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R22-3 | bump/形状 | 24→16dp 联动 | ✅ |
 | R22-4 | 构建/单测 | assemble/lint/tests | ✅ |
 
+## 1w. 第 23 轮 WebChrome 验收（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R23-1 | 文件选择 | 打开系统文件选择器并回传 URI | ✅ 代码路径 |
+| R23-2 | 多选 | ClipData 全部回传 | ✅ |
+| R23-3 | 全屏 | custom view 覆盖、返回退出 | ✅ |
+| R23-4 | 构建/单测 | assemble/lint/tests | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

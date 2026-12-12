@@ -719,6 +719,22 @@
   ripple 由显式 Material3 `ripple()` 绘制，clip 跟随 24dp→16dp 的 spring 圆角变化。快捷三钮与 More 卡片共用此方案。
 - **验证**：`r22-ripple-visible.png`；按压时按钮保持 bump/让位。
 
+---
+
+## ADR-040 WebChromeClient 文件选择与全屏视频
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - `BrowserEngine` 增加 app 层桥接：`fileChooserHandler`、`showCustomViewHandler`、`hideCustomViewHandler`。
+  - `PectinWebChromeClient` 实现 `onShowFileChooser` / `onShowCustomView` / `onHideCustomView`。
+  - PectinApp 用 `StartActivityForResult` 打开 `FileChooserParams.createIntent()`，支持单文件/多文件
+    （ClipData）；取消时回调 null。
+  - 全屏自定义 View 由 Compose `AndroidView(FrameLayout)` 承载；系统返回触发
+    `CustomViewCallback.onCustomViewHidden()`，`onHideCustomView` 清理 overlay。
+- **验证**：0.19.0 构建/lint/单测；文件选择与视频全屏代码路径接入真实 WebView。
+- **剩余**：JS alert/confirm/prompt 仍走 WebView 默认实现；camera/mic 权限请求待 P1 每站点设置。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

@@ -1,6 +1,14 @@
 package dev.pectin.browser.ui
 
 import android.app.Activity
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.viewinterop.AndroidView
+import android.widget.FrameLayout
+import android.webkit.WebChromeClient
+import android.webkit.ValueCallback
+import android.view.ViewGroup
+import android.view.View
+import android.net.Uri
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -28,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -71,6 +80,9 @@ fun PectinApp(
     var bookmarkUrl by rememberSaveable { mutableStateOf<String?>(null) }
     var bookmarkTitle by rememberSaveable { mutableStateOf("") }
     val bookmarks by app.libraryRepository.bookmarks.collectAsStateWithLifecycle()
+    var pendingFileCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
+    var fullscreenView by remember { mutableStateOf<View?>(null) }
+    var fullscreenCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
 
     // AOSP Settings-style navigation: destinations are real Activities, so the
     // system owns the cross-activity predictive-back animation. This activity
@@ -82,6 +94,59 @@ fun PectinApp(
             result.data?.getStringExtra(LibraryActivity.EXTRA_OPEN_URL)?.let { url ->
                 viewModel.navigate(url)
             }
+        }
+    }
+
+    val filePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val callback = pendingFileCallback
+        pendingFileCallback = null
+        if (callback == null) return@rememberLauncherForActivityResult
+        if (result.resultCode != Activity.RESULT_OK) {
+            callback.onReceiveValue(null)
+            return@rememberLauncherForActivityResult
+        }
+        val data = result.data
+        val clip = data?.clipData
+        val uris: Array<Uri>? = when {
+            clip != null -> Array(clip.itemCount) { index -> clip.getItemAt(index).uri }
+            data?.data != null -> arrayOf(data.data!!)
+            else -> null
+        }
+        callback.onReceiveValue(uris)
+    }
+
+    DisposableEffect(Unit) {
+        app.browserEngine.fileChooserHandler = { _, callback, params ->
+            pendingFileCallback?.onReceiveValue(null)
+            pendingFileCallback = callback
+            val launched = runCatching { filePicker.launch(params.createIntent()) }.isSuccess
+            if (!launched) {
+                pendingFileCallback = null
+                callback.onReceiveValue(null)
+            }
+            launched
+        }
+        app.browserEngine.showCustomViewHandler = { view, cb ->
+            (view.parent as? ViewGroup)?.removeView(view)
+            fullscreenView = view
+            fullscreenCallback = cb
+        }
+        app.browserEngine.hideCustomViewHandler = {
+            (fullscreenView?.parent as? ViewGroup)?.removeView(fullscreenView)
+            fullscreenView = null
+            fullscreenCallback = null
+        }
+        onDispose {
+            app.browserEngine.fileChooserHandler = null
+            app.browserEngine.showCustomViewHandler = null
+            app.browserEngine.hideCustomViewHandler = null
+            pendingFileCallback?.onReceiveValue(null)
+            pendingFileCallback = null
+            (fullscreenView?.parent as? ViewGroup)?.removeView(fullscreenView)
+            fullscreenView = null
+            fullscreenCallback = null
         }
     }
 
@@ -267,7 +332,39 @@ fun PectinApp(
             },
         )
     }
+    fullscreenView?.let { view ->
+        BackHandler(enabled = true) {
+            fullscreenCallback?.onCustomViewHidden()
+        }
+        AndroidView(
+            factory = { context ->
+                FrameLayout(context).apply {
+                    addView(
+                        view,
+                        FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                        ),
+                    )
+                }
+            },
+            update = { container ->
+                if (view.parent !== container) {
+                    (view.parent as? ViewGroup)?.removeView(view)
+                    container.addView(
+                        view,
+                        FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                        ),
+                    )
+                }
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }
+
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
