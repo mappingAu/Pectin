@@ -72,6 +72,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import dev.pectin.browser.i18n.t
 import dev.pectin.browser.ui.components.BrowserToolbar
 import dev.pectin.core.browser.BrowserTabState
 import dev.pectin.core.browser.PageError
@@ -267,7 +268,7 @@ private fun BrowserAddressBar(
                 ) {
                 Icon(
                     imageVector = if (secure) Icons.Outlined.Lock else Icons.Outlined.Search,
-                    contentDescription = if (secure) "Secure connection" else "Address",
+                    contentDescription = if (secure) t("Secure connection") else t("Address"),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
                 )
@@ -280,7 +281,7 @@ private fun BrowserAddressBar(
                 ) {
                     if (input.text.isEmpty()) {
                         Text(
-                            text = "Search or type a URL",
+                            text = t("Search or type a URL"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -314,9 +315,9 @@ private fun BrowserAddressBar(
                         Icon(
                             imageVector = if (isBookmarked) Icons.Filled.Star else Icons.Outlined.Star,
                             contentDescription = if (isBookmarked) {
-                                "Remove bookmark"
+                                t("Remove bookmark")
                             } else {
-                                "Bookmark this page"
+                                t("Bookmark this page")
                             },
                             tint = if (isBookmarked) {
                                 MaterialTheme.colorScheme.primary
@@ -330,17 +331,17 @@ private fun BrowserAddressBar(
                     IconButton(onClick = submit, modifier = Modifier.size(40.dp)) {
                         Icon(
                             Icons.AutoMirrored.Outlined.ArrowForward,
-                            contentDescription = "Go",
+                            contentDescription = t("Go"),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 } else if (tab.isLoading) {
                     IconButton(onClick = onStop, modifier = Modifier.size(40.dp)) {
-                        Icon(Icons.Outlined.Close, contentDescription = "Stop loading")
+                        Icon(Icons.Outlined.Close, contentDescription = t("Stop loading"))
                     }
                 } else {
                     IconButton(onClick = onReload, modifier = Modifier.size(40.dp)) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = "Reload")
+                        Icon(Icons.Outlined.Refresh, contentDescription = t("Reload"))
                     }
                 }
                 }
@@ -372,20 +373,20 @@ private fun BrowserErrorPage(
     onNewTab: () -> Unit,
 ) {
     val (title, message) = when (error.type) {
-        PageErrorType.Offline -> "You're offline" to
-            "Check your connection, then try loading this page again."
-        PageErrorType.Dns -> "Can't find that site" to
-            "The address couldn't be resolved. Check the URL or your network."
-        PageErrorType.Timeout -> "This site took too long" to
-            "The server didn't respond in time. Try again in a moment."
-        PageErrorType.Ssl -> "This connection isn't private" to
-            "Pectin blocked a certificate that failed validation. Your data was not sent."
-        PageErrorType.Http -> "The page returned an error" to
-            "The server responded with HTTP ${error.code}. Try again or open another page."
-        PageErrorType.Renderer -> "The page renderer stopped" to
-            "The page can be recovered. Reload it, or open a new tab."
-        PageErrorType.Unknown -> "This page couldn't be loaded" to
-            if (error.code != 0) "Error ${error.code}: ${error.description}" else "Unknown error."
+        PageErrorType.Offline -> t("You're offline") to
+            t("Check your connection, then try loading this page again.")
+        PageErrorType.Dns -> t("Can't find that site") to
+            t("The address couldn't be resolved. Check the URL or your network.")
+        PageErrorType.Timeout -> t("This site took too long") to
+            t("The server didn't respond in time. Try again in a moment.")
+        PageErrorType.Ssl -> t("This connection isn't private") to
+            t("Pectin blocked a certificate that failed validation. Your data was not sent.")
+        PageErrorType.Http -> t("The page returned an error") to
+            t("The server responded with HTTP %d. Try again or open another page.", error.code)
+        PageErrorType.Renderer -> t("The page renderer stopped") to
+            t("The page can be recovered. Reload it, or open a new tab.")
+        PageErrorType.Unknown -> t("This page couldn't be loaded") to
+            if (error.code != 0) t("Error %d: %s", error.code, error.description) else t("Unknown error.")
     }
     val shape = MaterialShapes.Cookie9Sided.toShape()
 
@@ -445,10 +446,10 @@ private fun BrowserErrorPage(
             Button(onClick = onRetry) {
                 Icon(Icons.Outlined.Refresh, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Try again")
+                Text(t("Try again"))
             }
             TextButton(onClick = onNewTab) {
-                Text("Open a new tab")
+                Text(t("Open a new tab"))
             }
         }
     }

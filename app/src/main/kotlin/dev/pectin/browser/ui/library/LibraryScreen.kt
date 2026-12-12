@@ -52,6 +52,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.pectin.browser.i18n.I18n
+import dev.pectin.browser.i18n.t
 import dev.pectin.core.data.library.Bookmark
 import dev.pectin.core.data.library.BookmarkHtmlCodec
 import dev.pectin.core.data.library.BookmarkHtmlEntry
@@ -113,7 +115,7 @@ fun BookmarksScreen(
                     false
                 }
             }
-            snackbar.showSnackbar(if (ok) "Bookmarks exported" else "Export failed")
+            snackbar.showSnackbar(if (ok) I18n.tr(context, "Bookmarks exported") else I18n.tr(context, "Export failed"))
         }
     }
 
@@ -129,12 +131,12 @@ fun BookmarksScreen(
                 }.getOrNull()
             }
             if (html == null) {
-                snackbar.showSnackbar("Import failed")
+                snackbar.showSnackbar(I18n.tr(context, "Import failed"))
                 return@launch
             }
             val entries = BookmarkHtmlCodec.decode(html)
             val count = repository.importBookmarks(entries)
-            snackbar.showSnackbar("Imported $count bookmarks")
+            snackbar.showSnackbar(I18n.tr(context, "Imported %d bookmarks", count))
         }
     }
 
@@ -143,18 +145,18 @@ fun BookmarksScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("Bookmarks") },
+                title = { Text(t("Bookmarks")) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = t("Back"))
                     }
                 },
                 actions = {
                     IconButton(onClick = { importLauncher.launch(arrayOf("text/html", "text/plain", "*/*")) }) {
-                        Icon(Icons.Outlined.Add, contentDescription = "Import bookmarks")
+                        Icon(Icons.Outlined.Add, contentDescription = t("Import bookmarks"))
                     }
                     IconButton(onClick = { exportLauncher.launch("pectin-bookmarks.html") }) {
-                        Icon(Icons.Outlined.Share, contentDescription = "Export bookmarks")
+                        Icon(Icons.Outlined.Share, contentDescription = t("Export bookmarks"))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -174,18 +176,18 @@ fun BookmarksScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 8.dp),
-                placeholder = { Text("Search bookmarks") },
+                placeholder = { Text(t("Search bookmarks")) },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                 singleLine = true,
                 shape = CircleShape,
             )
             if (filtered.isEmpty()) {
                 LibraryEmptyState(
-                    title = if (query.isBlank()) "No bookmarks yet" else "No matches",
+                    title = if (query.isBlank()) t("No bookmarks yet") else t("No matches"),
                     message = if (query.isBlank()) {
-                        "Tap the star in the address bar to save a page here."
+                        t("Tap the star in the address bar to save a page here.")
                     } else {
-                        "Try a different title or URL."
+                        t("Try a different title or URL.")
                     },
                 )
             } else {
@@ -222,6 +224,7 @@ fun HistoryScreen(
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var query by rememberSaveable { mutableStateOf("") }
@@ -244,16 +247,16 @@ fun HistoryScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("History") },
+                title = { Text(t("History")) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = t("Back"))
                     }
                 },
                 actions = {
-                    TextButton(onClick = { showRangePicker = true }) { Text("Range") }
+                    TextButton(onClick = { showRangePicker = true }) { Text(t("Range")) }
                     IconButton(onClick = { showClearDialog = true }) {
-                        Icon(Icons.Outlined.Delete, contentDescription = "Clear history")
+                        Icon(Icons.Outlined.Delete, contentDescription = t("Clear history"))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -273,15 +276,15 @@ fun HistoryScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 8.dp),
-                placeholder = { Text("Search history") },
+                placeholder = { Text(t("Search history")) },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                 singleLine = true,
                 shape = CircleShape,
             )
             if (groups.isEmpty()) {
                 LibraryEmptyState(
-                    title = if (query.isBlank()) "No history yet" else "No matches",
-                    message = "Pages you visit appear here, grouped by day.",
+                    title = if (query.isBlank()) t("No history yet") else t("No matches"),
+                    message = t("Pages you visit appear here, grouped by day."),
                 )
             } else {
                 LazyColumn(
@@ -335,15 +338,15 @@ fun HistoryScreen(
                                 .toInstant().toEpochMilli()
                             scope.launch {
                                 repository.deleteHistoryRange(start, end)
-                                snackbar.showSnackbar("History range deleted")
+                                snackbar.showSnackbar(I18n.tr(context, "History range deleted"))
                             }
                         }
                         showRangePicker = false
                     },
-                ) { Text("Delete") }
+                ) { Text(t("Delete")) }
             },
             dismissButton = {
-                TextButton(onClick = { showRangePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showRangePicker = false }) { Text(t("Cancel")) }
             },
         ) {
             DateRangePicker(
@@ -357,21 +360,21 @@ fun HistoryScreen(
     if (showClearDialog) {
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
-            title = { Text("Clear all history?") },
-            text = { Text("This removes every visit from Pectin. Bookmarks are not affected.") },
+            title = { Text(t("Clear all history?")) },
+            text = { Text(t("This removes every visit from Pectin. Bookmarks are not affected.")) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         scope.launch {
                             repository.clearHistory()
-                            snackbar.showSnackbar("History cleared")
+                            snackbar.showSnackbar(I18n.tr(context, "History cleared"))
                         }
                         showClearDialog = false
                     },
-                ) { Text("Clear") }
+                ) { Text(t("Clear")) }
             },
             dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showClearDialog = false }) { Text(t("Cancel")) }
             },
         )
     }
@@ -410,7 +413,7 @@ private fun LibraryRow(
                 )
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Outlined.Delete, contentDescription = "Delete")
+                Icon(Icons.Outlined.Delete, contentDescription = t("Delete"))
             }
         }
     }

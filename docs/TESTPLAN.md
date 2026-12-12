@@ -227,6 +227,19 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R13-7 | NTP 动画 | 全部移除 | ✅ 静态帧差分 |
 | R13-8 | 构建/单测 | assemble/lint/27 | ✅ |
 
+## 1n. 第 14 轮十语言/UA/Quick dial 验收（2026-12-12）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R14-1 | 语言包 | 9 个非英文语言，每包 ≥83 条 | ✅ 3 项翻译单测 |
+| R14-2 | 占位符 | `%s`/`%d` 与英文一致 | ✅ |
+| R14-3 | 可见文案 | NTP/设置/库/错误页/下载 | ✅ 代码检查 |
+| R14-4 | 自定义 UA | 直接文本；空值默认 | ✅ |
+| R14-5 | Quick dial | Add/Remove/favicon | ✅ |
+| R14-6 | NTP 动画 | 全部移除；无深色遮罩 | ✅ |
+| R14-7 | 按钮居中 | FilledTonalButton | ✅ |
+| R14-8 | 构建/单测 | assemble/lint/30 | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
@@ -341,3 +354,4 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | 2026-12-12 | 0.8.3 第 11 轮 | agent | R11-1…R11-6 通过 | 背景静态；AOSP 风格 overlay/base 预测返回 |
 | 2026-12-12 | 0.9.0 第 12 轮 | agent | R12-1…R12-6 通过 | AOSP Activity 预测返回；动态品牌标 |
 | 2026-12-12 | 0.10.0 第 13 轮 | agent | R13-1…R13-8 通过（部分代码路径） | 自定义 UA、Quick dial favicon、NTP 去动画 |
+| 2026-12-12 | 0.11.0 第 14 轮 | agent | R14-1…R14-8 通过 | 十语言 UI、自定义 UA、Quick dial、静态 NTP |

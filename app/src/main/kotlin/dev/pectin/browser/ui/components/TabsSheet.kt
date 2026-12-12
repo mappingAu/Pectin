@@ -22,6 +22,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import dev.pectin.browser.i18n.t
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -59,18 +60,18 @@ fun TabsSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Tabs",
+                    text = t("Tabs"),
                     style = MaterialTheme.typography.headlineSmallEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = onCloseAll, enabled = tabs.isNotEmpty()) {
-                    Text("Close all")
+                    Text(t("Close all"))
                 }
                 FilledTonalButton(onClick = onNewTab) {
                     Icon(Icons.Outlined.Add, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("New tab")
+                    Text(t("New tab"))
                 }
             }
             LazyColumn(
@@ -121,7 +122,7 @@ fun TabsSheet(
                                     )
                                 } else {
                                     Text(
-                                        text = "New tab page",
+                                        text = t("New tab page"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = if (selected) {
                                             MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
@@ -134,7 +135,7 @@ fun TabsSheet(
                             IconButton(onClick = { onClose(tab.id) }) {
                                 Icon(
                                     Icons.Outlined.Close,
-                                    contentDescription = "Close tab",
+                                    contentDescription = t("Close tab"),
                                 )
                             }
                         }

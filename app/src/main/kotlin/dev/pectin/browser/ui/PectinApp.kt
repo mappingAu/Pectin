@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.pectin.browser.LibraryActivity
+import dev.pectin.browser.i18n.t
 import dev.pectin.browser.PectinApplication
 import dev.pectin.browser.SettingsActivity
 import dev.pectin.browser.ui.browser.BrowserScreen
@@ -184,13 +185,13 @@ fun PectinApp(
     if (bookmarkUrl != null) {
         AlertDialog(
             onDismissRequest = { bookmarkUrl = null },
-            title = { Text("Add bookmark") },
+            title = { Text(t("Add bookmark")) },
             text = {
                 Column {
                     OutlinedTextField(
                         value = bookmarkTitle,
                         onValueChange = { bookmarkTitle = it },
-                        label = { Text("Title") },
+                        label = { Text(t("Title")) },
                         singleLine = true,
                     )
                     Spacer(Modifier.height(8.dp))
@@ -212,10 +213,10 @@ fun PectinApp(
                         }
                         bookmarkUrl = null
                     },
-                ) { Text("Save") }
+                ) { Text(t("Save")) }
             },
             dismissButton = {
-                TextButton(onClick = { bookmarkUrl = null }) { Text("Cancel") }
+                TextButton(onClick = { bookmarkUrl = null }) { Text(t("Cancel")) }
             },
         )
     }

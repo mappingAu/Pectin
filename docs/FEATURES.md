@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 13 轮：自定义 UA / Quick dial favicon / NTP 去动画）
+最后更新：2026-12-12（第 14 轮：十语言 UI / 自定义 UA / Quick dial favicon / NTP 去动画）
 
 ---
 
@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.10.0-debug.apk`（17.6 MB，自定义 UA/Quick dial favicon/去动画/AOSP Activity）；`sha256=0a044064…c9920b` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.11.0-debug.apk`（17.6 MB，十语言/UA/Quick dial/静态 NTP/AOSP Activity）；`sha256=3e4a55e4…a16222` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -36,6 +36,7 @@
 | FND-22 | 自定义 UA | ✅ | Settings 纯文本 UA；空=真实默认；BrowserEngine 应用到存活 WebView |
 | FND-23 | Quick dial 自定义/favicon | ✅ | Add/长按 Remove，持久化；favicon 三级来源+内存缓存 |
 | FND-24 | NTP 去动画/无顶栏遮罩 | ✅ | 入场/按压/齿轮/Quick dial/背景动画移除；scrolledContainerColor 透明 |
+| FND-25 | 十语言 UI | ✅ | en/zh/hi/es/fr/ar/bn/pt/ru/ur；`locales_config`；可见文案全部走 I18n；3 项翻译测试 |
 
 ---
 
@@ -131,7 +132,7 @@
 | ID | 功能 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
 | F1 | 搜索框（聚焦弹键盘可选） | 🚧 | 视觉与点击入口已完成（渐变搜索容器 + arrow orb）；真实地址栏/键盘在下一轮 |
-| F2 | 快捷拨号增删改 + 拖拽排序 | 🚧 | Add/长按 Remove 已实现并持久化；favicon 自动拉取；拖拽排序/标题编辑待做 |
+| F2 | 快捷拨号增删改 + 拖拽排序 | 🚧 | Add/长按 Remove 持久化；favicon 自动拉取+缓存；拖拽排序/标题编辑待做 |
 | F3 | 最近书签 / 常访问 | ❌ | **按用户 2026-12-12 要求移除首页两张 Jump back in 链接卡**；P0 的最近书签/常访问需以后续列表页或可折叠区回归，不能静默消失 |
 | F4 | 当前拦截计数 | ❌ | **按用户要求移除 Shield 开关**；计数面板随拦截引擎在设置/站点面板中呈现，不在首页做假开关 |
 | F5 | Expressive 动效 | ✅ | NTP 动画已全部移除（背景/入场/按压/齿轮/Quick dial）；保留平台 ripple 与 TopAppBar 折叠；品牌标动态色 |
@@ -376,6 +377,22 @@
 | 图标动态色 | 🚧 | 应用内动态；launcher/系统 splash 受平台限制 |
 | 语言翻译 | ❌ | 需明确页面/语言后资源化 |
 | 构建/单测 | ✅ | assembleDebug / lintDebug / 27/27 |
+
+---
+
+## 第 14 轮验收记录（十语言 / UA / Quick dial / 去动画）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 十语言资源 | ✅ | en/zh/hi/es/fr/ar/bn/pt/ru/ur；83 条/语言；`locales_config.xml` |
+| 可见文案覆盖 | ✅ | NTP/地址栏/错误页/Tabs/Settings/库/下载均走 I18n；仅品牌名 Pectin 例外 |
+| 占位符 | ✅ | `%s`/`%d` 全部一致（翻译测试） |
+| 自定义 UA | ✅ | Settings 纯文本直接改，空值回退真实 UA |
+| Quick dial 自定义 | ✅ | Add/长按 Remove；favicon 三级来源+缓存 |
+| 按钮居中 | ✅ | 等宽 FilledTonalButton + Center |
+| NTP 去动画/遮罩 | ✅ | 入场/按压/齿轮/Quick dial/背景动画删除；scrolledContainerColor 透明 |
+| 图标动态色 | ⏸ | 应用内动态；桌面图标按用户要求因平台限制暂停 |
+| 构建/单测 | ✅ | assembleDebug / lintDebug / 30/30 |
 
 ---
 

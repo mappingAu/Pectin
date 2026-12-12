@@ -45,6 +45,10 @@ progress table (it is the source of truth).
 - **Round 13**: direct custom user-agent editing, editable Quick dial with automatic favicons, centered
   shortcut labels, and a fully static NTP with no entrance/press/backdrop animations or scroll scrim.
   Launcher/system-splash colors remain resource-bound; in-app brand mark follows dynamic color.
+- **Round 14**: UI localization for English, Chinese, Hindi, Spanish, French, Arabic, Bengali, Portuguese,
+  Russian and Urdu (with per-app locale config), direct custom UA editing, editable Quick dial with
+  favicons, centered shortcut labels, and a fully static new-tab page without entrance/press/scroll
+  animations or scrim.
 - Next: WebChromeClient callbacks, blob/long-press downloads, blocker engine and dark mode; P1 follows.
 
 ## Build

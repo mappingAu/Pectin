@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.pectin.browser.i18n.t
 import dev.pectin.core.designsystem.theme.GoogleSansDisplay
 
 /**
@@ -58,27 +59,27 @@ fun BrowserToolbar(
     ) {
         BrowserToolbarAction(
             Icons.AutoMirrored.Outlined.ArrowBack,
-            "Back",
+            t("Back"),
             colors.toolbarContentColor,
             enabled = canGoBack,
             onClick = onBack,
         )
         BrowserToolbarAction(
             Icons.AutoMirrored.Outlined.ArrowForward,
-            "Forward",
+            t("Forward"),
             colors.toolbarContentColor,
             enabled = canGoForward,
             onClick = onForward,
         )
         BrowserToolbarAction(
             Icons.Outlined.Home,
-            "Home",
+            t("Home"),
             colors.toolbarContentColor,
             onClick = onHome,
         )
         BrowserToolbarAction(
             Icons.Outlined.Search,
-            "Search",
+            t("Search"),
             colors.toolbarContentColor,
             onClick = onSearch,
         )

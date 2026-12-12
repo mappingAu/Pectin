@@ -13,8 +13,8 @@ android {
         applicationId = "dev.pectin.browser"
         minSdk = 26
         targetSdk = 37
-        versionCode = 18
-        versionName = "0.10.0"
+        versionCode = 19
+        versionName = "0.11.0"
 
         vectorDrawables { useSupportLibrary = true }
     }

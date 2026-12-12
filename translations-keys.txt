@@ -1,0 +1,83 @@
+Where to next?
+Search or type a URL
+Bookmarks
+History
+Downloads
+Quick dial
+Add
+Long-press an icon to remove it. Favicons load from the site.
+Remove quick dial?
+Remove %s from the home page.
+Remove
+Add quick dial
+Title
+URL
+Cancel
+Settings
+Browsing
+Tune the home page and the floating controls. These preferences persist across restarts.
+Show favourite sites on the new tab page. When off, the home page stays quiet.
+Floating toolbar
+Keep the page running beneath the bottom controls. Turn off for the reserved-space layout.
+Restore last page
+When Pectin reopens, show the page you were viewing. Applies on the next launch.
+Restore previous tabs
+Bring back every open tab. When off, only the last page is restored if enabled. Applies on the next launch.
+User agent
+Edit the UA string directly. Leave it empty to use Pectin's real-device default. Applied to subsequent requests; reload a page to update it.
+Reset
+Apply
+More settings — search, privacy, downloads and appearance — arrive with the full P0 shell.
+Tabs
+Close all
+New tab
+New tab page
+Add bookmark
+Save
+You're offline
+Check your connection, then try loading this page again.
+Can't find that site
+The address couldn't be resolved. Check the URL or your network.
+This site took too long
+The server didn't respond in time. Try again in a moment.
+This connection isn't private
+Pectin blocked a certificate that failed validation. Your data was not sent.
+The page returned an error
+The server responded with HTTP %d. Try again or open another page.
+The page renderer stopped
+The page can be recovered. Reload it, or open a new tab.
+This page couldn't be loaded
+Error %d: %s
+Unknown error.
+Try again
+Open a new tab
+Search bookmarks
+No bookmarks yet
+No matches
+Tap the star in the address bar to save a page here.
+Try a different title or URL.
+Range
+Search history
+No history yet
+Pages you visit appear here, grouped by day.
+Delete
+Clear all history?
+This removes every visit from Pectin. Bookmarks are not affected.
+Clear
+History cleared
+Bookmarks exported
+Export failed
+Import failed
+Imported %d bookmarks
+No downloads yet
+Files you download from the web appear here, in Download/Pectin.
+Open
+Pause
+Resume
+Retry
+Queued
+Downloading
+Paused
+Completed
+Failed
+Canceled

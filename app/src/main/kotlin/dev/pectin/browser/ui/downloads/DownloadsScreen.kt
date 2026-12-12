@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.pectin.browser.download.DownloadItem
+import dev.pectin.browser.i18n.t
 import dev.pectin.browser.download.DownloadRepository
 import dev.pectin.browser.download.DownloadService
 import dev.pectin.browser.download.DownloadStatus
@@ -64,15 +65,15 @@ fun DownloadsScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
-                title = { Text("Downloads") },
+                title = { Text(t("Downloads")) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = t("Back"))
                     }
                 },
                 actions = {
                     TextButton(onClick = { scope.launch { repository.clearCompleted() } }) {
-                        Text("Clear")
+                        Text(t("Clear"))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -91,12 +92,12 @@ fun DownloadsScreen(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "No downloads yet",
+                        text = t("No downloads yet"),
                         style = MaterialTheme.typography.titleLargeEmphasized,
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Files you download from the web appear here, in Download/Pectin.",
+                        text = t("Files you download from the web appear here, in Download/Pectin."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -139,15 +140,13 @@ private fun DownloadRow(
     onRetry: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    val status = remember(item.status, item.error) {
-        when (item.status) {
-            DownloadStatus.QUEUED -> "Queued"
-            DownloadStatus.RUNNING -> "Downloading"
-            DownloadStatus.PAUSED -> "Paused"
-            DownloadStatus.COMPLETED -> "Completed"
-            DownloadStatus.FAILED -> item.error ?: "Failed"
-            DownloadStatus.CANCELED -> "Canceled"
-        }
+    val status = when (item.status) {
+        DownloadStatus.QUEUED -> t("Queued")
+        DownloadStatus.RUNNING -> t("Downloading")
+        DownloadStatus.PAUSED -> t("Paused")
+        DownloadStatus.COMPLETED -> t("Completed")
+        DownloadStatus.FAILED -> item.error ?: t("Failed")
+        DownloadStatus.CANCELED -> t("Canceled")
     }
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -193,23 +192,23 @@ private fun DownloadRow(
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (item.status == DownloadStatus.COMPLETED) {
-                    TextButton(onClick = onOpen) { Text("Open") }
+                    TextButton(onClick = onOpen) { Text(t("Open")) }
                 }
                 if (item.status == DownloadStatus.RUNNING) {
-                    TextButton(onClick = onPause) { Text("Pause") }
+                    TextButton(onClick = onPause) { Text(t("Pause")) }
                 }
                 if (item.status == DownloadStatus.PAUSED) {
-                    TextButton(onClick = onResume) { Text("Resume") }
+                    TextButton(onClick = onResume) { Text(t("Resume")) }
                 }
                 if (item.status == DownloadStatus.FAILED) {
-                    TextButton(onClick = onRetry) { Text("Retry") }
+                    TextButton(onClick = onRetry) { Text(t("Retry")) }
                 }
                 if (item.status == DownloadStatus.RUNNING ||
                     item.status == DownloadStatus.QUEUED ||
                     item.status == DownloadStatus.PAUSED ||
                     item.status == DownloadStatus.FAILED
                 ) {
-                    TextButton(onClick = onCancel) { Text("Cancel") }
+                    TextButton(onClick = onCancel) { Text(t("Cancel")) }
                 }
                 if (item.status == DownloadStatus.COMPLETED) {
                     Spacer(Modifier.width(4.dp))

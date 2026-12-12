@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.pectin.browser.i18n.t
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,10 +56,10 @@ fun SettingsScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = { Text(t("Settings")) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = t("Back"))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -77,51 +78,50 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "Browsing",
+                text = t("Browsing"),
                 style = MaterialTheme.typography.titleLargeEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
             )
             Text(
-                text = "Tune the home page and the floating controls. These preferences persist across restarts.",
+                text = t("Tune the home page and the floating controls. These preferences persist across restarts."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
             SettingsToggleRow(
-                title = "Quick dial",
-                subtitle = "Show favourite sites on the new tab page. When off, the home page stays quiet.",
+                title = t("Quick dial"),
+                subtitle = t("Show favourite sites on the new tab page. When off, the home page stays quiet."),
                 checked = quickDialEnabled,
                 onCheckedChange = onQuickDialEnabledChange,
             )
             SettingsToggleRow(
-                title = "Floating toolbar",
-                subtitle = "Keep the page running beneath the bottom controls. Turn off for the reserved-space layout.",
+                title = t("Floating toolbar"),
+                subtitle = t("Keep the page running beneath the bottom controls. Turn off for the reserved-space layout."),
                 checked = floatingToolbar,
                 onCheckedChange = onFloatingToolbarChange,
             )
             SettingsToggleRow(
-                title = "Restore last page",
-                subtitle = "When Pectin reopens, show the page you were viewing. Applies on the next launch.",
+                title = t("Restore last page"),
+                subtitle = t("When Pectin reopens, show the page you were viewing. Applies on the next launch."),
                 checked = restoreLastPage,
                 onCheckedChange = onRestoreLastPageChange,
             )
             SettingsToggleRow(
-                title = "Restore previous tabs",
-                subtitle = "Bring back every open tab. When off, only the last page is restored if enabled. Applies on the next launch.",
+                title = t("Restore previous tabs"),
+                subtitle = t("Bring back every open tab. When off, only the last page is restored if enabled. Applies on the next launch."),
                 checked = restoreTabs,
                 onCheckedChange = onRestoreTabsChange,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "User agent",
+                text = t("User agent"),
                 style = MaterialTheme.typography.titleMediumEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = 8.dp),
             )
             Text(
-                text = "Edit the UA string directly. Leave it empty to use Pectin's real-device default. " +
-                    "Applied to subsequent requests; reload a page to update it.",
+                text = t("Edit the UA string directly. Leave it empty to use Pectin's real-device default. Applied to subsequent requests; reload a page to update it."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -144,15 +144,15 @@ fun SettingsScreen(
                         onCustomUserAgentChange("")
                     },
                     enabled = customUserAgent.isNotEmpty(),
-                ) { Text("Reset") }
+                ) { Text(t("Reset")) }
                 TextButton(
                     onClick = { onCustomUserAgentChange(uaDraft.trim()) },
                     enabled = uaDraft.trim() != customUserAgent,
-                ) { Text("Apply") }
+                ) { Text(t("Apply")) }
             }
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "More settings — search, privacy, downloads and appearance — arrive with the full P0 shell.",
+                text = t("More settings — search, privacy, downloads and appearance — arrive with the full P0 shell."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

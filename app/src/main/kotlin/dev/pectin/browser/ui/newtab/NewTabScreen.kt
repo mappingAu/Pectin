@@ -109,6 +109,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.pectin.browser.i18n.t
 import dev.pectin.browser.ui.components.BrowserToolbar
 import dev.pectin.core.designsystem.component.PectinMark
 import dev.pectin.core.designsystem.component.pectinOrbBrush
@@ -260,7 +261,7 @@ private fun SettingsAction(onSettings: () -> Unit) {
     IconButton(onClick = onSettings) {
         Icon(
             imageVector = Icons.Outlined.Settings,
-            contentDescription = "Settings",
+            contentDescription = t("Settings"),
         )
     }
 }
@@ -313,7 +314,7 @@ private fun PectinTopBar(
         subtitle = {
             if (!collapsed) {
                 Text(
-                    text = "Where to next?",
+                    text = t("Where to next?"),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -431,7 +432,7 @@ private fun ExpressiveSearchField(
             ) {
                 if (query.isEmpty()) {
                     Text(
-                        text = "Search or type a URL",
+                        text = t("Search or type a URL"),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -472,7 +473,7 @@ private fun ExpressiveSearchField(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
-                    contentDescription = "Search",
+                    contentDescription = t("Search"),
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(20.dp),
                 )
@@ -491,9 +492,9 @@ private fun ShortcutButtonGroup(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ShortcutButton("Bookmarks", onBookmarks, Modifier.weight(1f))
-        ShortcutButton("History", onHistory, Modifier.weight(1f))
-        ShortcutButton("Downloads", onDownloads, Modifier.weight(1f))
+        ShortcutButton(t("Bookmarks"), onBookmarks, Modifier.weight(1f))
+        ShortcutButton(t("History"), onHistory, Modifier.weight(1f))
+        ShortcutButton(t("Downloads"), onDownloads, Modifier.weight(1f))
     }
 }
 
@@ -535,15 +536,15 @@ private fun QuickDialSection(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Quick dial",
+                    text = t("Quick dial"),
                     style = MaterialTheme.typography.titleLargeEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = { showAdd = true }) { Text("Add") }
+                TextButton(onClick = { showAdd = true }) { Text(t("Add")) }
             }
             Text(
-                text = "Long-press an icon to remove it. Favicons load from the site.",
+                text = t("Long-press an icon to remove it. Favicons load from the site."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -590,18 +591,18 @@ private fun QuickDialSection(
     pendingRemove?.let { site ->
         AlertDialog(
             onDismissRequest = { pendingRemove = null },
-            title = { Text("Remove quick dial?") },
-            text = { Text("Remove ${site.title} from the home page.") },
+            title = { Text(t("Remove quick dial?")) },
+            text = { Text(t("Remove %s from the home page.", site.title)) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         onRemove(site.url)
                         pendingRemove = null
                     },
-                ) { Text("Remove") }
+                ) { Text(t("Remove")) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingRemove = null }) { Text("Cancel") }
+                TextButton(onClick = { pendingRemove = null }) { Text(t("Cancel")) }
             },
         )
     }
@@ -635,8 +636,8 @@ private fun QuickDialOrb(
                     .clip(CircleShape)
                     .background(pectinOrbBrush())
                     .combinedClickable(
-                        onClickLabel = "Open ${site.title}",
-                        onLongClickLabel = "Remove ${site.title}",
+                        onClickLabel = t("Open %s", site.title),
+                        onLongClickLabel = t("Remove %s", site.title),
                         onClick = onClick,
                         onLongClick = onLongClick,
                     ),
@@ -697,13 +698,13 @@ private fun AddQuickDialOrb(
         ) {
             Icon(
                 imageVector = Icons.Outlined.Add,
-                contentDescription = "Add quick dial",
+                contentDescription = t("Add quick dial"),
                 tint = MaterialTheme.colorScheme.primary,
             )
         }
         Spacer(Modifier.height(7.dp))
         Text(
-            text = "Add",
+            text = t("Add"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -720,20 +721,20 @@ private fun AddQuickDialDialog(
     val normalizedUrl = normalizeQuickDialUrl(url)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add quick dial") },
+        title = { Text(t("Add quick dial")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Title") },
+                    label = { Text(t("Title")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = url,
                     onValueChange = { url = it },
-                    label = { Text("URL") },
+                    label = { Text(t("URL")) },
                     placeholder = { Text("https://example.com") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -747,10 +748,10 @@ private fun AddQuickDialDialog(
                     onAdd(QuickDialSite(title.trim(), target))
                 },
                 enabled = title.isNotBlank() && normalizedUrl != null,
-            ) { Text("Add") }
+            ) { Text(t("Add")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(t("Cancel")) }
         },
     )
 }
