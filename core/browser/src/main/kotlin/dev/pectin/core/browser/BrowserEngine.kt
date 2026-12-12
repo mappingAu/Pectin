@@ -11,12 +11,11 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.view.ContextThemeWrapper
 import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.webkit.WebSettingsCompat
-import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,20 +35,6 @@ import java.util.UUID
  */
 class BrowserEngine(context: Context) {
     private val appContext: Context = context.applicationContext
-
-    /**
-     * WebView receives a light-only configuration context. The app's Compose UI
-     * can remain dark, but pages must not be told that the OS is dark through
-     * `prefers-color-scheme`; Pectin deliberately keeps web content in its own
-     * light scheme.
-     */
-    private val webViewContext: Context by lazy {
-        val configuration = Configuration(appContext.resources.configuration).apply {
-            uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
-                Configuration.UI_MODE_NIGHT_NO
-        }
-        appContext.createConfigurationContext(configuration)
-    }
     private val records = LinkedHashMap<String, TabRecord>()
     private val webViewToTab = HashMap<WebView, String>()
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -271,13 +256,30 @@ class BrowserEngine(context: Context) {
 
     private fun ensureWebView(record: TabRecord): WebView? {
         record.webView?.let { return it }
-        val webView = WebView(webViewContext)
+        val webView = WebView(webViewThemeContext())
         configure(webView)
         webView.webViewClient = PectinWebViewClient(this)
         webView.webChromeClient = PectinWebChromeClient(this)
         webViewToTab[webView] = record.id
         record.webView = webView
         return webView
+    }
+
+    /**
+     * WebView derives `prefers-color-scheme` from the theme attribute
+     * `isLightTheme`, not from `uiMode` alone. Application contexts fall back
+     * to the platform light theme, so wrap the application context with a
+     * platform dark/light theme matching the current night mode.
+     */
+    private fun webViewThemeContext(): Context {
+        val night = (appContext.resources.configuration.uiMode and
+            Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val theme = if (night) {
+            android.R.style.Theme_DeviceDefault_NoActionBar
+        } else {
+            android.R.style.Theme_DeviceDefault_Light_NoActionBar
+        }
+        return ContextThemeWrapper(appContext, theme)
     }
 
     private fun configure(webView: WebView) {
@@ -306,9 +308,6 @@ class BrowserEngine(context: Context) {
             safeBrowsingEnabled = true
             textZoom = 100
             userAgentString = userAgentString + " Pectin/0.4"
-        }
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
-            WebSettingsCompat.setAlgorithmicDarkeningAllowed(webView.settings, false)
         }
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)

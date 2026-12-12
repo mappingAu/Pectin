@@ -165,7 +165,7 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 
 | # | 检查 | 期望 | 结果 |
 | --- | --- | --- | --- |
-| R8-1 | `prefers-color-scheme` | 暗色 UI 下网页仍收到 light | ✅ `r8-color-scheme.png` |
+| R8-1 | `prefers-color-scheme` | 暗色 UI 下网页收到 dark=true | ✅ `r8-color-scheme.png`（暗底浅字） |
 | R8-2 | 冷启动图标（两处） | launcher splash 与 Pectin 自有加载页都显示新 9 瓣 | ✅ `r8-splash-new.png` / `r8-inapp-splash.png` |
 | R8-3 | 构建/单测 | assemble/lint/27 项 | ✅ |
 
@@ -277,4 +277,4 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | 2026-12-12 | 0.5.0 第 5 轮 | agent | 通过 R5-1…R5-9；R5-10 待实测 | 书签/历史 SQLite、Netscape 导出导入、日期区间选择器真机通过 |
 | 2026-12-12 | 0.6.1 第 6 轮 | agent | R6-1…R6-7 通过 | 暗色加载/悬浮底栏/满直边进度/设置 Quick dial + 跨进程持久化真机通过 |
 | 2026-12-12 | 0.7.0 第 7 轮 | agent | R7-1…R7-9 通过；R7-10 未做 | 内建下载服务、MediaStore、暂停/续传、通知、data URL |
-| 2026-12-12 | 0.7.1 第 8 轮 | agent | R8-1…R8-3 通过 | Web 固定 light scheme；冷启动显式 splash 图标 |
+| 2026-12-12 | 0.7.3 第 8 轮 | agent | R8-1…R8-3 通过 | 网页收到 dark=true；两处冷启动均为新图标 |

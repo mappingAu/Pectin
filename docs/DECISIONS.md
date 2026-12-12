@@ -418,27 +418,31 @@
 
 ---
 
-## ADR-025 Web 内容固定 light color-scheme；冷启动使用独立 splash 资源
+## ADR-025 向网页正确报告暗色；冷启动图标与 Pectin 自有加载页一致
 
 - **日期**：2026-12-12
 - **状态**：Accepted
-- **问题**：应用 UI 跟随系统暗色时，WebView 会把 `uiMode=NIGHT_YES` 透露给页面，使
-  `prefers-color-scheme: dark` 命中；同时部分站点自动压暗。冷启动系统 splash 仍可能使用缓存的旧
-  启动图标。
+- **问题**：
+  1. 应用是暗色 UI，但 WebView 的 `prefers-color-scheme` 仍为 light。根因是 WebView 用主题属性
+     `isLightTheme` 决定媒体查询；`Application` context 拿到的是平台浅色主题
+     （`Theme.DeviceDefault.Light`），即使 `uiMode` 是 `NIGHT_YES`。之前一度反向修成“固定 light”，
+     这是错误的。
+  2. 冷启动有两个阶段：launcher/system splash 与 Pectin 自己的 `PectinSplash`。后者此前用
+     `MorphingMark(expanded=true)`，展开后又变成圆形，看起来像旧标记。
 - **裁决**：
-  - 创建 WebView 时传入一个只把 `uiMode` 覆盖为 `UI_MODE_NIGHT_NO` 的
-    `createConfigurationContext`，应用 Compose 主题仍跟随系统；页面媒体查询得到 light。
-  - 在支持 `WebViewFeature.ALGORITHMIC_DARKENING` 的 WebView 上显式
-    `WebSettingsCompat.setAlgorithmicDarkeningAllowed(false)`，避免 WebView 自行压暗。
-  - 新增 `res/drawable/ic_splash_mark.xml`（9 瓣径向渐变，无字母）并新增
-    `values-v31/themes.xml` / `values-night-v31/themes.xml`，把
-    `android:windowSplashScreenAnimatedIcon` 显式指向新资源；不再依赖系统缓存的 launcher icon。
-- **代价**：网页内容始终按 light 渲染，即使应用 UI 是暗色；这是本产品当前明确选择。若未来提供
-  “Web 内容跟随系统”开关，应把该 context 配置与暗色算法做成可配置项。
-  此外，**Pectin 自己的加载页**也使用同一个 `ic_splash_mark` 矢量，不再用
-  `MorphingMark(expanded=true)` 画出的圆形旧标记；系统 splash 与 Pectin splash 现在共享同一图标。
-- **验证**：暗色 UI 下打开本地 `scheme.html`，`prefers dark: false` 且页面为白底黑字；冷启动
-  splash 与 Pectin 加载页均显示新 9 瓣图标（`r8-color-scheme.png` / `r8-inapp-splash.png`）。
+  - 不再强制 light。创建 WebView 时使用
+    `ContextThemeWrapper(appContext, platform dark/light theme)`，主题按当前 `uiMode` 选择：
+    暗色用 `Theme.DeviceDefault.NoActionBar`，亮色用
+    `Theme.DeviceDefault.Light.NoActionBar`。这样 `isLightTheme=false`，网页收到
+    `prefers-color-scheme: dark`。
+  - 不移除/反转 WebView 的暗色行为；算法压暗保持 WebView 默认策略。
+  - 系统 splash 用显式 `ic_splash_mark`（v31 theme）；Pectin 自有 `PectinSplash` 也直接渲染
+    同一个 9 瓣矢量，不再使用 MorphingMark 的圆形。
+- **代价 / 边界**：暗色网页由内容作者定义；未声明 `prefers-color-scheme` 的透明页面仍可能因为
+  加载完成后的白底而显示 light 样式。应用 UI 与 Web 内容都跟随系统 night mode。
+- **验证**：暗色 UI 下本地 `scheme.html` 显示 `prefers dark: true`、深色背景/浅色文字
+  （`r8-color-scheme.png`）；冷启动系统 splash 与 Pectin 加载页都是新 9 瓣
+  （`r8-splash-new.png` / `r8-inapp-splash.png`）。
 
 ## 后续待决（不阻塞当前轮次）
 

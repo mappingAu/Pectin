@@ -31,9 +31,9 @@ progress table (it is the source of truth).
 - **Round 7**: built-in download service — WebView DownloadListener, Content-Disposition names, RFC 5987,
   foreground notification, pause/resume with HTTP Range, MediaStore `Download/Pectin`, data URLs and an
   in-app Downloads screen. Blob downloads and long-press menus remain.
-- **Round 8**: web content is pinned to a light `prefers-color-scheme` without changing the dark app UI;
-  cold-start splash now uses an explicit new nine-lobe resource instead of the cached launcher icon,
-  and Pectin's own loading page renders the same vector (no more circular old mark).
+- **Round 8**: WebView now reports the real system color scheme (`prefers-color-scheme: dark: true` in
+  dark mode) by using a theme-matched context; both the system splash and Pectin's own loading page
+  render the new nine-lobe icon.
 - Next: WebChromeClient callbacks, blob/long-press downloads, blocker engine and dark mode; P1 follows.
 
 ## Build
