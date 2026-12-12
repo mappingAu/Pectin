@@ -23,8 +23,10 @@ progress table (it is the source of truth).
 - **Round 4**: real WebView browsing core — per-tab WebViews, editable address bar with URL/search
   classification, tabs sheet (new/switch/close), Compose error pages, session restore, deep links,
   rotation-safe WebViews. Verified on a physical Android 17 device.
-- Next: bookmarks/history, downloads, WebChromeClient callbacks, renderer/memory stress, then blocker
-  engine and dark mode; P1 follows.
+- **Round 5**: bookmarks and history on SQLite (hand-written DAO), one-tap bookmark with editable title,
+  Netscape HTML import/export, day-grouped history with search/delete/range picker.
+- Next: downloads, WebChromeClient callbacks, renderer/memory stress, then blocker engine and dark
+  mode; P1 follows.
 
 ## Build
 

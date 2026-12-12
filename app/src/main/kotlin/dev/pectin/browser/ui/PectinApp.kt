@@ -10,10 +10,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +34,9 @@ import dev.pectin.browser.PectinApplication
 import dev.pectin.browser.ui.browser.BrowserScreen
 import dev.pectin.browser.ui.browser.BrowserViewModel
 import dev.pectin.browser.ui.components.TabsSheet
+import dev.pectin.browser.ui.library.BookmarksScreen
+import dev.pectin.browser.ui.library.HistoryScreen
+import dev.pectin.browser.ui.library.LibraryRoute
 import dev.pectin.browser.ui.newtab.NewTabScreen
 import dev.pectin.core.data.settings.BrowserSettings
 import dev.pectin.core.designsystem.component.MorphingMark
@@ -52,9 +58,15 @@ fun PectinApp(
     val scope = rememberCoroutineScope()
     var markExpanded by rememberSaveable { mutableStateOf(false) }
     var showTabs by rememberSaveable { mutableStateOf(false) }
+    var libraryRoute by rememberSaveable { mutableStateOf<LibraryRoute?>(null) }
+    var bookmarkUrl by rememberSaveable { mutableStateOf<String?>(null) }
+    var bookmarkTitle by rememberSaveable { mutableStateOf("") }
+    val bookmarks by app.libraryRepository.bookmarks.collectAsStateWithLifecycle()
+    val history by app.libraryRepository.history.collectAsStateWithLifecycle()
 
     LaunchedEffect(initialUrl, restored) {
         if (restored && initialUrl != null) {
+            libraryRoute = null
             viewModel.openExternalUrl(initialUrl)
             onInitialUrlConsumed()
         }
@@ -68,37 +80,75 @@ fun PectinApp(
     val active = uiState.activeTab
     val tabCount = uiState.tabs.size.coerceAtLeast(1)
 
-    if (active == null || !active.hasPage) {
-        NewTabScreen(
-            quickDialEnabled = settings.quickDialEnabled,
-            onQuickDialEnabledChange = { enabled ->
-                scope.launch { app.settingsRepository.setQuickDialEnabled(enabled) }
-            },
-            markExpanded = markExpanded,
-            onToggleMark = { markExpanded = !markExpanded },
-            tabCount = tabCount,
-            onNavigate = viewModel::navigate,
-            onOpenTabs = { showTabs = true },
-        )
-    } else {
-        BrowserScreen(
-            tab = active,
-            tabCount = tabCount,
-            onNavigate = viewModel::navigate,
-            onBack = viewModel::goBack,
-            onForward = viewModel::goForward,
-            onHome = viewModel::showHome,
-            onTabs = { showTabs = true },
-            onReload = { viewModel.reload(active.id) },
-            onStop = { viewModel.stopLoading(active.id) },
-            onRetry = viewModel::retry,
-            webViewProvider = { tabId ->
-                app.browserEngine.obtainWebView(tabId) ?: android.webkit.WebView(app)
-            },
-        )
+    when (libraryRoute) {
+        LibraryRoute.Bookmarks -> {
+            BookmarksScreen(
+                repository = app.libraryRepository,
+                bookmarks = bookmarks,
+                onBack = { libraryRoute = null },
+                onOpen = { url ->
+                    libraryRoute = null
+                    viewModel.navigate(url)
+                },
+            )
+        }
+
+        LibraryRoute.History -> {
+            HistoryScreen(
+                repository = app.libraryRepository,
+                history = history,
+                onBack = { libraryRoute = null },
+                onOpen = { url ->
+                    libraryRoute = null
+                    viewModel.navigate(url)
+                },
+            )
+        }
+
+        null -> if (active == null || !active.hasPage) {
+            NewTabScreen(
+                quickDialEnabled = settings.quickDialEnabled,
+                onQuickDialEnabledChange = { enabled ->
+                    scope.launch { app.settingsRepository.setQuickDialEnabled(enabled) }
+                },
+                markExpanded = markExpanded,
+                onToggleMark = { markExpanded = !markExpanded },
+                tabCount = tabCount,
+                onNavigate = viewModel::navigate,
+                onOpenTabs = { showTabs = true },
+                onOpenBookmarks = { libraryRoute = LibraryRoute.Bookmarks },
+                onOpenHistory = { libraryRoute = LibraryRoute.History },
+            )
+        } else {
+            BrowserScreen(
+                tab = active,
+                tabCount = tabCount,
+                onNavigate = viewModel::navigate,
+                onBack = viewModel::goBack,
+                onForward = viewModel::goForward,
+                onHome = viewModel::showHome,
+                onTabs = { showTabs = true },
+                onReload = { viewModel.reload(active.id) },
+                onStop = { viewModel.stopLoading(active.id) },
+                onRetry = viewModel::retry,
+                isBookmarked = bookmarks.any { it.url == active.url },
+                onBookmarkClick = {
+                    val existing = bookmarks.firstOrNull { it.url == active.url }
+                    if (existing != null) {
+                        scope.launch { app.libraryRepository.removeBookmark(existing.id) }
+                    } else {
+                        bookmarkUrl = active.url
+                        bookmarkTitle = active.title.ifBlank { active.url }
+                    }
+                },
+                webViewProvider = { tabId ->
+                    app.browserEngine.obtainWebView(tabId) ?: android.webkit.WebView(app)
+                },
+            )
+        }
     }
 
-    if (showTabs) {
+    if (showTabs && libraryRoute == null) {
         TabsSheet(
             tabs = uiState.tabs,
             activeTabId = uiState.activeTabId,
@@ -115,12 +165,54 @@ fun PectinApp(
         )
     }
 
-    BackHandler(enabled = !showTabs && active?.hasPage == true) {
+    BackHandler(enabled = libraryRoute != null) {
+        libraryRoute = null
+    }
+    BackHandler(enabled = libraryRoute == null && !showTabs && active?.hasPage == true) {
         if (active?.canGoBack == true) {
             viewModel.goBack()
         } else {
             viewModel.showHome()
         }
+    }
+
+    if (bookmarkUrl != null) {
+        AlertDialog(
+            onDismissRequest = { bookmarkUrl = null },
+            title = { Text("Add bookmark") },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = bookmarkTitle,
+                        onValueChange = { bookmarkTitle = it },
+                        label = { Text("Title") },
+                        singleLine = true,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = bookmarkUrl.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val url = bookmarkUrl
+                        if (url != null) {
+                            scope.launch {
+                                app.libraryRepository.addBookmark(url, bookmarkTitle)
+                            }
+                        }
+                        bookmarkUrl = null
+                    },
+                ) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { bookmarkUrl = null }) { Text("Cancel") }
+            },
+        )
     }
 }
 

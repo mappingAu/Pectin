@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 4 轮：真实 WebView 浏览核心 / 多标签 / 会话恢复 / 错误页）
+最后更新：2026-12-12（第 5 轮：书签 / 历史 / Netscape 导入导出）
 
 ---
 
@@ -18,11 +18,13 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.4.0-debug.apk`（17.4 MB，含规则资产/字体/设置/浏览核心）；`sha256=1aed8d4f…95ef22` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.5.0-debug.apk`（16.7 MB，含规则/字体/设置/浏览核心/书签历史）；`sha256=f078a911…ed01d2` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
 | FND-11 | 会话快照 DataStore | ✅ | URL/title/activeIndex debounce 写入；force-stop/relaunch 恢复（`r4-restore.png`） |
+| FND-12 | 书签/历史 SQLite + Repository | ✅ | 手写 DAO/Room-shaped Repository；书签唯一 URL upsert；历史按 visited_at 索引；StateFlow 更新 |
+| FND-13 | Netscape HTML 导入导出 | ✅ | `BookmarkHtmlCodec` 3 项单测；真机导出 `pectin-bookmarks.html` 后导入 2 条成功 |
 
 ---
 
@@ -65,12 +67,12 @@
 
 | ID | 功能 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
-| C1 | 一键收藏（可编辑标题） | ❌ | 书签写入 Room，重复收藏去重 |
-| C2 | 书签列表 + 搜索 | ❌ | 关键字过滤即时 |
-| C3 | 新标签页收藏入口 | ❌ | 展示最近书签 |
-| C4 | 历史按天分组 | ❌ | 分组标题为日期，倒序 |
-| C5 | 历史搜索 + 单条/区间删除 | ❌ | 删除后列表与数据库一致 |
-| C6 | HTML 书签导入/导出（Netscape） | ❌ | 导出→清空→导入，条目数/标题/URL 一一对应 |
+| C1 | 一键收藏（可编辑标题） | ✅ | 地址栏星标 → M3 对话框改标题 → SQLite；重复 URL upsert；重启后星标保持（`r5-star-filled.png`） |
+| C2 | 书签列表 + 搜索 | ✅ | 完整列表 + 关键字过滤；删除；点击打开（`r5-bookmarks.png`） |
+| C3 | 新标签页收藏入口 | ✅ | NTP ButtonGroup 的 Bookmarks 入口；最近书签预览因用户要求移除首页链接卡而未做 |
+| C4 | 历史按天分组 | ✅ | 按本地日期倒序分组（`r5-history2.png`） |
+| C5 | 历史搜索 + 单条/区间删除 | 🚧 | 搜索框/单条删除已接；M3 日期区间选择器可打开，但未实际执行区间删除确认（`r5-history-range2.png`） |
+| C6 | HTML 书签导入/导出（Netscape） | ✅ | 导出文件含 Netscape 头与 ADD_DATE；导入 2 条并 upsert；codec 3 项单测 |
 
 ---
 
@@ -218,6 +220,29 @@
 | 产物 | ✅ | `dist/pectin-0.4.0-debug.apk` 17.4 MB，`sha256=1aed8d4f…95ef22` |
 
 > 未完成：10 tab 压力/30 分钟后台、渲染器崩溃实测、WebChromeClient 全回调、下载/书签/广告拦截/暗色/设置（后续轮次）。
+
+---
+
+## 第 5 轮验收记录（书签 / 历史 / 导入导出）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 一键收藏 + 编辑标题 | ✅ | 地址栏星标 → Add bookmark 对话框：`artifacts/r5-bookmark-dialog.png` |
+| 书签持久化 | ✅ | force-stop/relaunch 后星标高亮：`artifacts/r5-star-filled.png` |
+| 书签列表/删除 | ✅ | `artifacts/r5-bookmarks.png` |
+| 导出 Netscape HTML | ✅ | 系统 CreateDocument 保存 `pectin-bookmarks.html`；文件含 DOCTYPE/ADD_DATE |
+| 导入 Netscape HTML | ✅ | OpenDocument 导入 2 条，Snackbar「Imported 2 bookmarks」：`r5-imported-bookmarks.png` |
+| 历史按天分组 | ✅ | `artifacts/r5-history2.png` |
+| 历史单条删除 | ✅ | 条目数量减少（`r5-history-deleted.png`） |
+| 历史区间选择器 | ✅ | M3 DateRangePicker + Cancel/Delete 可打开：`r5-history-range2.png` |
+| 历史区间实际删除 | 🚧 | 未选择日期并确认删除；代码路径已接 |
+| 构建/静态检查 | ✅ | assembleDebug ✅ / lintDebug ✅ / 单测 21/21（browser 10、data 8、adblock 3） |
+| 真机 | ✅ | 23117RK66C / Android 17；SQLite 持久化、文件选择器、日期选择器均通过 |
+| 产物 | ✅ | `dist/pectin-0.5.0-debug.apk`，sha 见 `dist/SHA256SUMS` |
+
+> 已知限制：新标签页未展示「最近书签」预览（用户要求移除首页两张链接卡；入口保留为 ButtonGroup）；
+> 书签文件夹/P1-9 尚未做；历史搜索未做真机输入回归。另：WebView 增加 25 s 导航超时，避免 SSL
+> 握手中无限空白页。
 
 ---
 

@@ -108,6 +108,26 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
   地址栏右侧 Go 按钮始终可用。
 - WebChromeClient 的文件选择、JS 弹窗、全屏、权限请求尚未接入，接 P0-I2。
 
+## 1e. 第 5 轮书签/历史验收（2026-12-12）
+
+设备：`90313d3`（Android 17 / 1440×3200）。
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R5-1 | 地址栏星标 | 点击弹出 Add bookmark 并可编辑标题 | ✅ `artifacts/r5-bookmark-dialog.png` |
+| R5-2 | 保存 + 持久化 | 保存后星标填充；force-stop/relaunch 仍填充 | ✅ `r5-star-filled.png` |
+| R5-3 | 书签列表/搜索/删除 | 列表展示标题/URL，可删除 | ✅ `r5-bookmarks.png` |
+| R5-4 | Netscape 导出 | CreateDocument 保存，文件含 DOCTYPE/ADD_DATE | ✅ `/sdcard/Download/pectin-bookmarks.html` |
+| R5-5 | Netscape 导入 | OpenDocument 选择文件，导入 2 条 | ✅ `r5-imported-bookmarks.png` + Snackbar |
+| R5-6 | 历史按天分组 | 日期 header + 倒序条目 | ✅ `r5-history2.png` |
+| R5-7 | 历史单条删除 | 数量减少 | ✅ `r5-history-deleted.png` |
+| R5-8 | 历史区间选择器 | M3 DateRangePicker 打开，可选范围 | ✅ `r5-history-range2.png` |
+| R5-9 | 构建/单测 | assembleDebug/lint/单测 | ✅ 21/21 |
+| R5-10 | 导航超时 | 25 s 无完成显示 Timeout 错误页 | 🚧 代码已加，未见真实超时样本 |
+
+已知限制：书签文件夹未做（P1-9）；NTP 最近书签预览因用户要求移除链接卡而未做；历史搜索输入未做回归；
+导入/导出文件选择器依赖系统 DocumentsUI（真机已验证）。
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
@@ -213,3 +233,4 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | 2026-12-12 | 0.2.0 第 2 轮 | agent | 通过（R2-1…R2-10、R2-12） | 真机 90313d3 Android 17 深色 + 模拟器浅/深色；R2-11 待 WebView |
 | 2026-12-12 | 0.3.0 第 3 轮 | agent | 通过（R3-1…R3-9） | 真机默认 off；DataStore 持久化双向验证；launcher 图标已更新 |
 | 2026-12-12 | 0.4.0 第 4 轮 | agent | 通过 R4-1…R4-10；R4-11/R4-12 未做 | 真机 Android 17 实页/标签/会话/错误/旋转；DNS wildcard 限制记录 |
+| 2026-12-12 | 0.5.0 第 5 轮 | agent | 通过 R5-1…R5-9；R5-10 待实测 | 书签/历史 SQLite、Netscape 导出导入、日期区间选择器真机通过 |

@@ -2,6 +2,7 @@ package dev.pectin.browser
 
 import android.app.Application
 import dev.pectin.core.browser.BrowserEngine
+import dev.pectin.core.data.library.LibraryRepository
 import dev.pectin.core.data.session.SessionRepository
 import dev.pectin.core.data.settings.SettingsRepository
 
@@ -13,4 +14,5 @@ class PectinApplication : Application() {
     val settingsRepository: SettingsRepository by lazy { SettingsRepository.create(this) }
     val sessionRepository: SessionRepository by lazy { SessionRepository.create(this) }
     val browserEngine: BrowserEngine by lazy { BrowserEngine(this) }
+    val libraryRepository: LibraryRepository by lazy { LibraryRepository(this) }
 }

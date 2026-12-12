@@ -8,6 +8,8 @@ import android.content.pm.ApplicationInfo
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -34,6 +36,7 @@ class BrowserEngine(context: Context) {
     private val records = LinkedHashMap<String, TabRecord>()
     private val webViewToTab = HashMap<WebView, String>()
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val _state = MutableStateFlow(BrowserUiState())
     val state: StateFlow<BrowserUiState> = _state.asStateFlow()
 
@@ -134,8 +137,10 @@ class BrowserEngine(context: Context) {
         record.title = ""
         record.progress = 0
         record.isLoading = true
+        val generation = ++record.loadGeneration
         val webView = ensureWebView(record) ?: return
         webView.loadUrl(url)
+        armLoadTimeout(record, generation, url)
         emit()
     }
 
@@ -173,9 +178,12 @@ class BrowserEngine(context: Context) {
     fun retry(tabId: String) {
         val record = records[tabId] ?: return
         val url = record.url
+        // Always rebuild the WebView on retry: it recovers from a dead renderer
+        // as well as from a stuck network/loading state on the old instance.
         destroyWebView(record)
         record.error = null
         record.isLoading = false
+        record.progress = 0
         if (url.isBlank()) {
             emit()
         } else {
@@ -220,6 +228,25 @@ class BrowserEngine(context: Context) {
     fun obtainWebView(tabId: String): WebView? {
         val record = records[tabId] ?: return null
         return ensureWebView(record)
+    }
+
+    private fun armLoadTimeout(record: TabRecord, generation: Int, url: String) {
+        record.timeoutRunnable?.let { mainHandler.removeCallbacks(it) }
+        val runnable = Runnable {
+            if (records[record.id] !== record) return@Runnable
+            if (!record.isLoading || record.loadGeneration != generation) return@Runnable
+            record.webView?.stopLoading()
+            record.isLoading = false
+            record.error = PageError(
+                type = PageErrorType.Timeout,
+                code = -8,
+                description = "Navigation timed out after ${LOAD_TIMEOUT_MS / 1000}s",
+                url = url,
+            )
+            emit()
+        }
+        record.timeoutRunnable = runnable
+        mainHandler.postDelayed(runnable, LOAD_TIMEOUT_MS)
     }
 
     private fun ensureWebView(record: TabRecord): WebView? {
@@ -293,6 +320,8 @@ class BrowserEngine(context: Context) {
 
     internal fun onPageFinished(webView: WebView, url: String) {
         val record = recordFor(webView) ?: return
+        record.timeoutRunnable?.let { mainHandler.removeCallbacks(it) }
+        record.timeoutRunnable = null
         record.url = webView.url?.takeIf { it.isNotBlank() } ?: url
         if (record.error == null) {
             record.title = webView.title.orEmpty()
@@ -516,11 +545,14 @@ class BrowserEngine(context: Context) {
         var canGoForward: Boolean = false,
         var error: PageError? = null,
         var webView: WebView? = null,
+        var loadGeneration: Int = 0,
+        var timeoutRunnable: Runnable? = null,
     ) {
         val hasPage: Boolean get() = url.isNotBlank()
     }
 
     private companion object {
         const val MAX_RETAINED_WEBVIEWS = 6
+        const val LOAD_TIMEOUT_MS = 25_000L
     }
 }

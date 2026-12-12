@@ -341,6 +341,27 @@
 - **验证**：真机 Android 17：example.com 加载、地址栏 Go、tabs 新建/切换/关闭、会话恢复、
   错误页、旋转保持；截图 `artifacts/r4-*.png`；单测 `core:browser` 10 项。
 
+---
+
+## ADR-022 书签/历史数据层：SQLiteOpenHelper 手写 DAO，而非 Room/KSP
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：书签/历史需要持久化、Flow 更新、搜索与 HTML 导入导出。Room 是 Android 常规选择，但
+  Room 的注解处理依赖 KSP/KAPT；本项目走 AGP 9.5 内置 Kotlin（KGP 2.4.21）+ 自定 Compose
+  compiler，KSP 与内置 Kotlin 的版本匹配是额外的构建风险。用 KAPT 则与 AGP 9 内置 Kotlin 不兼容。
+- **选项**：
+  - A：Room + KSP；标准、类型安全，但需要新增 KSP 插件并与内置 Kotlin 对齐。
+  - B：SQLiteOpenHelper + 手写 DAO/映射；零代码生成，完全可控。
+  - C：SQLDelight；同样引入插件/代码生成。
+- **裁决**：**B**。`core:data/library` 中 `BrowserDatabaseHelper` 定义 `bookmarks`/`history` 两张表
+  （唯一 URL、visited_at 索引），`LibraryRepository` 用 IO 线程读写并暴露 `StateFlow`。
+  `BookmarkHtmlCodec` 与 `groupHistoryByDay` 是纯 JVM 可测逻辑（Netscape 格式 round-trip、按天分组）。
+- **代价**：schema 迁移要手写；查询变化需改映射。数据量 P0 很小，成本可接受。Repository 接口保持
+  与 Room 相近（`bookmarks`/`history` StateFlow + suspend 写操作），后续可整体替换。
+- **验证**：真机保存/重启后书签仍在；导出 `pectin-bookmarks.html`（Netscape）；导入 2 条并 upsert；
+  历史按天分组、单条删除、区间选择器打开。单测 4 项。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

@@ -142,6 +142,8 @@ fun NewTabScreen(
     tabCount: Int,
     onNavigate: (String) -> Unit,
     onOpenTabs: () -> Unit,
+    onOpenBookmarks: () -> Unit,
+    onOpenHistory: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -256,7 +258,11 @@ fun NewTabScreen(
                                 initialOffsetY = { it / 8 },
                             ),
                     ) {
-                        ShortcutButtonGroup(onAction = { label -> preview("$label is coming with the browser core.") })
+                        ShortcutButtonGroup(
+                            onBookmarks = onOpenBookmarks,
+                            onHistory = onOpenHistory,
+                            onDownloads = { preview("Downloads arrive with the download service.") },
+                        )
                     }
                 }
 
@@ -613,24 +619,28 @@ private fun ExpressiveSearchField(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun ShortcutButtonGroup(onAction: (String) -> Unit) {
+private fun ShortcutButtonGroup(
+    onBookmarks: () -> Unit,
+    onHistory: () -> Unit,
+    onDownloads: () -> Unit,
+) {
     ButtonGroup(
         overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         clickableItem(
-            onClick = { onAction("Bookmarks") },
+            onClick = onBookmarks,
             label = "Bookmarks",
             weight = 1f,
         )
         clickableItem(
-            onClick = { onAction("History") },
+            onClick = onHistory,
             label = "History",
             weight = 1f,
         )
         clickableItem(
-            onClick = { onAction("Downloads") },
+            onClick = onDownloads,
             label = "Downloads",
             weight = 1f,
         )

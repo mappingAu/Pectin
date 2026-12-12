@@ -78,8 +78,9 @@ dev.pectin.core.adblock
 └── SubscriptionUpdater.kt        # 差量下载 / 原子替换 / 回滚
 
 dev.pectin.core.data
-├── db/                           # Room：history / bookmarks / downloads / tabs
-├── datastore/                    # Settings DataStore<BrowserSettings> + 迁移
+├── library/                      # 已实现：SQLite bookmarks/history + Netscape codec
+├── session/                      # 已实现：DataStore<SessionSnapshot>
+├── settings/                     # 已实现：DataStore<BrowserSettings> + 迁移
 └── repository/                   # 对 UI 暴露 Flow 的仓库
 ```
 
@@ -245,6 +246,8 @@ sequenceDiagram
   Expressive 动效（搜索按压、齿轮旋转、Quick dial 开关、orb 弹簧入场）见 ADR-020。
 * 设置：`:core:data` 的 `SettingsRepository` 从 `PectinApplication` 注入；Compose 通过
   `collectAsStateWithLifecycle` 读取，写入走 `DataStore.updateData`，禁止主线程阻塞读。
+* 书签/历史：`:core:data/library` 的 SQLiteOpenHelper + 手写 DAO（ADR-022），`LibraryRepository`
+  暴露 `StateFlow`；UI 不直接持有 SQLiteDatabase。HTML 编解码/按天分组为纯 JVM 函数。
 * 新标签页组合：`LargeFlexibleTopAppBar`（横屏紧凑 `TopAppBar`）+ 渐变搜索 + `ButtonGroup`
   快捷入口 + 径向渐变快捷拨号 orb + `HorizontalFloatingToolbar` + `MaterialShapes` 背景；
   纯 Compose，零 WebView（ADR-017）。
@@ -252,8 +255,8 @@ sequenceDiagram
 
 ## 8. 测试策略
 
-* JVM 单元测试：URL 分类、错误分型、设置/会话序列化、规则解析/匹配（后续）、书签编解码（后续）。
-  当前 17 项：`core:browser` 10、`core:data` 4、`core:adblock` 3。
+* JVM 单元测试：URL 分类、错误分型、设置/会话序列化、Netscape 书签编解码、历史按天分组。
+  当前 21 项：`core:browser` 10、`core:data` 8、`core:adblock` 3。
 * 真机手测（已验证）：WebView 加载、地址栏 Go、标签新建/切换/关闭、会话恢复、错误页、旋转。
 * 后续：Robolectric 设置迁移、仪器测试 WebView 生命周期/10 tab 压力。
 * 手测清单：`docs/TESTPLAN.md`，每轮按清单跑并记录。
@@ -264,8 +267,9 @@ sequenceDiagram
 2. 第 2 轮：首页 Expressive 改版（Google Sans、径向渐变 orb、FloatingToolbar/ButtonGroup/
    MaterialShapes）+ 真机验证 + 字体资产流水线。
 3. 第 3 轮：Quick dial 默认关闭 + DataStore 设置 + 无字母 launcher 图标 + 更多动效。
-4. 第 4 轮：真实 WebView 浏览、地址栏、错误分型、多标签、会话恢复（本轮）。
-5. 第 5 轮：书签/历史 Room + 下载器 + WebChromeClient 全回调 + 渲染器/内存压力。
-6. 第 6 轮：拦截引擎与 cosmetic/scriptlet、站点白名单、计数面板。
-7. 第 7 轮：强制暗色、设置全量、无痕、导入导出。
-8. 之后：P1（页内查找、桌面版、分享/PDF/打印、阅读模式、每站点设置、标签栏/手势、书签文件夹、同步占位）。
+4. 第 4 轮：真实 WebView 浏览、地址栏、错误分型、多标签、会话恢复。
+5. 第 5 轮：书签/历史 SQLite + Netscape 导入导出 + 地址栏星标（本轮）。
+6. 第 6 轮：下载器 + WebChromeClient 全回调 + 渲染器/内存压力。
+7. 第 7 轮：拦截引擎与 cosmetic/scriptlet、站点白名单、计数面板。
+8. 第 8 轮：强制暗色、设置全量、无痕、导入导出。
+9. 之后：P1（页内查找、桌面版、分享/PDF/打印、阅读模式、每站点设置、标签栏/手势、书签文件夹、同步占位）。

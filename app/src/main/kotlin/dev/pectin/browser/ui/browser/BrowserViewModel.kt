@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.pectin.browser.PectinApplication
 import dev.pectin.core.browser.BrowserEngine
 import dev.pectin.core.browser.BrowserSessionTab
+import dev.pectin.core.data.library.LibraryRepository
 import dev.pectin.core.data.session.SessionRepository
 import dev.pectin.core.data.session.SessionSnapshot
 import dev.pectin.core.data.session.SessionTab
@@ -23,7 +24,9 @@ import kotlinx.coroutines.launch
 class BrowserViewModel(
     private val engine: BrowserEngine,
     private val sessionRepository: SessionRepository,
+    private val libraryRepository: LibraryRepository,
 ) : ViewModel() {
+    private val recordedHistory = HashMap<String, String>()
 
     val uiState: StateFlow<dev.pectin.core.browser.BrowserUiState> = engine.state
 
@@ -49,6 +52,20 @@ class BrowserViewModel(
                 openExternalUrl(url)
             }
             observeSession()
+            observeHistory()
+        }
+    }
+
+    private fun observeHistory() {
+        viewModelScope.launch {
+            engine.state.collect { state ->
+                val tab = state.activeTab ?: return@collect
+                if (tab.isLoading || tab.error != null || tab.url.isBlank()) return@collect
+                if (recordedHistory[tab.id] != tab.url) {
+                    recordedHistory[tab.id] = tab.url
+                    libraryRepository.recordHistory(tab.url, tab.title)
+                }
+            }
         }
     }
 
@@ -116,7 +133,11 @@ class BrowserViewModel(
     companion object {
         fun factory(app: PectinApplication): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                BrowserViewModel(app.browserEngine, app.sessionRepository)
+                BrowserViewModel(
+                    engine = app.browserEngine,
+                    sessionRepository = app.sessionRepository,
+                    libraryRepository = app.libraryRepository,
+                )
             }
         }
     }

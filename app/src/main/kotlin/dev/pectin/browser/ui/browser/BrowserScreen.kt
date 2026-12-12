@@ -25,10 +25,12 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -85,6 +87,8 @@ fun BrowserScreen(
     onReload: () -> Unit,
     onStop: () -> Unit,
     onRetry: (String) -> Unit,
+    isBookmarked: Boolean,
+    onBookmarkClick: () -> Unit,
     webViewProvider: (String) -> WebView,
 ) {
     val addressFocusRequester = remember { FocusRequester() }
@@ -98,6 +102,8 @@ fun BrowserScreen(
                 onNavigate = onNavigate,
                 onReload = onReload,
                 onStop = onStop,
+                isBookmarked = isBookmarked,
+                onBookmarkClick = onBookmarkClick,
             )
         },
         bottomBar = {
@@ -157,6 +163,8 @@ private fun BrowserAddressBar(
     onNavigate: (String) -> Unit,
     onReload: () -> Unit,
     onStop: () -> Unit,
+    isBookmarked: Boolean,
+    onBookmarkClick: () -> Unit,
 ) {
     var input by rememberSaveable(tab.id, stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(tab.url))
@@ -246,6 +254,26 @@ private fun BrowserAddressBar(
                         ),
                         keyboardActions = KeyboardActions(onGo = { submit() }),
                     )
+                }
+                if (!focused) {
+                    IconButton(
+                        onClick = onBookmarkClick,
+                        modifier = Modifier.size(40.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (isBookmarked) Icons.Filled.Star else Icons.Outlined.Star,
+                            contentDescription = if (isBookmarked) {
+                                "Remove bookmark"
+                            } else {
+                                "Bookmark this page"
+                            },
+                            tint = if (isBookmarked) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
                 }
                 if (focused && input.text.isNotBlank()) {
                     IconButton(onClick = submit, modifier = Modifier.size(40.dp)) {
