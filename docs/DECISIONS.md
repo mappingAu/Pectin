@@ -941,6 +941,20 @@
   - 版本从 1.0.0 解除，进入 1.1.0 / versionCode 43。
 - **验证**：本地 127.0.0.1 服务器记录 `GPC=1 DNT=1`；页面 JS 显示 `GPC=true DNT=1`；关闭后 `GPC=None DNT=None` / `GPC=false DNT=0`。
 
+---
+
+## ADR-056 GitHub 发布与版本标签
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - 仓库 `github.com/mappingAu/Pectin`，默认分支 `main`；README 只保留当前状态，不展示开发过程。
+  - README 顶部加入声明：`Warning: Part of the code for this project was written by AI (Vibe coding).`
+  - 标签 `v1.0.0` → `20c54f6`，`v1.1.0` → `66b17d4`；两者都有 GitHub Release，附件为
+    `pectin-<version>-release.apk` 与 `SHA256SUMS`。
+  - 1.0.0 附件直接使用当时交付的 APK（sha256 `33b3c61f…7b020`），未重新构建覆盖。
+- **验证**：下载两个附件复算 sha256 与 dist 一致；aapt 显示 versionName 1.0.0/1.1.0；apksigner 通过。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。
