@@ -147,6 +147,7 @@ fun NewTabScreen(
     onOpenHistory: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenSettings: () -> Unit,
+    onMore: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -190,7 +191,7 @@ fun NewTabScreen(
                         onBack = {},
                         onForward = {},
                         onHome = {},
-                        onSearch = { searchFocusRequester.requestFocus() },
+                        onMore = onMore,
                         onTabs = onOpenTabs,
                     )
                 }

@@ -5,7 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
@@ -35,7 +35,7 @@ fun BrowserToolbar(
     onBack: () -> Unit,
     onForward: () -> Unit,
     onHome: () -> Unit,
-    onSearch: () -> Unit,
+    onMore: () -> Unit,
     onTabs: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -78,10 +78,10 @@ fun BrowserToolbar(
             onClick = onHome,
         )
         BrowserToolbarAction(
-            Icons.Outlined.Search,
-            t("Search"),
+            Icons.Outlined.MoreVert,
+            t("More"),
             colors.toolbarContentColor,
-            onClick = onSearch,
+            onClick = onMore,
         )
     }
 }

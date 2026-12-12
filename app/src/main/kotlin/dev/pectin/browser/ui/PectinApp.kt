@@ -6,17 +6,22 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,7 +51,7 @@ import dev.pectin.core.data.settings.BrowserSettings
 import dev.pectin.core.designsystem.component.PectinMark
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun PectinApp(
     initialUrl: String? = null,
@@ -62,6 +67,7 @@ fun PectinApp(
     )
     val scope = rememberCoroutineScope()
     var showTabs by rememberSaveable { mutableStateOf(false) }
+    var showMore by rememberSaveable { mutableStateOf(false) }
     var bookmarkUrl by rememberSaveable { mutableStateOf<String?>(null) }
     var bookmarkTitle by rememberSaveable { mutableStateOf("") }
     val bookmarks by app.libraryRepository.bookmarks.collectAsStateWithLifecycle()
@@ -77,6 +83,10 @@ fun PectinApp(
                 viewModel.navigate(url)
             }
         }
+    }
+
+    LaunchedEffect(settings.forceDarkEnabled) {
+        app.browserEngine.setForceDarkEnabled(settings.forceDarkEnabled)
     }
 
     LaunchedEffect(settings.adBlockEnabled) {
@@ -127,6 +137,7 @@ fun PectinApp(
             onOpenSettings = {
                 context.startActivity(Intent(context, SettingsActivity::class.java))
             },
+            onMore = { showMore = true },
         )
     } else {
         BrowserScreen(
@@ -137,6 +148,7 @@ fun PectinApp(
             onForward = viewModel::goForward,
             onHome = viewModel::showHome,
             onTabs = { showTabs = true },
+            onMore = { showMore = true },
             onReload = { viewModel.reload(active.id) },
             onStop = { viewModel.stopLoading(active.id) },
             onRetry = viewModel::retry,
@@ -155,6 +167,55 @@ fun PectinApp(
                 app.browserEngine.obtainWebView(tabId) ?: android.webkit.WebView(app)
             },
         )
+    }
+
+    if (showMore) {
+        ModalBottomSheet(onDismissRequest = { showMore = false }) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                ListItem(
+                    headlineContent = { Text(t("New tab")) },
+                    modifier = Modifier.clickable {
+                        viewModel.newTab()
+                        showMore = false
+                    },
+                )
+                ListItem(
+                    headlineContent = { Text(t("Tabs")) },
+                    modifier = Modifier.clickable {
+                        showTabs = true
+                        showMore = false
+                    },
+                )
+                ListItem(
+                    headlineContent = { Text(t("Bookmarks")) },
+                    modifier = Modifier.clickable {
+                        libraryLauncher.launch(LibraryActivity.intent(context, LibraryRoute.Bookmarks))
+                        showMore = false
+                    },
+                )
+                ListItem(
+                    headlineContent = { Text(t("History")) },
+                    modifier = Modifier.clickable {
+                        libraryLauncher.launch(LibraryActivity.intent(context, LibraryRoute.History))
+                        showMore = false
+                    },
+                )
+                ListItem(
+                    headlineContent = { Text(t("Downloads")) },
+                    modifier = Modifier.clickable {
+                        libraryLauncher.launch(LibraryActivity.intent(context, LibraryRoute.Downloads))
+                        showMore = false
+                    },
+                )
+                ListItem(
+                    headlineContent = { Text(t("Settings")) },
+                    modifier = Modifier.clickable {
+                        context.startActivity(Intent(context, SettingsActivity::class.java))
+                        showMore = false
+                    },
+                )
+            }
+        }
     }
 
     if (showTabs) {

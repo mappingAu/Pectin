@@ -90,6 +90,7 @@ fun BrowserScreen(
     onForward: () -> Unit,
     onHome: () -> Unit,
     onTabs: () -> Unit,
+    onMore: () -> Unit,
     onReload: () -> Unit,
     onStop: () -> Unit,
     onRetry: (String) -> Unit,
@@ -127,7 +128,7 @@ fun BrowserScreen(
                     onBack = onBack,
                     onForward = onForward,
                     onHome = onHome,
-                    onSearch = { addressFocusRequester.requestFocus() },
+                    onMore = onMore,
                     onTabs = onTabs,
                 )
             }
@@ -166,7 +167,7 @@ fun BrowserScreen(
                     onBack = onBack,
                     onForward = onForward,
                     onHome = onHome,
-                    onSearch = { addressFocusRequester.requestFocus() },
+                    onMore = onMore,
                     onTabs = onTabs,
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
@@ -182,7 +183,7 @@ private fun BrowserBottomToolbar(
     onBack: () -> Unit,
     onForward: () -> Unit,
     onHome: () -> Unit,
-    onSearch: () -> Unit,
+    onMore: () -> Unit,
     onTabs: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -200,7 +201,7 @@ private fun BrowserBottomToolbar(
             onBack = onBack,
             onForward = onForward,
             onHome = onHome,
-            onSearch = onSearch,
+            onMore = onMore,
             onTabs = onTabs,
         )
     }

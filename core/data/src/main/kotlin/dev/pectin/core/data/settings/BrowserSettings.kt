@@ -45,9 +45,11 @@ data class BrowserSettings(
     val quickDialSites: List<QuickDialSite> = DefaultQuickDialSites,
     /** Offline EasyList/uBlock host + cosmetic filtering. */
     val adBlockEnabled: Boolean = true,
+    /** Ask WebView to algorithmically darken light-only pages. */
+    val forceDarkEnabled: Boolean = false,
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 5
+        const val CURRENT_SCHEMA: Int = 6
     }
 }
 

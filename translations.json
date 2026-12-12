@@ -84,7 +84,14 @@
     "Failed": "失败",
     "Canceled": "已取消",
     "Block ads and trackers": "拦截广告和跟踪器",
-    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "使用内置 EasyList 与 uBlock Origin 规则进行网络请求和页面元素拦截。"
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "使用内置 EasyList 与 uBlock Origin 规则进行网络请求和页面元素拦截。",
+    "Privacy": "隐私",
+    "Advanced": "高级",
+    "The default UA is shown. Edit it to override; Reset restores the device default.": "默认 UA 已显示。可直接修改覆盖；重置后恢复设备默认。",
+    "More": "更多",
+    "Appearance": "外观",
+    "Force dark": "强制暗色",
+    "Apply algorithmic darkening to pages that do not support dark mode.": "对不支持暗色模式的页面应用算法暗色处理。"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -171,7 +178,14 @@
     "Failed": "विफल",
     "Canceled": "रद्द किया गया",
     "Block ads and trackers": "विज्ञापन और ट्रैकर ब्लॉक करें",
-    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "नेटवर्क और कॉस्मेटिक ब्लॉकिंग के लिए बंडल किए गए EasyList और uBlock Origin नियमों का उपयोग करें।"
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "नेटवर्क और कॉस्मेटिक ब्लॉकिंग के लिए बंडल किए गए EasyList और uBlock Origin नियमों का उपयोग करें।",
+    "Privacy": "गोपनीयता",
+    "Advanced": "उन्नत",
+    "The default UA is shown. Edit it to override; Reset restores the device default.": "डिफ़ॉल्ट UA दिखाया गया है। बदलने के लिए संपादित करें; रीसेट से डिवाइस डिफ़ॉल्ट बहाल होगा।",
+    "More": "अधिक",
+    "Appearance": "रूप",
+    "Force dark": "फ़ोर्स डार्क",
+    "Apply algorithmic darkening to pages that do not support dark mode.": "जिन पेजों में डार्क मोड नहीं है, उन पर एल्गोरिदमिक डार्क लागू करें।"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -258,7 +272,14 @@
     "Failed": "Fallido",
     "Canceled": "Cancelado",
     "Block ads and trackers": "Bloquear anuncios y rastreadores",
-    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "Usa las reglas incluidas de EasyList y uBlock Origin para el bloqueo de red y cosmético."
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "Usa las reglas incluidas de EasyList y uBlock Origin para el bloqueo de red y cosmético.",
+    "Privacy": "Privacidad",
+    "Advanced": "Avanzado",
+    "The default UA is shown. Edit it to override; Reset restores the device default.": "Se muestra el UA predeterminado. Edítalo para cambiarlo; Restablecer recupera el valor del dispositivo.",
+    "More": "Más",
+    "Appearance": "Apariencia",
+    "Force dark": "Modo oscuro forzado",
+    "Apply algorithmic darkening to pages that do not support dark mode.": "Aplica oscurecimiento algorítmico a páginas sin modo oscuro."
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -345,7 +366,14 @@
     "Failed": "Échec",
     "Canceled": "Annulé",
     "Block ads and trackers": "Bloquer les publicités et les traqueurs",
-    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "Utilisez les règles EasyList et uBlock Origin intégrées pour le blocage réseau et cosmétique."
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "Utilisez les règles EasyList et uBlock Origin intégrées pour le blocage réseau et cosmétique.",
+    "Privacy": "Confidentialité",
+    "Advanced": "Avancé",
+    "The default UA is shown. Edit it to override; Reset restores the device default.": "L’UA par défaut est affiché. Modifiez-le pour le remplacer ; Réinitialiser restaure la valeur de l’appareil.",
+    "More": "Plus",
+    "Appearance": "Apparence",
+    "Force dark": "Mode sombre forcé",
+    "Apply algorithmic darkening to pages that do not support dark mode.": "Applique un assombrissement algorithmique aux pages sans mode sombre."
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -432,7 +460,14 @@
     "Failed": "فشل",
     "Canceled": "ملغى",
     "Block ads and trackers": "حظر الإعلانات والمتتبعات",
-    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "استخدم قواعد EasyList وuBlock Origin المضمّنة لحظر الشبكة وعناصر الصفحة."
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "استخدم قواعد EasyList وuBlock Origin المضمّنة لحظر الشبكة وعناصر الصفحة.",
+    "Privacy": "الخصوصية",
+    "Advanced": "متقدم",
+    "The default UA is shown. Edit it to override; Reset restores the device default.": "يظهر UA الافتراضي. عدّله للتجاوز؛ إعادة الضبط تستعيد افتراضي الجهاز.",
+    "More": "المزيد",
+    "Appearance": "المظهر",
+    "Force dark": "الوضع الداكن القسري",
+    "Apply algorithmic darkening to pages that do not support dark mode.": "تطبيق التعتيم الخوارزمي على الصفحات التي لا تدعم الوضع الداكن."
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -519,7 +554,14 @@
     "Failed": "ব্যর্থ",
     "Canceled": "বাতিল হয়েছে",
     "Block ads and trackers": "বিজ্ঞাপন ও ট্র্যাকার ব্লক করুন",
-    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "নেটওয়ার্ক ও কসমেটিক ব্লকিংয়ের জন্য বান্ডল করা EasyList ও uBlock Origin নিয়ম ব্যবহার করুন।"
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "নেটওয়ার্ক ও কসমেটিক ব্লকিংয়ের জন্য বান্ডল করা EasyList ও uBlock Origin নিয়ম ব্যবহার করুন।",
+    "Privacy": "গোপনীয়তা",
+    "Advanced": "উন্নত",
+    "The default UA is shown. Edit it to override; Reset restores the device default.": "ডিফল্ট UA দেখানো হয়েছে। পরিবর্তনের জন্য সম্পাদনা করুন; রিসেট করলে ডিভাইস ডিফল্ট ফিরে আসবে।",
+    "More": "আরও",
+    "Appearance": "অ্যাপিয়ারেন্স",
+    "Force dark": "জোরপূর্বক ডার্ক",
+    "Apply algorithmic darkening to pages that do not support dark mode.": "যেসব পেজে ডার্ক মোড নেই সেগুলিতে অ্যালগরিদমিক ডার্ক প্রয়োগ করুন।"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -606,7 +648,14 @@
     "Failed": "Falhou",
     "Canceled": "Cancelado",
     "Block ads and trackers": "Bloquear anúncios e rastreadores",
-    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "Use as regras incluídas do EasyList e uBlock Origin para bloqueio de rede e cosmético."
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "Use as regras incluídas do EasyList e uBlock Origin para bloqueio de rede e cosmético.",
+    "Privacy": "Privacidade",
+    "Advanced": "Avançado",
+    "The default UA is shown. Edit it to override; Reset restores the device default.": "O UA padrão é exibido. Edite para substituir; Redefinir restaura o padrão do dispositivo.",
+    "More": "Mais",
+    "Appearance": "Aparência",
+    "Force dark": "Modo escuro forçado",
+    "Apply algorithmic darkening to pages that do not support dark mode.": "Aplica escurecimento algorítmico a páginas sem modo escuro."
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -693,7 +742,14 @@
     "Failed": "Ошибка",
     "Canceled": "Отменено",
     "Block ads and trackers": "Блокировать рекламу и трекеры",
-    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "Использовать встроенные правила EasyList и uBlock Origin для сетевой и косметической блокировки."
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "Использовать встроенные правила EasyList и uBlock Origin для сетевой и косметической блокировки.",
+    "Privacy": "Конфиденциальность",
+    "Advanced": "Дополнительно",
+    "The default UA is shown. Edit it to override; Reset restores the device default.": "Показан UA по умолчанию. Измените его для переопределения; «Сбросить» вернёт значение устройства.",
+    "More": "Ещё",
+    "Appearance": "Внешний вид",
+    "Force dark": "Принудительно тёмная тема",
+    "Apply algorithmic darkening to pages that do not support dark mode.": "Применять алгоритмическое затемнение к страницам без тёмной темы."
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -780,6 +836,13 @@
     "Failed": "ناکام",
     "Canceled": "منسوخ",
     "Block ads and trackers": "اشتہارات اور ٹریکرز بلاک کریں",
-    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "نیٹ ورک اور کاسمیٹک بلاکنگ کے لیے شامل EasyList اور uBlock Origin قواعد استعمال کریں۔"
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "نیٹ ورک اور کاسمیٹک بلاکنگ کے لیے شامل EasyList اور uBlock Origin قواعد استعمال کریں۔",
+    "Privacy": "رازداری",
+    "Advanced": "جدید",
+    "The default UA is shown. Edit it to override; Reset restores the device default.": "ڈیفالٹ UA دکھایا گیا ہے۔ تبدیل کرنے کے لیے ترمیم کریں؛ ری سیٹ سے ڈیوائس ڈیفالٹ بحال ہوگا۔",
+    "More": "مزید",
+    "Appearance": "ظاہری شکل",
+    "Force dark": "زبردستی ڈارک",
+    "Apply algorithmic darkening to pages that do not support dark mode.": "جن صفحات میں ڈارک موڈ نہیں ہے ان پر الگورتھمک ڈارک لاگو کریں۔"
   }
 }

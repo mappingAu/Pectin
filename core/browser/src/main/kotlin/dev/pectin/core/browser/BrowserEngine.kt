@@ -19,6 +19,8 @@ import android.webkit.WebView
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebViewClient
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -54,6 +56,9 @@ class BrowserEngine(context: Context) {
 
     @Volatile
     private var adBlockEnabled: Boolean = true
+
+    @Volatile
+    private var forceDarkEnabled: Boolean = false
     private var customUserAgent: String? = null
 
     private var activeTabId: String? = null
@@ -321,6 +326,7 @@ class BrowserEngine(context: Context) {
             textZoom = 100
             userAgentString = userAgent
         }
+        applyForceDark(webView)
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
         webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, contentLength ->
@@ -350,6 +356,25 @@ class BrowserEngine(context: Context) {
         adBlockEnabled = enabled
     }
 
+    fun setForceDarkEnabled(enabled: Boolean) {
+        forceDarkEnabled = enabled
+        records.values.forEach { record -> record.webView?.let(::applyForceDark) }
+    }
+
+    private fun applyForceDark(webView: WebView) {
+        val settings = webView.settings
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, forceDarkEnabled)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            @Suppress("DEPRECATION")
+            settings.forceDark = if (forceDarkEnabled) {
+                WebSettings.FORCE_DARK_ON
+            } else {
+                WebSettings.FORCE_DARK_OFF
+            }
+        }
+    }
+
     fun setCustomUserAgent(value: String?) {
         customUserAgent = value?.trim()?.takeIf { it.isNotEmpty() }
         records.values.forEach { record ->
@@ -357,8 +382,10 @@ class BrowserEngine(context: Context) {
         }
     }
 
-    private fun buildUserAgent(): String {
-        customUserAgent?.let { return it }
+    private fun buildUserAgent(): String = customUserAgent ?: defaultUserAgent()
+
+    /** The real-device default, independent of the user's custom override. */
+    fun defaultUserAgent(): String {
         val default = WebSettings.getDefaultUserAgent(appContext)
         val version = Build.VERSION.RELEASE.takeIf { it.isNotBlank() }
             ?: Build.VERSION.SDK_INT.toString()
@@ -366,7 +393,7 @@ class BrowserEngine(context: Context) {
         val real = default
             .replace("Android 10; K", "Android $version; $model")
             .replace(Regex("""Android 10\b"""), "Android $version")
-        return "$real Pectin/0.7"
+        return "$real Pectin/0.14"
     }
 
     internal fun createWindowWebView(): WebView? {

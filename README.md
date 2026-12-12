@@ -49,6 +49,8 @@ progress table (it is the source of truth).
   Russian and Urdu (with per-app locale config), direct custom UA editing, editable Quick dial with
   favicons, centered shortcut labels, and a fully static new-tab page without entrance/press/scroll
   animations or scrim.
+- **Round 17**: AOSP-style settings home with separate sub-Activities, default UA shown in Advanced,
+  a More menu in the bottom toolbar, and an Appearance → Force dark option.
 - **Round 16**: embedded EasyList/uBlock host + cosmetic filtering through
   `shouldInterceptRequest` and an injected style element; Settings toggle defaults on. Scoped `$` options,
   path regexes and scriptlets are intentionally not evaluated yet to avoid over-blocking.

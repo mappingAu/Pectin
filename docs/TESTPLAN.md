@@ -262,6 +262,19 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R16-5 | 设置 | 默认开，可关 | ✅ schema 5 |
 | R16-6 | 构建/单测 | adblock 5 + app 30 | ✅ |
 
+## 1q. 第 17 轮设置/UA/More 验收（2026-12-12）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R17-1 | 设置导航 | Home + 四子页 Activity | ✅ 代码/构建 |
+| R17-2 | UA 默认值 | 空 custom 显示真实默认 UA | ✅ 代码路径 |
+| R17-3 | More | 底栏 More 菜单 | ✅ |
+| R17-4 | Force dark | Appearance 开关 | ✅ |
+| R17-5 | 构建/单测 | assemble/lint/tests | ✅ |
+| R17-6 | 真机 AOSP 设置 | 首页 → Browsing 子 Activity → 返回 | ✅ `r16-settings-home.png` / `r16-settings-browsing.png` |
+| R17-7 | UA 默认值 | Advanced 显示真实默认 UA | ✅ `r16-settings-advanced.png` |
+| R17-8 | 底栏 More | 点击弹出菜单 | ✅ `r16-more-menu.png` |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

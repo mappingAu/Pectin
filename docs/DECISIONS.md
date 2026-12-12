@@ -621,6 +621,24 @@
 - **代价**：不是完整 uBO 语义；路径型广告和 scoped 规则会漏。后续若需要提高覆盖率，按 ADR-004
   重新评估 adblock-rust 或实现 options 求值。
 
+---
+
+## ADR-034 AOSP 分层设置导航；UA 展示默认值；底栏 More
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **裁决**：
+  - Settings 改为 AOSP 式 **列表首页 + 独立子页 Activity**：
+    - `SettingsActivity` 只显示 Browsing / Appearance / Privacy / Advanced 四行；
+    - `SettingsSubActivity` 按 section 渲染子页，无自定义返回代码；Home → Sub 与 Sub → Home 都由系统跨 Activity 预测返回。
+  - **User agent** 不再显示空框：`BrowserEngine.defaultUserAgent()` 暴露真实默认 UA，
+    Advanced 页初始显示默认值；用户编辑后才保存为 custom，Reset 清空 custom 并恢复显示默认值。
+  - 底栏原来的 Search 图标改为 **More**（MoreVert + `More`），打开 bottom sheet：
+    New tab / Tabs / Bookmarks / History / Downloads / Settings。
+  - 新增 **Appearance → Force dark**：API 33+ 用 `WebSettingsCompat.setAlgorithmicDarkeningAllowed`，
+    API 29–32 用 `WebSettings.forceDark`；默认关闭，DataStore schema 6。
+- **验证**：assembleDebug/lint/test 通过；release 待 0.14.0 打包。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。
