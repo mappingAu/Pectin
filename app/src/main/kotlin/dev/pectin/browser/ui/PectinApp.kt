@@ -71,6 +71,7 @@ import dev.pectin.browser.ui.components.TabsSheet
 import dev.pectin.browser.ui.library.LibraryRoute
 import dev.pectin.browser.ui.newtab.NewTabScreen
 import dev.pectin.core.data.settings.BrowserSettings
+import dev.pectin.core.data.settings.SiteSettings
 import dev.pectin.core.designsystem.component.PectinMark
 import kotlinx.coroutines.launch
 
@@ -91,7 +92,6 @@ fun PectinApp(
     val scope = rememberCoroutineScope()
     var showTabs by rememberSaveable { mutableStateOf(false) }
     var showMore by rememberSaveable { mutableStateOf(false) }
-    var desktopMode by rememberSaveable { mutableStateOf(false) }
     val shareTitle = t("Share link")
     var bookmarkUrl by rememberSaveable { mutableStateOf<String?>(null) }
     var bookmarkTitle by rememberSaveable { mutableStateOf("") }
@@ -177,6 +177,12 @@ fun PectinApp(
             app.browserEngine.jsDialogHandler = null
             jsDialogs.forEach { it.result.cancel() }
             jsDialogs.clear()
+        }
+    }
+
+    LaunchedEffect(settings.siteSettings) {
+        app.browserEngine.siteDesktopModeProvider = { host ->
+            settings.siteSettings[host]?.desktopMode == true
         }
     }
 
@@ -273,11 +279,21 @@ fun PectinApp(
 
     if (showMore) {
         ModalBottomSheet(onDismissRequest = { showMore = false }) {
+            val activeHost = active?.url?.let { runCatching { Uri.parse(it).host }.getOrNull() }
             MoreSheetContent(
-                desktopMode = desktopMode,
+                desktopMode = activeHost?.let { settings.siteSettings[it]?.desktopMode } ?: false,
+                desktopSiteAvailable = activeHost != null,
                 onDesktopModeChange = { enabled ->
-                    desktopMode = enabled
-                    active?.let { app.browserEngine.setDesktopMode(it.id, enabled) }
+                    val host = activeHost
+                    val tab = active
+                    if (host != null && tab != null) {
+                        val updated = settings.siteSettings + (host to SiteSettings(desktopMode = enabled))
+                        app.browserEngine.siteDesktopModeProvider = { h ->
+                            updated[h]?.desktopMode == true
+                        }
+                        app.browserEngine.setDesktopMode(tab.id, enabled)
+                        scope.launch { app.settingsRepository.setSiteDesktopMode(host, enabled) }
+                    }
                 },
                 onNewTab = {
                     viewModel.newTab()

@@ -389,6 +389,15 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R29-3 | Settings | 可关闭手势 | ✅ |
 | R29-4 | 构建/单测 | assemble/lint/tests | ✅ |
 
+## 2d. 第 30 轮 P1 每站点设置（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R30-1 | host 持久化 | Desktop 开关写入 map | ✅ |
+| R30-2 | 导航继承 | 同 host 页面用桌面 UA | ✅ 代码 |
+| R30-3 | 恢复标签 | restore 前 provider | ✅ |
+| R30-4 | 构建/单测 | assemble/lint/tests | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

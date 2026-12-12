@@ -70,6 +70,7 @@ private data class MoreAction(
 @Composable
 fun MoreSheetContent(
     desktopMode: Boolean,
+    desktopSiteAvailable: Boolean,
     onDesktopModeChange: (Boolean) -> Unit,
     onNewTab: () -> Unit,
     onTabs: () -> Unit,
@@ -167,13 +168,23 @@ fun MoreSheetContent(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = t("Desktop site"),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.onSurface,
-                    modifier = Modifier.weight(1f),
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = t("Desktop site"),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.onSurface,
+                    )
+                    Text(
+                        text = t("For this site"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = desktopMode,
+                    onCheckedChange = onDesktopModeChange,
+                    enabled = desktopSiteAvailable,
                 )
-                Switch(checked = desktopMode, onCheckedChange = onDesktopModeChange)
             }
         }
         Spacer(Modifier.height(12.dp))

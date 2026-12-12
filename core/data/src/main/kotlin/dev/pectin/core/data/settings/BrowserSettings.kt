@@ -24,6 +24,11 @@ val DefaultQuickDialSites: List<QuickDialSite> = listOf(
 )
 
 @Serializable
+data class SiteSettings(
+    val desktopMode: Boolean = false,
+)
+
+@Serializable
 data class BrowserSettings(
     val schemaVersion: Int = CURRENT_SCHEMA,
     /**
@@ -51,9 +56,11 @@ data class BrowserSettings(
     val tabBarEnabled: Boolean = true,
     /** Swipe the bottom toolbar left/right to switch tabs. */
     val swipeTabsEnabled: Boolean = true,
+    /** Per-host overrides, keyed by normalized host. */
+    val siteSettings: Map<String, SiteSettings> = emptyMap(),
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 8
+        const val CURRENT_SCHEMA: Int = 9
     }
 }
 

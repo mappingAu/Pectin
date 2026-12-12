@@ -73,6 +73,9 @@ class BrowserEngine(context: Context) {
 
     @Volatile
     private var forceDarkEnabled: Boolean = false
+
+    /** Resolves a persisted per-host desktop-site override. */
+    var siteDesktopModeProvider: ((String) -> Boolean)? = null
     private var customUserAgent: String? = null
 
     private var activeTabId: String? = null
@@ -187,6 +190,7 @@ class BrowserEngine(context: Context) {
         record.isLoading = true
         val generation = ++record.loadGeneration
         val webView = ensureWebView(record) ?: return
+        applySiteDesktopMode(webView, record, url)
         webView.loadUrl(url)
         armLoadTimeout(record, generation, url)
         emit()
@@ -422,12 +426,24 @@ class BrowserEngine(context: Context) {
     fun setDesktopMode(tabId: String, enabled: Boolean) {
         val record = records[tabId] ?: return
         val webView = ensureWebView(record) ?: return
+        record.desktopMode = enabled
         webView.settings.apply {
             userAgentString = if (enabled) DESKTOP_USER_AGENT else buildUserAgent()
             useWideViewPort = true
             loadWithOverviewMode = true
         }
         webView.reload()
+    }
+
+    private fun applySiteDesktopMode(webView: WebView, record: TabRecord, url: String) {
+        val host = Uri.parse(url).host
+        val desktop = if (host != null) {
+            siteDesktopModeProvider?.invoke(host) ?: record.desktopMode
+        } else {
+            record.desktopMode
+        }
+        record.desktopMode = desktop
+        webView.settings.userAgentString = if (desktop) DESKTOP_USER_AGENT else buildUserAgent()
     }
 
     fun setCustomUserAgent(value: String?) {
@@ -763,6 +779,7 @@ class BrowserEngine(context: Context) {
         var webView: WebView? = null,
         var loadGeneration: Int = 0,
         var timeoutRunnable: Runnable? = null,
+        var desktopMode: Boolean = false,
     ) {
         val hasPage: Boolean get() = url.isNotBlank()
     }

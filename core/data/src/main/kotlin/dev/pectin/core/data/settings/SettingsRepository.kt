@@ -37,6 +37,14 @@ class SettingsRepository private constructor(
         dataStore.updateData { current -> current.copy(restoreTabs = enabled) }
     }
 
+    suspend fun setSiteDesktopMode(host: String, enabled: Boolean) {
+        dataStore.updateData { current ->
+            current.copy(
+                siteSettings = current.siteSettings + (host to SiteSettings(desktopMode = enabled)),
+            )
+        }
+    }
+
     suspend fun setSwipeTabsEnabled(enabled: Boolean) {
         dataStore.updateData { current -> current.copy(swipeTabsEnabled = enabled) }
     }

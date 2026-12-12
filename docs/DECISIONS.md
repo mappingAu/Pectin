@@ -817,6 +817,21 @@
   - Settings → Browsing 增加 **Swipe to switch tabs** 开关，DataStore schema 8。
 - **验证**：0.25.0 构建/lint/单测。
 
+---
+
+## ADR-047 P1 每站点 Desktop site 覆盖
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - `SiteSettings(desktopMode)` 按 host 存入 BrowserSettings.siteSettings（schema 9）。
+  - `BrowserEngine.siteDesktopModeProvider` 在 `loadUrl` 前解析 host 并设置桌面 UA/viewport；新标签、
+    恢复标签和同 host 导航都继承。
+  - More 的 Desktop site 仅对当前 host 生效，副标题 “For this site”，NTP 下 switch disabled。
+  - ViewModel 在 session restore 前注入 provider；PectinApp 在设置流变化时刷新 provider。
+- **验证**：0.26.0 构建/lint/单测。
+- **范围**：当前每站点设置仅 Desktop site；adblock/JS 等覆盖待后续。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

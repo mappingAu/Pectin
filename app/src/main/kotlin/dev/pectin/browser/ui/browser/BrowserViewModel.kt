@@ -43,6 +43,9 @@ class BrowserViewModel(
         viewModelScope.launch {
             val settings = settingsRepository.settings.first()
             engine.setCustomUserAgent(settings.customUserAgent)
+            engine.siteDesktopModeProvider = { host ->
+                settings.siteSettings[host]?.desktopMode == true
+            }
             val snapshot = sessionRepository.read()
             val saved = snapshot.tabs.map { BrowserSessionTab(it.url, it.title) }
             val active = saved.getOrNull(snapshot.activeIndex)
