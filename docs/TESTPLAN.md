@@ -128,6 +128,21 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 已知限制：书签文件夹未做（P1-9）；NTP 最近书签预览因用户要求移除链接卡而未做；历史搜索输入未做回归；
 导入/导出文件选择器依赖系统 DocumentsUI（真机已验证）。
 
+## 1f. 第 6 轮界面修正验收（2026-12-12）
+
+设备：`90313d3`（Android 17 / 1440×3200，暗色主题）。
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R6-1 | 暗色加载底色 | WebView 加载期使用 surface 深色，不出现整屏白 | ✅ `r6-loading-newtab-dark.png` |
+| R6-2 | 进度条 | 仅 128dp 居中，位于地址胶囊底部直边内 | ✅ 同上 |
+| R6-3 | 悬浮底栏 | 页面延伸至屏幕底部，工具栏浮在页面上 | ✅ `r6-floating-toolbar-final.png` |
+| R6-4 | 旧布局开关 | Settings 关闭 Floating toolbar 后恢复保留空间 | ✅ `r6-toolbar-reserved.png` |
+| R6-5 | Quick dial 关闭 | 首页无关闭卡、无占位 | ✅ `r6-ntp-quickdial-off.png` |
+| R6-6 | Quick dial 开启 | 仅 Settings 可开启，开启后首页出现 8 个 orb | ✅ `r6-ntp-quickdial-on.png` |
+| R6-7 | 设置持久化 | force-stop/relaunch 后开关保持 | ✅ `r6-persist-ntp.png` / `r6-persist-browser.png` |
+| R6-8 | 构建/单测 | assembleDebug/lint/22 项单测 | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
@@ -234,3 +249,4 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | 2026-12-12 | 0.3.0 第 3 轮 | agent | 通过（R3-1…R3-9） | 真机默认 off；DataStore 持久化双向验证；launcher 图标已更新 |
 | 2026-12-12 | 0.4.0 第 4 轮 | agent | 通过 R4-1…R4-10；R4-11/R4-12 未做 | 真机 Android 17 实页/标签/会话/错误/旋转；DNS wildcard 限制记录 |
 | 2026-12-12 | 0.5.0 第 5 轮 | agent | 通过 R5-1…R5-9；R5-10 待实测 | 书签/历史 SQLite、Netscape 导出导入、日期区间选择器真机通过 |
+| 2026-12-12 | 0.6.0 第 6 轮 | agent | R6-1…R6-7 通过 | 暗色加载/悬浮底栏/胶囊进度/设置 Quick dial + 跨进程持久化真机通过 |

@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 5 轮：书签 / 历史 / Netscape 导入导出）
+最后更新：2026-12-12（第 6 轮：暗色加载底色 / 悬浮底栏 / 胶囊进度 / 设置页）
 
 ---
 
@@ -18,13 +18,14 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.5.0-debug.apk`（16.7 MB，含规则/字体/设置/浏览核心/书签历史）；`sha256=f078a911…ed01d2` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.6.0-debug.apk`（17.5 MB，含规则/字体/设置/浏览核心/书签历史/暗色加载/悬浮底栏）；`sha256=75165b80…cad6d4` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
 | FND-11 | 会话快照 DataStore | ✅ | URL/title/activeIndex debounce 写入；force-stop/relaunch 恢复（`r4-restore.png`） |
 | FND-12 | 书签/历史 SQLite + Repository | ✅ | 手写 DAO/Room-shaped Repository；书签唯一 URL upsert；历史按 visited_at 索引；StateFlow 更新 |
 | FND-13 | Netscape HTML 导入导出 | ✅ | `BookmarkHtmlCodec` 3 项单测；真机导出 `pectin-bookmarks.html` 后导入 2 条成功 |
+| FND-14 | Settings 壳 + 持久化开关 | ✅ | Quick dial / Floating toolbar 两个开关；DataStore schema 2 迁移；关闭 Quick dial 首页零占位 |
 
 ---
 
@@ -58,7 +59,7 @@
 | B5 | URL 内编辑不重排光标 | ✅ | `TextFieldValue` 下一帧全选，IME/地址栏 Go 输入稳定（`r4-go-button.png`） |
 | B6 | 键盘「前往」 | ✅ | IME Go + 地址栏 Go 按钮均触发导航 |
 | B7 | 错误页分型（离线/DNS/SSL/HTTP） | 🚧 | Compose 错误页已覆盖 offline/dns/timeout/ssl/http/renderer；真机连接失败已显示；本网络 wildcard DNS 使 invalid 域名也解析，DNS 分型无法真机复现 |
-| B8 | 加载进度与标题同步 | 🚧 | 进度条/标题状态已接；标题在 TabsSheet 展示，地址栏仍以 URL 为主 |
+| B8 | 加载进度与标题同步 | 🚧 | 进度条已收进地址栏胶囊底部直边（128dp、居中、track 透明）；标题在 TabsSheet 展示 |
 | B9 | 搜索/地址栏共用一个输入面 | ❌ | 目前 NTP 搜索框与 Browser 地址栏是两个输入面；待统一 |
 
 ---
@@ -120,10 +121,10 @@
 | ID | 功能 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
 | F1 | 搜索框（聚焦弹键盘可选） | 🚧 | 视觉与点击入口已完成（渐变搜索容器 + arrow orb）；真实地址栏/键盘在下一轮 |
-| F2 | 快捷拨号增删改 + 拖拽排序 | 🚧 | **默认关闭**（ADR-018），空状态卡一键开启/Turn off 可逆并持久化；仍是静态 8 项，编辑/拖拽待做 |
+| F2 | 快捷拨号增删改 + 拖拽排序 | 🚧 | **默认关闭**；关闭时首页完全不渲染 Quick dial（无占位卡）；启用只能从 Settings；仍是静态 8 项，编辑/拖拽待做 |
 | F3 | 最近书签 / 常访问 | ❌ | **按用户 2026-12-12 要求移除首页两张 Jump back in 链接卡**；P0 的最近书签/常访问需以后续列表页或可折叠区回归，不能静默消失 |
 | F4 | 当前拦截计数 | ❌ | **按用户要求移除 Shield 开关**；计数面板随拦截引擎在设置/站点面板中呈现，不在首页做假开关 |
-| F5 | Expressive 动效 | ✅ | 背景 14 s 漂移、搜索按压形变、齿轮 360° spring、Quick dial AnimatedContent + orb 逐个 spring 入场、标题折叠收缩、品牌标/orb morph（ADR-020） |
+| F5 | Expressive 动效 | ✅ | 背景 14 s 漂移、搜索按压形变、齿轮 360° spring、Quick dial orb 逐个 spring 入场、标题折叠收缩、品牌标/orb morph（ADR-020） |
 | F6 | 零 WebView | ✅ | 新标签页全部 Compose 渲染 |
 | F7 | Google Sans / Google Sans Text | ✅ | 大字 Display opsz48、小字 Text opsz14；**品牌标去掉字母 P**；网页字体默认（WebView 尚未接入）；OFL 见 `docs/THIRD_PARTY.md` |
 | F8 | M3E 高级组件组合 | ✅ | `LargeFlexibleTopAppBar`（横屏紧凑 `TopAppBar`）、`HorizontalFloatingToolbar`+vibrant FAB、`ButtonGroup`、`MaterialShapes` 背景、760dp 限宽与 8 列自适应快捷拨号 |
@@ -146,7 +147,7 @@
 
 | ID | 分组 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
-| H1 | 外观：主题/动态色/强调色/强制暗色/工具栏位置/标签栏样式/字体/缩放/动效/触感 | ❌ | 修改立即生效或明确提示重启 |
+| H1 | 外观：主题/动态色/强调色/强制暗色/工具栏位置/标签栏样式/字体/缩放/动效/触感 | 🚧 | 设置页已上线 Quick dial 与 Floating toolbar 两项并持久化；主题/强制暗色/字体/动效等待做 |
 | H2 | 隐私与安全：隐身入口/退出清数据/第三方 Cookie/DNT/DoH/安全浏览/剪贴板/截图限制/JS/弹窗 | ❌ | 每项有默认值与说明 |
 | H3 | 广告拦截：总开关/列表管理/自定义规则/白名单/计数/日志导出 | ❌ | 见 E 组 |
 | H4 | 搜索：引擎/快捷切换/建议/新标签行为 | ❌ | 自定义 `%s` 模板校验 |
@@ -243,6 +244,22 @@
 > 已知限制：新标签页未展示「最近书签」预览（用户要求移除首页两张链接卡；入口保留为 ButtonGroup）；
 > 书签文件夹/P1-9 尚未做；历史搜索未做真机输入回归。另：WebView 增加 25 s 导航超时，避免 SSL
 > 握手中无限空白页。
+
+---
+
+## 第 6 轮验收记录（界面修正 + 设置壳）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 暗色加载底色 | ✅ | 新标签加载 `10.255.255.1` 时内容区为 surface 深色，无白闪：`artifacts/r6-loading-newtab-dark.png` |
+| 胶囊内短进度条 | ✅ | 128dp、底部居中、track 透明，只落在直边：同上 |
+| 悬浮底栏遮网页 | ✅ | 页面延伸至屏幕底部，工具栏叠在页面上：`r6-floating-toolbar-final.png` |
+| 保留空间旧模式 | ✅ | 设置关闭后页面在工具栏上方结束：`r6-toolbar-reserved.png` |
+| Quick dial 关闭零占位 | ✅ | 首页无关闭卡/无 Quick dial item：`r6-ntp-quickdial-off.png` |
+| Quick dial 仅设置启用 | ✅ | Settings 开关；开启后首页出现：`r6-settings.png` / `r6-ntp-quickdial-on.png` |
+| 开关持久化 | ✅ | force-stop/relaunch 后 Quick dial 仍关、Floating toolbar 仍开：`r6-persist-ntp.png` / `r6-persist-browser.png` |
+| 构建/静态检查 | ✅ | assembleDebug ✅ / lintDebug ✅ / 单测 22/22（browser 10、data 9、adblock 3） |
+| 真机 | ✅ | Android 17 / 1440×3200，暗色主题 |
 
 ---
 

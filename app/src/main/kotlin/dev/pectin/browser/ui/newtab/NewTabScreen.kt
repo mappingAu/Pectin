@@ -1,10 +1,6 @@
 package dev.pectin.browser.ui.newtab
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -54,7 +50,6 @@ import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
@@ -67,7 +62,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -136,7 +130,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun NewTabScreen(
     quickDialEnabled: Boolean,
-    onQuickDialEnabledChange: (Boolean) -> Unit,
     markExpanded: Boolean,
     onToggleMark: () -> Unit,
     tabCount: Int,
@@ -144,6 +137,7 @@ fun NewTabScreen(
     onOpenTabs: () -> Unit,
     onOpenBookmarks: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -177,7 +171,7 @@ fun NewTabScreen(
                     scrollBehavior = scrollBehavior,
                     markExpanded = markExpanded,
                     onToggleMark = onToggleMark,
-                    onSettings = { preview("Settings arrive with the full P0 shell.") },
+                    onSettings = onOpenSettings,
                 )
             },
             bottomBar = {
@@ -266,51 +260,23 @@ fun NewTabScreen(
                     }
                 }
 
-                item {
-                    AnimatedVisibility(
-                        visible = contentVisible,
-                        enter = fadeIn(tween(durationMillis = 320, delayMillis = 180)) +
-                            slideInVertically(
-                                animationSpec = spring(
-                                    dampingRatio = 0.82f,
-                                    stiffness = 360f,
+                if (quickDialEnabled) {
+                    item {
+                        AnimatedVisibility(
+                            visible = contentVisible,
+                            enter = fadeIn(tween(durationMillis = 320, delayMillis = 180)) +
+                                slideInVertically(
+                                    animationSpec = spring(
+                                        dampingRatio = 0.82f,
+                                        stiffness = 360f,
+                                    ),
+                                    initialOffsetY = { it / 8 },
                                 ),
-                                initialOffsetY = { it / 8 },
-                            ),
-                    ) {
-                        AnimatedContent(
-                            targetState = quickDialEnabled,
-                            transitionSpec = {
-                                (
-                                    fadeIn(tween(durationMillis = 260)) +
-                                        slideInVertically(
-                                            animationSpec = spring(
-                                                dampingRatio = 0.78f,
-                                                stiffness = 420f,
-                                            ),
-                                            initialOffsetY = { it / 5 },
-                                        )
-                                    ) togetherWith (
-                                    fadeOut(tween(durationMillis = 150)) +
-                                        slideOutVertically(
-                                            animationSpec = tween(durationMillis = 150),
-                                            targetOffsetY = { -it / 8 },
-                                        )
-                                    )
-                            },
-                            label = "quick-dial-toggle",
-                        ) { enabled ->
-                            if (enabled) {
-                                QuickDialSection(
-                                    onOpen = { site -> onNavigate(site.url) },
-                                    animate = motionLevel != MotionLevel.Off,
-                                    onDisable = { onQuickDialEnabledChange(false) },
-                                )
-                            } else {
-                                QuickDialOffCard(
-                                    onEnable = { onQuickDialEnabledChange(true) },
-                                )
-                            }
+                        ) {
+                            QuickDialSection(
+                                onOpen = { site -> onNavigate(site.url) },
+                                animate = motionLevel != MotionLevel.Off,
+                            )
                         }
                     }
                 }
@@ -666,61 +632,9 @@ private val quickSites = listOf(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun QuickDialOffCard(onEnable: () -> Unit) {
-    val shape = MaterialShapes.Cookie9Sided.toShape()
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 1.dp,
-    ) {
-        Column(
-            modifier = Modifier.padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(60.dp)
-                        .shadow(3.dp, CircleShape)
-                        .background(MaterialTheme.colorScheme.onPrimary, CircleShape)
-                        .padding(5.dp),
-                ) {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .clip(shape)
-                            .background(pectinOrbBrush()),
-                    )
-                }
-                Spacer(Modifier.width(16.dp))
-                Column {
-                    Text(
-                        text = "Quick dial is off",
-                        style = MaterialTheme.typography.titleLargeEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = "Keep your home page quiet. Turn it on when you want your favourite sites one tap away.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            FilledTonalButton(onClick = onEnable) {
-                Text("Turn on quick dial")
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
 private fun QuickDialSection(
     onOpen: (QuickSite) -> Unit,
     animate: Boolean,
-    onDisable: () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columns = if (maxWidth >= 600.dp) 8 else 4
@@ -735,9 +649,6 @@ private fun QuickDialSection(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onDisable) {
-                    Text("Turn off")
-                }
             }
             quickSites.chunked(columns).forEachIndexed { rowIndex, rowSites ->
                 Row(

@@ -25,6 +25,9 @@ progress table (it is the source of truth).
   rotation-safe WebViews. Verified on a physical Android 17 device.
 - **Round 5**: bookmarks and history on SQLite (hand-written DAO), one-tap bookmark with editable title,
   Netscape HTML import/export, day-grouped history with search/delete/range picker.
+- **Round 6**: surface-colored loading background (no white flash in dark), bottom toolbar floats over the
+  page by default with a reserved-space fallback, address progress shortened inside the capsule, and a
+  Settings shell where Quick dial can be enabled (home page is empty when off).
 - Next: downloads, WebChromeClient callbacks, renderer/memory stress, then blocker engine and dark
   mode; P1 follows.
 

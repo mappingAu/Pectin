@@ -25,6 +25,10 @@ class SettingsRepository private constructor(
         dataStore.updateData { current -> current.copy(quickDialEnabled = enabled) }
     }
 
+    suspend fun setFloatingToolbar(enabled: Boolean) {
+        dataStore.updateData { current -> current.copy(floatingToolbar = enabled) }
+    }
+
     companion object {
         fun create(context: Context): SettingsRepository {
             val store = DataStoreFactory.create(

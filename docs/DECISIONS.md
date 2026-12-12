@@ -362,6 +362,30 @@
 - **验证**：真机保存/重启后书签仍在；导出 `pectin-bookmarks.html`（Netscape）；导入 2 条并 upsert；
   历史按天分组、单条删除、区间选择器打开。单测 4 项。
 
+---
+
+## ADR-023 页面底色、悬浮底栏、胶囊进度与「设置专属」Quick dial
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：首版 WebView 在加载期显示默认白底，暗色主题下刺眼；底栏占一条独立区域，像"大块填灰"；
+  进度条横跨整屏、越过胶囊圆角；Quick dial 关闭后首页仍留一张关闭提示卡。
+- **裁决**：
+  - **页面底色**：`BrowserScreen` 把 `MaterialTheme.colorScheme.surface` 传给 WebView
+    `setBackgroundColor`（factory 与 update 都设置），Compose 内容区也铺同色。加载期看到主题 surface，
+    不再固定白。若未来 surface 与页面透明背景冲突，回退为暗色黑 / 亮色白（当前未触发）。
+  - **悬浮底栏**：默认 `floatingToolbar=true`；`Scaffold(contentWindowInsets=0)`，WebView 填满内容区，
+    `BrowserToolbar` 用 `align(BottomCenter)+navigationBarsPadding` 叠在页面上。关闭设置后回到
+    `bottomBar` 保留空间布局。NTP 不在本次范围（无 WebView）。
+  - **进度条**：移进地址栏 Surface 内，`.align(BottomCenter).width(128.dp).height(2.dp)`，
+    圆角裁剪、track 透明；只落在胶囊底部直边内，不再横跨屏幕。
+  - **Quick dial**：从首页完全移除关闭卡与 Turn off 按钮；设置页提供唯一开关。关闭时首页不渲染
+    Quick dial item（不是隐藏占位）。设置页同时承载"Floating toolbar"开关。
+- **代价 / 取舍**：悬浮底栏会遮住页面底部内容（用户明确要求"遮挡网页"）；因此保留设置切回保留空间模式。
+  surface 底色可能与站点自身白底不同，但只影响加载期/透明页，不影响页面完成后的绘制。
+- **验证**：暗色真机加载 `10.255.255.1` 时内容区为 surface 深色；进度条在胶囊底部居中 128dp；
+  悬浮/保留两种模式截图；设置开关持久化；Quick dial off 首页无占位。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

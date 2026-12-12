@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,10 +55,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextRange
@@ -89,12 +93,15 @@ fun BrowserScreen(
     onRetry: (String) -> Unit,
     isBookmarked: Boolean,
     onBookmarkClick: () -> Unit,
+    floatingToolbar: Boolean,
     webViewProvider: (String) -> WebView,
 ) {
     val addressFocusRequester = remember { FocusRequester() }
 
+    val pageBackground = MaterialTheme.colorScheme.surface
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = pageBackground,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             BrowserAddressBar(
                 tab = tab,
@@ -107,17 +114,10 @@ fun BrowserScreen(
             )
         },
         bottomBar = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                BrowserToolbar(
+            if (!floatingToolbar) {
+                BrowserBottomToolbar(
+                    tab = tab,
                     tabCount = tabCount,
-                    canGoBack = tab.canGoBack,
-                    canGoForward = tab.canGoForward,
                     onBack = onBack,
                     onForward = onForward,
                     onHome = onHome,
@@ -130,13 +130,14 @@ fun BrowserScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
+                .padding(innerPadding)
+                .background(pageBackground),
         ) {
             androidx.compose.runtime.key(tab.id) {
                 AndroidView(
-                    factory = { webViewProvider(tab.id) },
+                    factory = { webViewProvider(tab.id).apply { setBackgroundColor(pageBackground.toArgb()) } },
                     modifier = Modifier.fillMaxSize(),
-                    update = { /* never load from Compose */ },
+                    update = { it.setBackgroundColor(pageBackground.toArgb()) },
                 )
             }
             AnimatedVisibility(
@@ -152,7 +153,50 @@ fun BrowserScreen(
                     )
                 }
             }
+            if (floatingToolbar) {
+                BrowserBottomToolbar(
+                    tab = tab,
+                    tabCount = tabCount,
+                    onBack = onBack,
+                    onForward = onForward,
+                    onHome = onHome,
+                    onSearch = { addressFocusRequester.requestFocus() },
+                    onTabs = onTabs,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun BrowserBottomToolbar(
+    tab: BrowserTabState,
+    tabCount: Int,
+    onBack: () -> Unit,
+    onForward: () -> Unit,
+    onHome: () -> Unit,
+    onSearch: () -> Unit,
+    onTabs: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BrowserToolbar(
+            tabCount = tabCount,
+            canGoBack = tab.canGoBack,
+            canGoForward = tab.canGoForward,
+            onBack = onBack,
+            onForward = onForward,
+            onHome = onHome,
+            onSearch = onSearch,
+            onTabs = onTabs,
+        )
     }
 }
 
@@ -208,12 +252,13 @@ private fun BrowserAddressBar(
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Box(Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                 Icon(
                     imageVector = if (secure) Icons.Outlined.Lock else Icons.Outlined.Search,
                     contentDescription = if (secure) "Secure connection" else "Address",
@@ -292,16 +337,21 @@ private fun BrowserAddressBar(
                         Icon(Icons.Outlined.Refresh, contentDescription = "Reload")
                     }
                 }
+                }
+                if (tab.isLoading) {
+                    LinearProgressIndicator(
+                        progress = { tab.progress.coerceIn(0, 100) / 100f },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 3.dp)
+                            .width(128.dp)
+                            .height(2.dp)
+                            .clip(RoundedCornerShape(percent = 50)),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = Color.Transparent,
+                    )
+                }
             }
-        }
-        if (tab.isLoading) {
-            LinearProgressIndicator(
-                progress = { tab.progress.coerceIn(0, 100) / 100f },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp)
-                    .height(2.dp),
-            )
         }
     }
 }

@@ -2,6 +2,7 @@ package dev.pectin.core.data.settings
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BrowserSettingsTest {
@@ -9,6 +10,7 @@ class BrowserSettingsTest {
     @Test
     fun quickDialDefaultsOff() {
         assertFalse(BrowserSettings().quickDialEnabled)
+        assertTrue(BrowserSettings().floatingToolbar)
         assertEquals(BrowserSettings.CURRENT_SCHEMA, BrowserSettings().schemaVersion)
     }
 
@@ -16,5 +18,16 @@ class BrowserSettingsTest {
     fun migrationStampsCurrentSchema() {
         val migrated = BrowserSettings(schemaVersion = 0).migrated()
         assertEquals(BrowserSettings.CURRENT_SCHEMA, migrated.schemaVersion)
+    }
+
+    @Test
+    fun migrationFromV1KeepsTogglesAndAddsFloatingToolbar() {
+        val migrated = BrowserSettings(
+            schemaVersion = 1,
+            quickDialEnabled = true,
+        ).migrated()
+        assertEquals(2, migrated.schemaVersion)
+        assertTrue(migrated.quickDialEnabled)
+        assertTrue(migrated.floatingToolbar)
     }
 }

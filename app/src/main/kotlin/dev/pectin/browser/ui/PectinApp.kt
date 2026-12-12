@@ -38,6 +38,7 @@ import dev.pectin.browser.ui.library.BookmarksScreen
 import dev.pectin.browser.ui.library.HistoryScreen
 import dev.pectin.browser.ui.library.LibraryRoute
 import dev.pectin.browser.ui.newtab.NewTabScreen
+import dev.pectin.browser.ui.settings.SettingsScreen
 import dev.pectin.core.data.settings.BrowserSettings
 import dev.pectin.core.designsystem.component.MorphingMark
 import kotlinx.coroutines.launch
@@ -59,6 +60,7 @@ fun PectinApp(
     var markExpanded by rememberSaveable { mutableStateOf(false) }
     var showTabs by rememberSaveable { mutableStateOf(false) }
     var libraryRoute by rememberSaveable { mutableStateOf<LibraryRoute?>(null) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     var bookmarkUrl by rememberSaveable { mutableStateOf<String?>(null) }
     var bookmarkTitle by rememberSaveable { mutableStateOf("") }
     val bookmarks by app.libraryRepository.bookmarks.collectAsStateWithLifecycle()
@@ -67,6 +69,7 @@ fun PectinApp(
     LaunchedEffect(initialUrl, restored) {
         if (restored && initialUrl != null) {
             libraryRoute = null
+            showSettings = false
             viewModel.openExternalUrl(initialUrl)
             onInitialUrlConsumed()
         }
@@ -80,7 +83,19 @@ fun PectinApp(
     val active = uiState.activeTab
     val tabCount = uiState.tabs.size.coerceAtLeast(1)
 
-    when (libraryRoute) {
+    if (showSettings) {
+        SettingsScreen(
+            quickDialEnabled = settings.quickDialEnabled,
+            floatingToolbar = settings.floatingToolbar,
+            onQuickDialEnabledChange = { enabled ->
+                scope.launch { app.settingsRepository.setQuickDialEnabled(enabled) }
+            },
+            onFloatingToolbarChange = { enabled ->
+                scope.launch { app.settingsRepository.setFloatingToolbar(enabled) }
+            },
+            onBack = { showSettings = false },
+        )
+    } else when (libraryRoute) {
         LibraryRoute.Bookmarks -> {
             BookmarksScreen(
                 repository = app.libraryRepository,
@@ -108,9 +123,6 @@ fun PectinApp(
         null -> if (active == null || !active.hasPage) {
             NewTabScreen(
                 quickDialEnabled = settings.quickDialEnabled,
-                onQuickDialEnabledChange = { enabled ->
-                    scope.launch { app.settingsRepository.setQuickDialEnabled(enabled) }
-                },
                 markExpanded = markExpanded,
                 onToggleMark = { markExpanded = !markExpanded },
                 tabCount = tabCount,
@@ -118,6 +130,7 @@ fun PectinApp(
                 onOpenTabs = { showTabs = true },
                 onOpenBookmarks = { libraryRoute = LibraryRoute.Bookmarks },
                 onOpenHistory = { libraryRoute = LibraryRoute.History },
+                onOpenSettings = { showSettings = true },
             )
         } else {
             BrowserScreen(
@@ -132,6 +145,7 @@ fun PectinApp(
                 onStop = { viewModel.stopLoading(active.id) },
                 onRetry = viewModel::retry,
                 isBookmarked = bookmarks.any { it.url == active.url },
+                floatingToolbar = settings.floatingToolbar,
                 onBookmarkClick = {
                     val existing = bookmarks.firstOrNull { it.url == active.url }
                     if (existing != null) {
@@ -148,7 +162,7 @@ fun PectinApp(
         }
     }
 
-    if (showTabs && libraryRoute == null) {
+    if (showTabs && libraryRoute == null && !showSettings) {
         TabsSheet(
             tabs = uiState.tabs,
             activeTabId = uiState.activeTabId,
@@ -165,10 +179,13 @@ fun PectinApp(
         )
     }
 
-    BackHandler(enabled = libraryRoute != null) {
+    BackHandler(enabled = showSettings) {
+        showSettings = false
+    }
+    BackHandler(enabled = !showSettings && libraryRoute != null) {
         libraryRoute = null
     }
-    BackHandler(enabled = libraryRoute == null && !showTabs && active?.hasPage == true) {
+    BackHandler(enabled = !showSettings && libraryRoute == null && !showTabs && active?.hasPage == true) {
         if (active?.canGoBack == true) {
             viewModel.goBack()
         } else {

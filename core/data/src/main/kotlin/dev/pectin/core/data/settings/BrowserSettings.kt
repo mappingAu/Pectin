@@ -11,12 +11,17 @@ data class BrowserSettings(
     val schemaVersion: Int = CURRENT_SCHEMA,
     /**
      * Quick dial is intentionally off by default: a fresh install opens to a
-     * quieter new-tab page. The empty state offers a one-tap opt-in.
+     * quieter new-tab page. It is only enabled from Settings.
      */
     val quickDialEnabled: Boolean = false,
+    /**
+     * When true the page runs under the bottom floating toolbar. When false the
+     * old reserved-space layout is used below the page.
+     */
+    val floatingToolbar: Boolean = true,
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 1
+        const val CURRENT_SCHEMA: Int = 2
     }
 }
 
