@@ -844,6 +844,20 @@
   - Settings 首页新增 Sync 行，子页 `SyncSettingsScreen` 显示 “Not configured” 和说明；不提供伪同步按钮。
 - **验证**：0.27.0 构建/lint/单测。
 
+---
+
+## ADR-049 P1 书签文件夹
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - SQLite 升级到 v2：新增 `folders` 表，`bookmarks.folder_id` 可空列；迁移保留旧书签为未分类。
+  - `BookmarkFolder` 模型、`LibraryRepository.folders`、create/delete/move API。
+  - Bookmarks 页面顶部新建文件夹；All/Unfiled/文件夹 FilterChip 过滤。
+  - 添加书签对话框提供 Folder 下拉（No folder + 文件夹）；导入书签默认未分类。
+  - HTML 导入/导出暂不携带文件夹层级。
+- **验证**：0.28.0 构建/lint/单测。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

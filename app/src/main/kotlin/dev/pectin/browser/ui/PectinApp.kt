@@ -40,6 +40,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -95,7 +97,10 @@ fun PectinApp(
     val shareTitle = t("Share link")
     var bookmarkUrl by rememberSaveable { mutableStateOf<String?>(null) }
     var bookmarkTitle by rememberSaveable { mutableStateOf("") }
+    var bookmarkFolderId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var bookmarkFolderMenu by remember { mutableStateOf(false) }
     val bookmarks by app.libraryRepository.bookmarks.collectAsStateWithLifecycle()
+    val bookmarkFolders by app.libraryRepository.folders.collectAsStateWithLifecycle()
     var pendingFileCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
     var fullscreenView by remember { mutableStateOf<View?>(null) }
     var fullscreenCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
@@ -269,6 +274,7 @@ fun PectinApp(
                 } else {
                     bookmarkUrl = active.url
                     bookmarkTitle = active.title.ifBlank { active.url }
+                    bookmarkFolderId = null
                 }
             },
             webViewProvider = { tabId ->
@@ -398,6 +404,36 @@ fun PectinApp(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    Spacer(Modifier.height(8.dp))
+                    Box {
+                        TextButton(onClick = { bookmarkFolderMenu = true }) {
+                            val selectedName = bookmarkFolderId
+                                ?.let { id -> bookmarkFolders.firstOrNull { it.id == id }?.name }
+                                ?: t("No folder")
+                            Text("${t("Folder")}: $selectedName")
+                        }
+                        DropdownMenu(
+                            expanded = bookmarkFolderMenu,
+                            onDismissRequest = { bookmarkFolderMenu = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(t("No folder")) },
+                                onClick = {
+                                    bookmarkFolderId = null
+                                    bookmarkFolderMenu = false
+                                },
+                            )
+                            bookmarkFolders.forEach { folder ->
+                                DropdownMenuItem(
+                                    text = { Text(folder.name) },
+                                    onClick = {
+                                        bookmarkFolderId = folder.id
+                                        bookmarkFolderMenu = false
+                                    },
+                                )
+                            }
+                        }
+                    }
                 }
             },
             confirmButton = {
@@ -406,7 +442,7 @@ fun PectinApp(
                         val url = bookmarkUrl
                         if (url != null) {
                             scope.launch {
-                                app.libraryRepository.addBookmark(url, bookmarkTitle)
+                                app.libraryRepository.addBookmark(url, bookmarkTitle, bookmarkFolderId)
                             }
                         }
                         bookmarkUrl = null

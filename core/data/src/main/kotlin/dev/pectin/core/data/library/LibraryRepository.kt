@@ -20,6 +20,9 @@ class LibraryRepository(context: Context) {
     private val _history = MutableStateFlow<List<HistoryEntry>>(emptyList())
     val history: StateFlow<List<HistoryEntry>> = _history.asStateFlow()
 
+    private val _folders = MutableStateFlow<List<BookmarkFolder>>(emptyList())
+    val folders: StateFlow<List<BookmarkFolder>> = _folders.asStateFlow()
+
     init {
         scope.launch { refreshAll() }
     }
@@ -28,23 +31,45 @@ class LibraryRepository(context: Context) {
         withContext(Dispatchers.IO) {
             _bookmarks.value = helper.bookmarks()
             _history.value = helper.history()
+            _folders.value = helper.folders()
         }
     }
 
     private suspend fun refreshBookmarks() {
         _bookmarks.value = withContext(Dispatchers.IO) { helper.bookmarks() }
+        _folders.value = withContext(Dispatchers.IO) { helper.folders() }
     }
 
     private suspend fun refreshHistory() {
         _history.value = withContext(Dispatchers.IO) { helper.history() }
     }
 
-    suspend fun addBookmark(url: String, title: String) {
+    suspend fun addBookmark(url: String, title: String, folderId: Long? = null) {
         if (url.isBlank()) return
         val cleanTitle = title.ifBlank { url }
         withContext(Dispatchers.IO) {
-            helper.upsertBookmark(url, cleanTitle, System.currentTimeMillis())
+            helper.upsertBookmark(url, cleanTitle, System.currentTimeMillis(), folderId)
         }
+        refreshBookmarks()
+    }
+
+    suspend fun createFolder(name: String): Long? {
+        val clean = name.trim()
+        if (clean.isBlank()) return null
+        val id = withContext(Dispatchers.IO) {
+            helper.insertFolder(clean, System.currentTimeMillis())
+        }
+        refreshBookmarks()
+        return id
+    }
+
+    suspend fun deleteFolder(id: Long) {
+        withContext(Dispatchers.IO) { helper.deleteFolder(id) }
+        refreshBookmarks()
+    }
+
+    suspend fun moveBookmark(bookmarkId: Long, folderId: Long?) {
+        withContext(Dispatchers.IO) { helper.setBookmarkFolder(bookmarkId, folderId) }
         refreshBookmarks()
     }
 
@@ -88,6 +113,7 @@ class LibraryRepository(context: Context) {
                         url = entry.url,
                         title = entry.title.ifBlank { entry.url },
                         createdAt = entry.addDateSeconds?.times(1000) ?: System.currentTimeMillis(),
+                        folderId = null,
                     )
                     imported += 1
                 }

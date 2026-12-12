@@ -406,6 +406,15 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R31-2 | Settings | Not configured | ✅ |
 | R31-3 | 构建/单测 | assemble/lint/tests | ✅ |
 
+## 2f. 第 32 轮 P1 书签文件夹（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R32-1 | DB 迁移 | bookmarks.folder_id + folders | ✅ |
+| R32-2 | 新建文件夹 | 显示 FilterChip | ✅ |
+| R32-3 | 添加归类 | Folder 下拉 | ✅ |
+| R32-4 | 构建/单测 | assemble/lint/tests | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

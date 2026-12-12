@@ -5,6 +5,13 @@ data class Bookmark(
     val url: String,
     val title: String,
     val createdAt: Long,
+    val folderId: Long? = null,
+)
+
+data class BookmarkFolder(
+    val id: Long,
+    val name: String,
+    val createdAt: Long,
 )
 
 data class HistoryEntry(

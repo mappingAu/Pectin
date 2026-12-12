@@ -119,7 +119,13 @@
     "For this site": "仅对此站点",
     "Sync": "同步",
     "Not configured": "未配置",
-    "Sync is not configured in this build.": "此版本尚未配置同步。"
+    "Sync is not configured in this build.": "此版本尚未配置同步。",
+    "All": "全部",
+    "Unfiled": "未分类",
+    "New folder": "新建文件夹",
+    "Create": "创建",
+    "Folder name": "文件夹名称",
+    "No folder": "无文件夹"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -241,7 +247,13 @@
     "For this site": "इस साइट के लिए",
     "Sync": "सिंक",
     "Not configured": "कॉन्फ़िगर नहीं है",
-    "Sync is not configured in this build.": "इस बिल्ड में सिंक कॉन्फ़िगर नहीं है।"
+    "Sync is not configured in this build.": "इस बिल्ड में सिंक कॉन्फ़िगर नहीं है।",
+    "All": "सभी",
+    "Unfiled": "बिना फ़ोल्डर",
+    "New folder": "नया फ़ोल्डर",
+    "Create": "बनाएँ",
+    "Folder name": "फ़ोल्डर का नाम",
+    "No folder": "कोई फ़ोल्डर नहीं"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -363,7 +375,13 @@
     "For this site": "Para este sitio",
     "Sync": "Sincronización",
     "Not configured": "Sin configurar",
-    "Sync is not configured in this build.": "La sincronización no está configurada en esta compilación."
+    "Sync is not configured in this build.": "La sincronización no está configurada en esta compilación.",
+    "All": "Todo",
+    "Unfiled": "Sin carpeta",
+    "New folder": "Nueva carpeta",
+    "Create": "Crear",
+    "Folder name": "Nombre de carpeta",
+    "No folder": "Sin carpeta"
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -485,7 +503,13 @@
     "For this site": "Pour ce site",
     "Sync": "Synchronisation",
     "Not configured": "Non configurée",
-    "Sync is not configured in this build.": "La synchronisation n’est pas configurée dans cette version."
+    "Sync is not configured in this build.": "La synchronisation n’est pas configurée dans cette version.",
+    "All": "Tout",
+    "Unfiled": "Sans dossier",
+    "New folder": "Nouveau dossier",
+    "Create": "Créer",
+    "Folder name": "Nom du dossier",
+    "No folder": "Aucun dossier"
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -607,7 +631,13 @@
     "For this site": "لهذا الموقع",
     "Sync": "المزامنة",
     "Not configured": "غير مهيأة",
-    "Sync is not configured in this build.": "المزامنة غير مهيأة في هذا الإصدار."
+    "Sync is not configured in this build.": "المزامنة غير مهيأة في هذا الإصدار.",
+    "All": "الكل",
+    "Unfiled": "بدون مجلد",
+    "New folder": "مجلد جديد",
+    "Create": "إنشاء",
+    "Folder name": "اسم المجلد",
+    "No folder": "بلا مجلد"
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -729,7 +759,13 @@
     "For this site": "এই সাইটের জন্য",
     "Sync": "সিঙ্ক",
     "Not configured": "কনফিগার করা হয়নি",
-    "Sync is not configured in this build.": "এই বিল্ডে সিঙ্ক কনফিগার করা নেই।"
+    "Sync is not configured in this build.": "এই বিল্ডে সিঙ্ক কনফিগার করা নেই।",
+    "All": "সব",
+    "Unfiled": "ফোল্ডারহীন",
+    "New folder": "নতুন ফোল্ডার",
+    "Create": "তৈরি করুন",
+    "Folder name": "ফোল্ডারের নাম",
+    "No folder": "কোনো ফোল্ডার নেই"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -851,7 +887,13 @@
     "For this site": "Para este site",
     "Sync": "Sincronização",
     "Not configured": "Não configurada",
-    "Sync is not configured in this build.": "A sincronização não está configurada nesta versão."
+    "Sync is not configured in this build.": "A sincronização não está configurada nesta versão.",
+    "All": "Tudo",
+    "Unfiled": "Sem pasta",
+    "New folder": "Nova pasta",
+    "Create": "Criar",
+    "Folder name": "Nome da pasta",
+    "No folder": "Sem pasta"
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -973,7 +1015,13 @@
     "For this site": "Для этого сайта",
     "Sync": "Синхронизация",
     "Not configured": "Не настроена",
-    "Sync is not configured in this build.": "Синхронизация не настроена в этой сборке."
+    "Sync is not configured in this build.": "Синхронизация не настроена в этой сборке.",
+    "All": "Все",
+    "Unfiled": "Без папки",
+    "New folder": "Новая папка",
+    "Create": "Создать",
+    "Folder name": "Имя папки",
+    "No folder": "Без папки"
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -1095,6 +1143,12 @@
     "For this site": "صرف اس سائٹ کے لیے",
     "Sync": "سنک",
     "Not configured": "کنفیگر نہیں",
-    "Sync is not configured in this build.": "اس بلڈ میں سنک کنفیگر نہیں ہے۔"
+    "Sync is not configured in this build.": "اس بلڈ میں سنک کنفیگر نہیں ہے۔",
+    "All": "سب",
+    "Unfiled": "بغیر فولڈر",
+    "New folder": "نیا فولڈر",
+    "Create": "بنائیں",
+    "Folder name": "فولڈر کا نام",
+    "No folder": "کوئی فولڈر نہیں"
   }
 }

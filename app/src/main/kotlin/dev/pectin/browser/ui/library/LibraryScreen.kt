@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.outlined.Create
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -86,12 +90,23 @@ fun BookmarksScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    val folders by repository.folders.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
-    val filtered = remember(bookmarks, query) {
+    var selectedFolderId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showFolderDialog by rememberSaveable { mutableStateOf(false) }
+    var folderName by rememberSaveable { mutableStateOf("") }
+    val filtered = remember(bookmarks, query, selectedFolderId) {
         val needle = query.trim()
-        if (needle.isEmpty()) bookmarks else bookmarks.filter {
-            it.title.contains(needle, ignoreCase = true) ||
-                it.url.contains(needle, ignoreCase = true)
+        bookmarks.filter { bookmark ->
+            val folderMatch = when (selectedFolderId) {
+                null -> true
+                -1L -> bookmark.folderId == null
+                else -> bookmark.folderId == selectedFolderId
+            }
+            val textMatch = needle.isEmpty() ||
+                bookmark.title.contains(needle, ignoreCase = true) ||
+                bookmark.url.contains(needle, ignoreCase = true)
+            folderMatch && textMatch
         }
     }
 
@@ -152,6 +167,12 @@ fun BookmarksScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = {
+                        folderName = ""
+                        showFolderDialog = true
+                    }) {
+                        Icon(Icons.Outlined.Create, contentDescription = t("New folder"))
+                    }
                     IconButton(onClick = { importLauncher.launch(arrayOf("text/html", "text/plain", "*/*")) }) {
                         Icon(Icons.Outlined.Add, contentDescription = t("Import bookmarks"))
                     }
@@ -181,6 +202,33 @@ fun BookmarksScreen(
                 singleLine = true,
                 shape = CircleShape,
             )
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                item {
+                    FilterChip(
+                        selected = selectedFolderId == null,
+                        onClick = { selectedFolderId = null },
+                        label = { Text(t("All")) },
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = selectedFolderId == -1L,
+                        onClick = { selectedFolderId = -1L },
+                        label = { Text(t("Unfiled")) },
+                    )
+                }
+                items(folders, key = { it.id }) { folder ->
+                    FilterChip(
+                        selected = selectedFolderId == folder.id,
+                        onClick = { selectedFolderId = folder.id },
+                        label = { Text(folder.name) },
+                    )
+                }
+            }
             if (filtered.isEmpty()) {
                 LibraryEmptyState(
                     title = if (query.isBlank()) t("No bookmarks yet") else t("No matches"),
@@ -213,6 +261,36 @@ fun BookmarksScreen(
                 }
             }
         }
+    }
+
+    if (showFolderDialog) {
+        AlertDialog(
+            onDismissRequest = { showFolderDialog = false },
+            title = { Text(t("New folder")) },
+            text = {
+                OutlinedTextField(
+                    value = folderName,
+                    onValueChange = { folderName = it },
+                    label = { Text(t("Folder name")) },
+                    singleLine = true,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val name = folderName.trim()
+                        if (name.isNotEmpty()) {
+                            scope.launch { repository.createFolder(name) }
+                        }
+                        showFolderDialog = false
+                    },
+                    enabled = folderName.isNotBlank(),
+                ) { Text(t("Create")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFolderDialog = false }) { Text(t("Cancel")) }
+            },
+        )
     }
 }
 
