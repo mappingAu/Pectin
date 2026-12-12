@@ -140,6 +140,7 @@ internal object Translations {
             "Ungroup" to "取消分组",
             "Group name" to "分组名称",
             "Group" to "分组",
+            "Block ads on this site" to "拦截此站点的广告",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -278,6 +279,7 @@ internal object Translations {
             "Ungroup" to "समूह हटाएँ",
             "Group name" to "समूह का नाम",
             "Group" to "समूह",
+            "Block ads on this site" to "इस साइट पर विज्ञापन ब्लॉक करें",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -416,6 +418,7 @@ internal object Translations {
             "Ungroup" to "Desagrupar",
             "Group name" to "Nombre del grupo",
             "Group" to "Agrupar",
+            "Block ads on this site" to "Bloquear anuncios en este sitio",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -554,6 +557,7 @@ internal object Translations {
             "Ungroup" to "Dégrouper",
             "Group name" to "Nom du groupe",
             "Group" to "Grouper",
+            "Block ads on this site" to "Bloquer les publicités sur ce site",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -692,6 +696,7 @@ internal object Translations {
             "Ungroup" to "إلغاء التجميع",
             "Group name" to "اسم المجموعة",
             "Group" to "تجميع",
+            "Block ads on this site" to "حظر الإعلانات على هذا الموقع",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -830,6 +835,7 @@ internal object Translations {
             "Ungroup" to "আনগ্রুপ",
             "Group name" to "গ্রুপের নাম",
             "Group" to "গ্রুপ",
+            "Block ads on this site" to "এই সাইটে বিজ্ঞাপন ব্লক করুন",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -968,6 +974,7 @@ internal object Translations {
             "Ungroup" to "Desagrupar",
             "Group name" to "Nome do grupo",
             "Group" to "Agrupar",
+            "Block ads on this site" to "Bloquear anúncios neste site",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -1106,6 +1113,7 @@ internal object Translations {
             "Ungroup" to "Разгруппировать",
             "Group name" to "Название группы",
             "Group" to "Группировать",
+            "Block ads on this site" to "Блокировать рекламу на этом сайте",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -1244,6 +1252,7 @@ internal object Translations {
             "Ungroup" to "گروپ ختم کریں",
             "Group name" to "گروپ کا نام",
             "Group" to "گروپ",
+            "Block ads on this site" to "اس سائٹ پر اشتہارات بلاک کریں",
         ),
     )
 }

@@ -135,7 +135,8 @@
     "Group tabs": "分组标签页",
     "Ungroup": "取消分组",
     "Group name": "分组名称",
-    "Group": "分组"
+    "Group": "分组",
+    "Block ads on this site": "拦截此站点的广告"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -273,7 +274,8 @@
     "Group tabs": "टैब समूहित करें",
     "Ungroup": "समूह हटाएँ",
     "Group name": "समूह का नाम",
-    "Group": "समूह"
+    "Group": "समूह",
+    "Block ads on this site": "इस साइट पर विज्ञापन ब्लॉक करें"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -411,7 +413,8 @@
     "Group tabs": "Agrupar pestañas",
     "Ungroup": "Desagrupar",
     "Group name": "Nombre del grupo",
-    "Group": "Agrupar"
+    "Group": "Agrupar",
+    "Block ads on this site": "Bloquear anuncios en este sitio"
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -549,7 +552,8 @@
     "Group tabs": "Grouper les onglets",
     "Ungroup": "Dégrouper",
     "Group name": "Nom du groupe",
-    "Group": "Grouper"
+    "Group": "Grouper",
+    "Block ads on this site": "Bloquer les publicités sur ce site"
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -687,7 +691,8 @@
     "Group tabs": "تجميع علامات التبويب",
     "Ungroup": "إلغاء التجميع",
     "Group name": "اسم المجموعة",
-    "Group": "تجميع"
+    "Group": "تجميع",
+    "Block ads on this site": "حظر الإعلانات على هذا الموقع"
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -825,7 +830,8 @@
     "Group tabs": "ট্যাব গ্রুপ করুন",
     "Ungroup": "আনগ্রুপ",
     "Group name": "গ্রুপের নাম",
-    "Group": "গ্রুপ"
+    "Group": "গ্রুপ",
+    "Block ads on this site": "এই সাইটে বিজ্ঞাপন ব্লক করুন"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -963,7 +969,8 @@
     "Group tabs": "Agrupar abas",
     "Ungroup": "Desagrupar",
     "Group name": "Nome do grupo",
-    "Group": "Agrupar"
+    "Group": "Agrupar",
+    "Block ads on this site": "Bloquear anúncios neste site"
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -1101,7 +1108,8 @@
     "Group tabs": "Сгруппировать вкладки",
     "Ungroup": "Разгруппировать",
     "Group name": "Название группы",
-    "Group": "Группировать"
+    "Group": "Группировать",
+    "Block ads on this site": "Блокировать рекламу на этом сайте"
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -1239,6 +1247,7 @@
     "Group tabs": "ٹیبز گروپ کریں",
     "Ungroup": "گروپ ختم کریں",
     "Group name": "گروپ کا نام",
-    "Group": "گروپ"
+    "Group": "گروپ",
+    "Block ads on this site": "اس سائٹ پر اشتہارات بلاک کریں"
   }
 }

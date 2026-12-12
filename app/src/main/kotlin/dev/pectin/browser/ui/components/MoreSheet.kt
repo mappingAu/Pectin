@@ -71,6 +71,8 @@ private data class MoreAction(
 fun MoreSheetContent(
     desktopMode: Boolean,
     desktopSiteAvailable: Boolean,
+    adBlockOnSite: Boolean,
+    onAdBlockOnSiteChange: (Boolean) -> Unit,
     onDesktopModeChange: (Boolean) -> Unit,
     onNewTab: () -> Unit,
     onTabs: () -> Unit,
@@ -183,6 +185,37 @@ fun MoreSheetContent(
                 Switch(
                     checked = desktopMode,
                     onCheckedChange = onDesktopModeChange,
+                    enabled = desktopSiteAvailable,
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            color = colors.surfaceContainerHigh,
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = t("Block ads on this site"),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.onSurface,
+                    )
+                    Text(
+                        text = t("For this site"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = adBlockOnSite,
+                    onCheckedChange = onAdBlockOnSiteChange,
                     enabled = desktopSiteAvailable,
                 )
             }

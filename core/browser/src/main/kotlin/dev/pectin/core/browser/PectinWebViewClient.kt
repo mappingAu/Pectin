@@ -21,7 +21,7 @@ class PectinWebViewClient(
     override fun shouldInterceptRequest(
         view: WebView,
         request: WebResourceRequest,
-    ): WebResourceResponse? = engine.interceptRequest(request)
+    ): WebResourceResponse? = engine.interceptRequest(view, request)
 
     override fun onPageStarted(
         view: WebView,

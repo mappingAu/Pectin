@@ -46,6 +46,9 @@ class BrowserViewModel(
             engine.siteDesktopModeProvider = { host ->
                 settings.siteSettings[host]?.desktopMode == true
             }
+            engine.siteAdBlockProvider = { host ->
+                settings.siteSettings[host]?.adBlockEnabled
+            }
             val snapshot = sessionRepository.read()
             val saved = snapshot.tabs.map { BrowserSessionTab(it.url, it.title, it.groupId, it.groupName, it.groupColor) }
             val active = saved.getOrNull(snapshot.activeIndex)

@@ -76,6 +76,9 @@ class BrowserEngine(context: Context) {
 
     /** Resolves a persisted per-host desktop-site override. */
     var siteDesktopModeProvider: ((String) -> Boolean)? = null
+
+    /** null means inherit the global switch. */
+    var siteAdBlockProvider: ((String) -> Boolean?)? = null
     private var customUserAgent: String? = null
 
     private var activeTabId: String? = null
@@ -531,8 +534,12 @@ class BrowserEngine(context: Context) {
 
     // ------------------------------------------------------------ callbacks
 
-    internal fun interceptRequest(request: WebResourceRequest): WebResourceResponse? {
-        if (!adBlockEnabled || request.isForMainFrame) return null
+    internal fun interceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+        if (request.isForMainFrame) return null
+        val record = recordFor(view)
+        val host = record?.url?.let { Uri.parse(it).host }
+        val enabled = host?.let { siteAdBlockProvider?.invoke(it) } ?: adBlockEnabled
+        if (!enabled) return null
         val filter = requestFilter ?: return null
         val url = request.url?.toString() ?: return null
         if (!filter.shouldBlock(url)) return null

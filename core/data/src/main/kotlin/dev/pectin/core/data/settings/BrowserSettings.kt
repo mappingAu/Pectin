@@ -26,6 +26,8 @@ val DefaultQuickDialSites: List<QuickDialSite> = listOf(
 @Serializable
 data class SiteSettings(
     val desktopMode: Boolean = false,
+    /** null = inherit the global ad-block setting. */
+    val adBlockEnabled: Boolean? = null,
 )
 
 @Serializable
@@ -60,7 +62,7 @@ data class BrowserSettings(
     val siteSettings: Map<String, SiteSettings> = emptyMap(),
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 9
+        const val CURRENT_SCHEMA: Int = 10
     }
 }
 

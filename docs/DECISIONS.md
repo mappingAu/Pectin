@@ -883,6 +883,20 @@
   - 关闭组内标签后组头自动消失；session restore 保留组信息。
 - **验证**：0.30.0 构建/lint/单测。
 
+---
+
+## ADR-052 每站点广告拦截覆盖
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - `SiteSettings.adBlockEnabled: Boolean?`（null=继承全局），schema 10。
+  - `BrowserEngine.siteAdBlockProvider` 在 `shouldInterceptRequest` 时按当前 record host 求值；
+    site=true 覆盖全局关，site=false 覆盖全局开。
+  - More 面板新增 “Block ads on this site / For this site” 开关。
+- **验证**：0.31.0 构建/lint/单测。
+- **P1 状态**：P1 列表（查找/桌面/分享/打印/阅读/每站点/标签栏/标签组/手势/书签文件夹/同步占位）均已实现。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

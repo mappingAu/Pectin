@@ -289,6 +289,19 @@ fun PectinApp(
             MoreSheetContent(
                 desktopMode = activeHost?.let { settings.siteSettings[it]?.desktopMode } ?: false,
                 desktopSiteAvailable = activeHost != null,
+                adBlockOnSite = activeHost?.let { settings.siteSettings[it]?.adBlockEnabled }
+                    ?: settings.adBlockEnabled,
+                onAdBlockOnSiteChange = { enabled ->
+                    val host = activeHost
+                    if (host != null) {
+                        val updated = settings.siteSettings +
+                            (host to (settings.siteSettings[host] ?: SiteSettings()).copy(adBlockEnabled = enabled))
+                        app.browserEngine.siteAdBlockProvider = { h ->
+                            updated[h]?.adBlockEnabled
+                        }
+                        scope.launch { app.settingsRepository.setSiteAdBlockEnabled(host, enabled) }
+                    }
+                },
                 onDesktopModeChange = { enabled ->
                     val host = activeHost
                     val tab = active
