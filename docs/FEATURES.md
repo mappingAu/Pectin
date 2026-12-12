@@ -201,8 +201,9 @@
 | `:core:adblock:testDebugUnitTest` | ✅ | 3 tests, 0 failures |
 | `lintDebug` error 级 | ✅ | 首轮 2 个 NewApi error（`windowLightNavigationBar`）修复后 `BUILD SUCCESSFUL` |
 | 安装到 API 36 模拟器 | ✅ | `adb install` Success；冷启动 TotalTime 3.8–5.5 s（软件 GPU 模拟器） |
-| 浅色 / 深色主题 | ✅ | `artifacts/home-r1c.png` / `artifacts/home-r1-dark2.png`；状态栏图标随主题反色 |
+| 浅色 / 深色主题 | ✅ | `artifacts/home-r1-final.png` / `artifacts/home-r1-dark2.png`；状态栏图标随主题反色 |
 | 形状 morph | ✅ | `artifacts/home-r1-morphed.png`（cookie → 圆 + 12° 旋转） |
 | 旋转后状态保留 | ✅ | `artifacts/rotate-state.png`；morph 状态经 `rememberSaveable` 保留 |
 | 进程 PSS | ✅ | 81 MB（首页空壳，`dumpsys meminfo`） |
 | 规则资产大小 | ✅ | 8 列表 raw 5.50 MiB / assets 5.6 MB，manifest sha256 校验通过 |
+| 产物校验 | ✅ | `dist/pectin-0.1.0-debug.apk` 17 MB（16 MiB），`sha256=6ea01910…eeba0b`，见 `dist/SHA256SUMS` |
