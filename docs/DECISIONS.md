@@ -487,7 +487,7 @@
 
 ---
 
-## ADR-028 回退背景动画；内部页面启用预测性返回
+## ADR-028 回退背景动画；内部页面启用预测性返回（已被 ADR-029 取代）
 
 - **日期**：2026-12-12
 - **状态**：Accepted
@@ -507,6 +507,32 @@
 - **验证**：设置页边缘预测手势的中间帧显示 Settings 右移缩小、NTP 从左侧/底部露出
   （`r14-aosp_mid.png`）；松手提交后回到 NTP（`r14-aosp_final.png`）。静态背板两帧差分 bbox
   为 null（`r13-static_a/b.png`）。
+
+---
+
+## ADR-029 AOSP Settings 式 Activity 目的地；应用内品牌标动态取色
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：
+  1. ADR-028 的单 Activity overlay 预测返回只是模拟，不是 AOSP Settings 的真实跨 Activity 预测动画。
+  2. 应用内九瓣标换回 drawable XML 后固定绿色；Material You 动态主题下图标不跟随壁纸色。
+- **裁决**：
+  - 按 AOSP `SettingsActivity` 模式，把 **Settings / Bookmarks / History / Downloads 变成独立 Activity**
+    （`SettingsActivity`、`LibraryActivity`）。它们不写任何返回代码，依赖系统跨 Activity 预测返回；
+    manifest 开 `enableOnBackInvokedCallback="true"`。Activity 栈返回 NTP 时由系统绘制
+    scale/圆角/底层露出动画，和 AOSP Settings 一致。
+  - LibraryActivity 选择 URL 时用 activity result 把 URL 交回 MainActivity，再调用
+    `BrowserViewModel.navigate`；不再在 MainActivity 内维护 overlay 路由。
+  - Browser 页的历史返回仍在 MainActivity 内用 `BackHandler`；NTP 退出由系统处理。
+  - 应用内 NTP 品牌位与 PectinSplash 改用 **`PectinMark`**：用与 launcher 相同的九瓣 path，
+    填充 `pectinOrbBrush()`（primary/primaryContainer 运行时动态色），因此图标跟随动态取色。
+  - **边界**：Android 自适应 launcher 图标和系统 splash 在 Compose 之前由资源绘制，不能读取
+    运行时 Material You 配色；它们仍使用绿色 `ic_launcher_foreground` / `ic_splash_mark`。
+    已提供 `ic_launcher_monochrome`，launcher 开启"主题图标"时可被系统单色着色。
+- **验证**：SettingsActivity 中途截图显示系统跨 Activity 动画（圆角 Settings + 下方 NTP）；
+  NTP 顶部九瓣标为动态橙棕色；LibraryActivity 独立启动/返回；APK 0.9.0。
+- **备注**：ADR-028 的 overlay 实现已被本 ADR 取代。
 
 ## 后续待决（不阻塞当前轮次）
 

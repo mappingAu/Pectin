@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 11 轮：静态背板回退 + AOSP 风格预测性返回）
+最后更新：2026-12-12（第 12 轮：AOSP Activity 预测返回 + 动态品牌标）
 
 ---
 
@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.8.3-debug.apk`（17.6 MB，静态背板/AOSP 预测返回/动态取色/统一图标/恢复策略）；`sha256=04277d8a…080486` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.9.0-debug.apk`（17.6 MB，AOSP Activity 返回/动态品牌标/静态背板）；`sha256=94905c88…fe29d3` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -31,8 +31,8 @@
 | FND-17 | 两处冷启动 splash 图标 | ✅ | 系统 splash 显式 `ic_splash_mark`；Pectin 自己的加载页用同一矢量，不再用 MorphingMark 圆形旧标记 |
 | FND-18 | UA 真实 Android 版本 | ✅ | 将 WebView 默认 UA 的 `Android 10; K` 替换为 `Android 17; 23117RK66C`，保留 `wv` 与 Pectin token |
 | FND-19 | 动态取色 | ✅ | `PectinTheme` 默认 `dynamicColor=true`；Android 12+ 使用 wallpaper dynamic scheme |
-| FND-20 | 统一 9 瓣品牌图标 | ✅ | NTP/两处 splash 均渲染 `ic_splash_mark` drawable XML，不再用 Compose MorphingMark |
-| FND-21 | 内部页面 AOSP 风格预测性返回 | ✅ | overlay 右移/缩小/圆角，基础页 94%→100% 露出；NTP 交给系统退出 |
+| FND-20 | 统一 9 瓣品牌图标 | 🚧 | 应用内 NTP/splash 用动态 `PectinMark`；launcher/系统 splash 仍 drawable（资源无法读 Compose 动态色），已提供 monochrome |
+| FND-21 | AOSP Activity 预测性返回 | ✅ | Settings/Library 为独立 Activity，无返回代码；系统跨 Activity 动画；Browser 用 BackHandler |
 
 ---
 
@@ -343,6 +343,19 @@
 | 书签/历史/下载预测返回 | ✅ | 同一 handler 关闭库页面 |
 | 浏览器页预测返回 | ✅ | 有历史时 goBack，否则回 NTP |
 | NTP 退出 | ✅ | 不注册内部 handler，保留系统预测退出动画 |
+| 构建/单测 | ✅ | assembleDebug ✅ / lintDebug ✅ / 27/27 |
+
+---
+
+## 第 12 轮验收记录（AOSP Activity 返回 + 动态图标）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 应用内图标动态色 | ✅ | NTP 九瓣标变为壁纸橙棕色：`r15-dynamic-mark.png` |
+| AOSP 跨 Activity 返回 | ✅ | 系统动画：圆角 Settings + 下方 NTP 露出：`r15-activity-mid.png` |
+| 返回完成 | ✅ | 回到 MainActivity NTP：`r15-activity-final.png` |
+| LibraryActivity | ✅ | 独立 Activity 启动与返回：`r15-library-activity.png` |
+| launcher/系统 splash | 🚧 | 资源在 Compose 之前，不能动态取色；提供 monochrome themed icon |
 | 构建/单测 | ✅ | assembleDebug ✅ / lintDebug ✅ / 27/27 |
 
 ---

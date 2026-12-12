@@ -39,10 +39,9 @@ progress table (it is the source of truth).
 - **Round 10**: Material You dynamic color enabled by default; one nine-lobe drawable for launcher, system
   splash, Pectin splash and the new-tab mark; configurable page/tab restore; one-tap Close all; progress
   track on the address capsule's outer edge; morphing NTP backdrop.
-- **Round 11 (final)**: reverted the new-tab backdrop to the static version (no motion), and added
-  AOSP-style predictive back for Settings, Bookmarks, History, Downloads and the browser page: the
-  overlay slides/scales away while the underlying page scales up and is revealed. Activity exit keeps
-  the system predictive animation.
+- **Round 12**: Settings/Bookmarks/History/Downloads are now real Activities, so predictive back is the
+  native AOSP cross-activity animation (no custom overlay). The in-app nine-lobe mark uses the runtime
+  Material You colors; launcher/system splash stay drawable because resources load before Compose.
 - Next: WebChromeClient callbacks, blob/long-press downloads, blocker engine and dark mode; P1 follows.
 
 ## Build

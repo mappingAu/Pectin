@@ -203,6 +203,17 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R11-5 | NTP 退出 | 系统预测退出动画 | ✅ 无内部 handler |
 | R11-6 | 构建/单测 | assemble/lint/27 | ✅ |
 
+## 1l. 第 12 轮 Activity 返回与动态图标验收（2026-12-12）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R12-1 | 动态品牌标 | NTP 九瓣随壁纸橙棕 | ✅ `r15-dynamic-mark.png` |
+| R12-2 | 跨 Activity 预测返回 | SettingsActivity 由系统动画回 MainActivity | ✅ `r15-activity-mid.png` |
+| R12-3 | 返回完成 | 回 NTP | ✅ `r15-activity-final.png` |
+| R12-4 | LibraryActivity | 书签/历史/下载独立启动/返回 | ✅ `r15-library-activity.png` |
+| R12-5 | Browser back | 历史后退，否则回 NTP | ✅ 代码路径 |
+| R12-6 | 构建/单测 | assemble/lint/27 | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
@@ -315,3 +326,4 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | 2026-12-12 | 0.7.4 第 9 轮 | agent | R9-1…R9-3 通过 | UA 恢复真实 Android 17 / 23117RK66C |
 | 2026-12-12 | 0.8.0 第 10 轮 | agent | R10-1…R10-9 通过；R10-10 跳过 | 动态色/统一图标/恢复策略/清空/背景形变 |
 | 2026-12-12 | 0.8.3 第 11 轮 | agent | R11-1…R11-6 通过 | 背景静态；AOSP 风格 overlay/base 预测返回 |
+| 2026-12-12 | 0.9.0 第 12 轮 | agent | R12-1…R12-6 通过 | AOSP Activity 预测返回；动态品牌标 |

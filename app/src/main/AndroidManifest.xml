@@ -41,6 +41,16 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".SettingsActivity"
+            android:enableOnBackInvokedCallback="true"
+            android:exported="false" />
+
+        <activity
+            android:name=".LibraryActivity"
+            android:enableOnBackInvokedCallback="true"
+            android:exported="false" />
+
         <service
             android:name=".download.DownloadService"
             android:exported="false"

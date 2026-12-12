@@ -11,7 +11,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -91,8 +90,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
@@ -107,7 +104,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.graphics.shapes.Morph
 import dev.pectin.browser.ui.components.BrowserToolbar
-import dev.pectin.browser.R
+import dev.pectin.core.designsystem.component.PectinMark
 import dev.pectin.core.designsystem.component.pectinOrbBrush
 import dev.pectin.core.designsystem.component.pectinOrbContentColor
 import dev.pectin.core.designsystem.theme.GoogleSansDisplay
@@ -330,12 +327,7 @@ private fun PectinTopBar(
                 )
             },
             navigationIcon = {
-                Image(
-                    painter = painterResource(R.drawable.ic_splash_mark),
-                    contentDescription = "Pectin",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(40.dp),
-                )
+                PectinMark(size = 40.dp)
             },
             actions = {
                 SettingsAction(onSettings = onSettings)
@@ -365,12 +357,7 @@ private fun PectinTopBar(
             }
         },
         navigationIcon = {
-            Image(
-                painter = painterResource(R.drawable.ic_splash_mark),
-                contentDescription = "Pectin",
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.size(44.dp),
-            )
+            PectinMark(size = 44.dp)
         },
         actions = {
             SettingsAction(onSettings = onSettings)
