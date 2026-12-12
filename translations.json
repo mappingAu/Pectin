@@ -95,7 +95,12 @@
     "Browser": "浏览器",
     "Home page and tabs": "主页与标签页",
     "Ad blocking": "广告拦截",
-    "Files you download from the web appear here, in Download.": "你从网页下载的文件会显示在这里，位于 Download。"
+    "Files you download from the web appear here, in Download.": "你从网页下载的文件会显示在这里，位于 Download。",
+    "Home page shortcuts": "主页快捷方式",
+    "Overlay the page": "覆盖在页面上",
+    "On next launch": "下次启动时",
+    "For light-only pages": "仅对无暗色模式的页面",
+    "EasyList + uBlock": "EasyList + uBlock"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -193,7 +198,12 @@
     "Browser": "ब्राउज़र",
     "Home page and tabs": "होम पेज और टैब",
     "Ad blocking": "विज्ञापन ब्लॉकिंग",
-    "Files you download from the web appear here, in Download.": "वेब से डाउनलोड की गई फ़ाइलें यहाँ, Download में दिखाई देंगी।"
+    "Files you download from the web appear here, in Download.": "वेब से डाउनलोड की गई फ़ाइलें यहाँ, Download में दिखाई देंगी।",
+    "Home page shortcuts": "होम पेज शॉर्टकट",
+    "Overlay the page": "पेज के ऊपर ओवरले",
+    "On next launch": "अगली बार लॉन्च पर",
+    "For light-only pages": "केवल बिना डार्क मोड वाले पेजों के लिए",
+    "EasyList + uBlock": "EasyList + uBlock"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -291,7 +301,12 @@
     "Browser": "Navegador",
     "Home page and tabs": "Página de inicio y pestañas",
     "Ad blocking": "Bloqueo de anuncios",
-    "Files you download from the web appear here, in Download.": "Los archivos que descargues de la web aparecerán aquí, en Download."
+    "Files you download from the web appear here, in Download.": "Los archivos que descargues de la web aparecerán aquí, en Download.",
+    "Home page shortcuts": "Accesos de la página de inicio",
+    "Overlay the page": "Superponer a la página",
+    "On next launch": "En el próximo inicio",
+    "For light-only pages": "Solo para páginas sin modo oscuro",
+    "EasyList + uBlock": "EasyList + uBlock"
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -389,7 +404,12 @@
     "Browser": "Navigateur",
     "Home page and tabs": "Page d’accueil et onglets",
     "Ad blocking": "Blocage des publicités",
-    "Files you download from the web appear here, in Download.": "Les fichiers téléchargés depuis le web apparaissent ici, dans Download."
+    "Files you download from the web appear here, in Download.": "Les fichiers téléchargés depuis le web apparaissent ici, dans Download.",
+    "Home page shortcuts": "Raccourcis de la page d’accueil",
+    "Overlay the page": "Superposer à la page",
+    "On next launch": "Au prochain lancement",
+    "For light-only pages": "Uniquement pour les pages sans mode sombre",
+    "EasyList + uBlock": "EasyList + uBlock"
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -487,7 +507,12 @@
     "Browser": "المتصفح",
     "Home page and tabs": "الصفحة الرئيسية وعلامات التبويب",
     "Ad blocking": "حظر الإعلانات",
-    "Files you download from the web appear here, in Download.": "تظهر الملفات التي تنزّلها من الويب هنا، في Download."
+    "Files you download from the web appear here, in Download.": "تظهر الملفات التي تنزّلها من الويب هنا، في Download.",
+    "Home page shortcuts": "اختصارات الصفحة الرئيسية",
+    "Overlay the page": "فوق الصفحة",
+    "On next launch": "عند التشغيل التالي",
+    "For light-only pages": "للصفحات التي لا تدعم الوضع الداكن فقط",
+    "EasyList + uBlock": "EasyList + uBlock"
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -585,7 +610,12 @@
     "Browser": "ব্রাউজার",
     "Home page and tabs": "হোম পেজ ও ট্যাব",
     "Ad blocking": "বিজ্ঞাপন ব্লকিং",
-    "Files you download from the web appear here, in Download.": "ওয়েব থেকে ডাউনলোড করা ফাইল এখানে, Download-এ দেখা যাবে।"
+    "Files you download from the web appear here, in Download.": "ওয়েব থেকে ডাউনলোড করা ফাইল এখানে, Download-এ দেখা যাবে।",
+    "Home page shortcuts": "হোম পেজ শর্টকাট",
+    "Overlay the page": "পেজের উপরে ওভারলে",
+    "On next launch": "পরের বার চালু হলে",
+    "For light-only pages": "শুধু ডার্ক মোডহীন পেজের জন্য",
+    "EasyList + uBlock": "EasyList + uBlock"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -683,7 +713,12 @@
     "Browser": "Navegador",
     "Home page and tabs": "Página inicial e abas",
     "Ad blocking": "Bloqueio de anúncios",
-    "Files you download from the web appear here, in Download.": "Os arquivos baixados da web aparecem aqui, em Download."
+    "Files you download from the web appear here, in Download.": "Os arquivos baixados da web aparecem aqui, em Download.",
+    "Home page shortcuts": "Atalhos da página inicial",
+    "Overlay the page": "Sobrepor à página",
+    "On next launch": "Na próxima inicialização",
+    "For light-only pages": "Somente para páginas sem modo escuro",
+    "EasyList + uBlock": "EasyList + uBlock"
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -781,7 +816,12 @@
     "Browser": "Браузер",
     "Home page and tabs": "Домашняя страница и вкладки",
     "Ad blocking": "Блокировка рекламы",
-    "Files you download from the web appear here, in Download.": "Файлы, скачанные из интернета, появятся здесь, в Download."
+    "Files you download from the web appear here, in Download.": "Файлы, скачанные из интернета, появятся здесь, в Download.",
+    "Home page shortcuts": "Ярлыки домашней страницы",
+    "Overlay the page": "Поверх страницы",
+    "On next launch": "При следующем запуске",
+    "For light-only pages": "Только для страниц без тёмной темы",
+    "EasyList + uBlock": "EasyList + uBlock"
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -879,6 +919,11 @@
     "Browser": "براؤزر",
     "Home page and tabs": "ہوم پیج اور ٹیبز",
     "Ad blocking": "اشتہارات بلاک کرنا",
-    "Files you download from the web appear here, in Download.": "ویب سے ڈاؤن لوڈ کی گئی فائلیں یہاں، Download میں دکھائی دیں گی۔"
+    "Files you download from the web appear here, in Download.": "ویب سے ڈاؤن لوڈ کی گئی فائلیں یہاں، Download میں دکھائی دیں گی۔",
+    "Home page shortcuts": "ہوم پیج شارٹ کٹس",
+    "Overlay the page": "صفحے کے اوپر",
+    "On next launch": "اگلی بار لانچ پر",
+    "For light-only pages": "صرف ڈارک موڈ کے بغیر صفحات کے لیے",
+    "EasyList + uBlock": "EasyList + uBlock"
   }
 }

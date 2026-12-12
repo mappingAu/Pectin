@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,6 +24,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Settings
@@ -35,6 +38,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -94,8 +98,8 @@ fun SettingsHomeScreen(
                 SettingsGroup {
                     SettingsNavRow(
                         icon = Icons.Outlined.Home,
-                        iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                        iconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        iconContainer = MaterialTheme.colorScheme.primary,
+                        iconColor = MaterialTheme.colorScheme.onPrimary,
                         title = t("Browsing"),
                         summary = t("Home page and tabs"),
                         onClick = { onOpenSection(SettingsSection.Browsing) },
@@ -103,8 +107,8 @@ fun SettingsHomeScreen(
                     SettingsDivider()
                     SettingsNavRow(
                         icon = Icons.Outlined.Settings,
-                        iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
-                        iconColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        iconContainer = MaterialTheme.colorScheme.tertiary,
+                        iconColor = MaterialTheme.colorScheme.onTertiary,
                         title = t("Appearance"),
                         summary = t("Force dark"),
                         onClick = { onOpenSection(SettingsSection.Appearance) },
@@ -112,8 +116,8 @@ fun SettingsHomeScreen(
                     SettingsDivider()
                     SettingsNavRow(
                         icon = Icons.Outlined.Lock,
-                        iconContainer = MaterialTheme.colorScheme.secondaryContainer,
-                        iconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        iconContainer = MaterialTheme.colorScheme.secondary,
+                        iconColor = MaterialTheme.colorScheme.onSecondary,
                         title = t("Privacy"),
                         summary = t("Ad blocking"),
                         onClick = { onOpenSection(SettingsSection.Privacy) },
@@ -121,8 +125,8 @@ fun SettingsHomeScreen(
                     SettingsDivider()
                     SettingsNavRow(
                         icon = Icons.Outlined.Settings,
-                        iconContainer = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        iconContainer = MaterialTheme.colorScheme.primary,
+                        iconColor = MaterialTheme.colorScheme.onPrimary,
                         title = t("Advanced"),
                         summary = t("User agent"),
                         onClick = { onOpenSection(SettingsSection.Advanced) },
@@ -148,7 +152,7 @@ private fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Column(content = content)
     }
@@ -230,24 +234,28 @@ fun BrowsingSettingsScreen(
         SettingsGroup {
             SettingsToggleRow(
                 title = t("Quick dial"),
+                subtitle = t("Home page shortcuts"),
                 checked = quickDialEnabled,
                 onCheckedChange = onQuickDialEnabledChange,
             )
             SettingsDivider()
             SettingsToggleRow(
                 title = t("Floating toolbar"),
+                subtitle = t("Overlay the page"),
                 checked = floatingToolbar,
                 onCheckedChange = onFloatingToolbarChange,
             )
             SettingsDivider()
             SettingsToggleRow(
                 title = t("Restore last page"),
+                subtitle = t("On next launch"),
                 checked = restoreLastPage,
                 onCheckedChange = onRestoreLastPageChange,
             )
             SettingsDivider()
             SettingsToggleRow(
                 title = t("Restore previous tabs"),
+                subtitle = t("On next launch"),
                 checked = restoreTabs,
                 onCheckedChange = onRestoreTabsChange,
             )
@@ -266,6 +274,7 @@ fun AppearanceSettingsScreen(
         SettingsGroup {
             SettingsToggleRow(
                 title = t("Force dark"),
+                subtitle = t("For light-only pages"),
                 checked = forceDarkEnabled,
                 onCheckedChange = onForceDarkEnabledChange,
             )
@@ -284,6 +293,7 @@ fun PrivacySettingsScreen(
         SettingsGroup {
             SettingsToggleRow(
                 title = t("Block ads and trackers"),
+                subtitle = t("EasyList + uBlock"),
                 checked = adBlockEnabled,
                 onCheckedChange = onAdBlockEnabledChange,
             )
@@ -387,29 +397,47 @@ private fun SettingsSubScaffold(
 @Composable
 private fun SettingsToggleRow(
     title: String,
+    subtitle: String? = null,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .heightIn(min = 64.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                )
+            }
+        }
         VerticalDivider(
-            modifier = Modifier.height(28.dp),
+            modifier = Modifier.height(32.dp),
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
         )
         Spacer(Modifier.width(14.dp))
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
+            thumbContent = {
+                Icon(
+                    imageVector = if (checked) Icons.Outlined.Check else Icons.Outlined.Close,
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                )
+            },
         )
     }
 }

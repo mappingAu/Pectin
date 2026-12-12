@@ -19,7 +19,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -44,6 +43,7 @@ import dev.pectin.browser.PectinApplication
 import dev.pectin.browser.SettingsActivity
 import dev.pectin.browser.ui.browser.BrowserScreen
 import dev.pectin.browser.ui.browser.BrowserViewModel
+import dev.pectin.browser.ui.components.MoreSheetContent
 import dev.pectin.browser.ui.components.TabsSheet
 import dev.pectin.browser.ui.library.LibraryRoute
 import dev.pectin.browser.ui.newtab.NewTabScreen
@@ -171,50 +171,32 @@ fun PectinApp(
 
     if (showMore) {
         ModalBottomSheet(onDismissRequest = { showMore = false }) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                ListItem(
-                    headlineContent = { Text(t("New tab")) },
-                    modifier = Modifier.clickable {
-                        viewModel.newTab()
-                        showMore = false
-                    },
-                )
-                ListItem(
-                    headlineContent = { Text(t("Tabs")) },
-                    modifier = Modifier.clickable {
-                        showTabs = true
-                        showMore = false
-                    },
-                )
-                ListItem(
-                    headlineContent = { Text(t("Bookmarks")) },
-                    modifier = Modifier.clickable {
-                        libraryLauncher.launch(LibraryActivity.intent(context, LibraryRoute.Bookmarks))
-                        showMore = false
-                    },
-                )
-                ListItem(
-                    headlineContent = { Text(t("History")) },
-                    modifier = Modifier.clickable {
-                        libraryLauncher.launch(LibraryActivity.intent(context, LibraryRoute.History))
-                        showMore = false
-                    },
-                )
-                ListItem(
-                    headlineContent = { Text(t("Downloads")) },
-                    modifier = Modifier.clickable {
-                        libraryLauncher.launch(LibraryActivity.intent(context, LibraryRoute.Downloads))
-                        showMore = false
-                    },
-                )
-                ListItem(
-                    headlineContent = { Text(t("Settings")) },
-                    modifier = Modifier.clickable {
-                        context.startActivity(Intent(context, SettingsActivity::class.java))
-                        showMore = false
-                    },
-                )
-            }
+            MoreSheetContent(
+                onNewTab = {
+                    viewModel.newTab()
+                    showMore = false
+                },
+                onTabs = {
+                    showTabs = true
+                    showMore = false
+                },
+                onBookmarks = {
+                    libraryLauncher.launch(LibraryActivity.intent(context, LibraryRoute.Bookmarks))
+                    showMore = false
+                },
+                onHistory = {
+                    libraryLauncher.launch(LibraryActivity.intent(context, LibraryRoute.History))
+                    showMore = false
+                },
+                onDownloads = {
+                    libraryLauncher.launch(LibraryActivity.intent(context, LibraryRoute.Downloads))
+                    showMore = false
+                },
+                onSettings = {
+                    context.startActivity(Intent(context, SettingsActivity::class.java))
+                    showMore = false
+                },
+            )
         }
     }
 

@@ -285,6 +285,17 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R18-4 | UA 持久 | 重启/首屏保持 custom UA；下载同 UA | ✅ 代码 |
 | R18-5 | 构建/单测 | assemble/lint/tests | ✅ |
 
+## 1s. 第 19 轮设置细节/More 验收（2026-12-12）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R19-1 | 图标底色 | 饱和色 + on 色前景 | ✅ `r18-settings-home.png` |
+| R19-2 | Switch 细节 | check/close + 竖分隔 | ✅ `r18-settings-browsing.png` |
+| R19-3 | 二级标题 | 短标签恢复 | ✅ |
+| R19-4 | More 网格 | Expressive 卡片 | ✅ `r18-more-menu.png` |
+| R19-5 | 构建/单测 | assemble/lint/tests | ✅ |
+| R19-6 | Release | 0.16.0 签名/启动 | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

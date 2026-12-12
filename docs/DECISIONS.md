@@ -657,6 +657,22 @@
     后续新标签/弹窗继承同一 custom UA。
 - **验证**：待 0.15.0 真机截图/构建。
 
+---
+
+## ADR-036 AOSP 设置细节与 M3 Expressive More 面板
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **裁决**：
+  - 设置项补齐 AOSP 细节：`switch` 使用 check/close thumb、行高 ≥64dp、竖分隔、32dp 圆角分组、
+    inset divider；首页图标使用饱和 `primary/tertiary/secondary` 背景与对应 `onPrimary/onTertiary/
+    onSecondary` 前景，替代低对比 container。
+  - 只恢复**短二级标题**（“主页快捷方式”“覆盖在页面上”“下次启动时”“仅对无暗色模式的页面”
+    “EasyList + uBlock”），不再放“关闭后……”这类文档说明。
+  - More 改为 M3 Expressive 两列大卡片网格：headline 标题、24dp 卡片、36dp tonal 图标圆、
+    主/次/三级 container 配色；不再是普通 ListItem 列表。
+- **验证**：0.16.0 真机截图（设置首页、Browsing 子页、More 面板）；构建/lint/测试通过。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

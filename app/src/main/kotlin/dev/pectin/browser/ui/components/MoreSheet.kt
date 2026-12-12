@@ -1,0 +1,144 @@
+package dev.pectin.browser.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import dev.pectin.browser.i18n.t
+
+private data class MoreAction(
+    val icon: ImageVector,
+    val label: String,
+    val containerColor: Color,
+    val contentColor: Color,
+    val onClick: () -> Unit,
+)
+
+/**
+ * M3 Expressive quick-action grid used by the bottom More sheet. Two columns
+ * of large tonal cards keep labels readable and make the sheet feel like a
+ * launched surface rather than a settings list.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun MoreSheetContent(
+    onNewTab: () -> Unit,
+    onTabs: () -> Unit,
+    onBookmarks: () -> Unit,
+    onHistory: () -> Unit,
+    onDownloads: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val actions = listOf(
+        MoreAction(Icons.Outlined.Add, t("New tab"), colors.primaryContainer, colors.onPrimaryContainer, onNewTab),
+        MoreAction(Icons.Outlined.Menu, t("Tabs"), colors.secondaryContainer, colors.onSecondaryContainer, onTabs),
+        MoreAction(Icons.Outlined.Star, t("Bookmarks"), colors.tertiaryContainer, colors.onTertiaryContainer, onBookmarks),
+        MoreAction(Icons.Outlined.DateRange, t("History"), colors.secondaryContainer, colors.onSecondaryContainer, onHistory),
+        MoreAction(Icons.Outlined.KeyboardArrowDown, t("Downloads"), colors.primaryContainer, colors.onPrimaryContainer, onDownloads),
+        MoreAction(Icons.Outlined.Settings, t("Settings"), colors.surfaceContainerHigh, colors.onSurface, onSettings),
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 20.dp),
+    ) {
+        Text(
+            text = t("More"),
+            style = MaterialTheme.typography.headlineMediumEmphasized,
+            color = colors.onSurface,
+            modifier = Modifier.padding(start = 4.dp, bottom = 16.dp),
+        )
+        actions.chunked(2).forEachIndexed { index, rowActions ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                rowActions.forEach { action ->
+                    MoreActionCard(action = action, modifier = Modifier.weight(1f))
+                }
+                if (rowActions.size == 1) {
+                    Spacer(Modifier.weight(1f))
+                }
+            }
+            if (index != actions.chunked(2).lastIndex) {
+                Spacer(Modifier.height(12.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoreActionCard(
+    action: MoreAction,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = action.onClick,
+        modifier = modifier.height(104.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = action.containerColor,
+        contentColor = action.contentColor,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(action.contentColor.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = action.icon,
+                    contentDescription = null,
+                    tint = action.contentColor,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Text(
+                text = action.label,
+                style = MaterialTheme.typography.titleSmall,
+                color = action.contentColor,
+                maxLines = 1,
+            )
+        }
+    }
+}

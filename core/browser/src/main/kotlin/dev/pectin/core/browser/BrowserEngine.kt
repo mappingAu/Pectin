@@ -396,7 +396,7 @@ class BrowserEngine(context: Context) {
         val real = default
             .replace("Android 10; K", "Android $version; $model")
             .replace(Regex("""Android 10\b"""), "Android $version")
-        return "$real Pectin/0.14"
+        return "$real Pectin/0.16"
     }
 
     internal fun createWindowWebView(): WebView? {
