@@ -22,3 +22,10 @@ dist/*.apk
 # OS / editor
 .DS_Store
 *.swp
+
+# Release signing material (never commit)
+keystore/
+keystore.properties
+*.p12
+*.jks
+*.keystore

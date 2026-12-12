@@ -49,6 +49,8 @@ progress table (it is the source of truth).
   Russian and Urdu (with per-app locale config), direct custom UA editing, editable Quick dial with
   favicons, centered shortcut labels, and a fully static new-tab page without entrance/press/scroll
   animations or scrim.
+- **Round 15**: signed release build, package `org.pectin.wvbrowser`, version 0.12.0. PKCS12 keystore,
+  RSA 4096, 20,000-day validity. See [docs/RELEASE.md](docs/RELEASE.md).
 - Next: WebChromeClient callbacks, blob/long-press downloads, blocker engine and dark mode; P1 follows.
 
 ## Build

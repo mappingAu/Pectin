@@ -579,6 +579,25 @@
 - **已知边界**：launcher/系统 splash 图标动态色按用户要求暂停；桌面图标仍是资源色。
 - **验证**：30 项单测（新增 3 项翻译测试）；切换系统语言或 Android 13+ 应用语言后 UI 文案变化。
 
+---
+
+## ADR-032 Release 包名、PKCS12 签名与 20000 天证书
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **裁决**：
+  - 安装包 `applicationId` 改为 `org.pectin.wvbrowser`；源码 namespace 保持 `dev.pectin.browser`，
+    避免无谓的 Kotlin 包迁移，同时系统/`pm`/商店识别的是 `org.pectin.wvbrowser`。
+  - 生成 `keystore/pectin-release.p12`：PKCS12、alias `pectin`、RSA 4096、SHA384withRSA、
+    validity **20000 天**（至 2081-09-14）。`keystore.properties` 保存口令，二者均被 `.gitignore`
+    排除，不入库；用户必须自行备份。
+  - Gradle release 从根目录 `keystore.properties` 读取签名；release 暂关闭 R8/资源压缩，
+    保持与已验证 debug 行为一致。APK 使用 v2 签名，minSdk 26 足够。
+  - 版本 `0.12.0` / versionCode 20；release APK 已安装到真机并冷启动成功。
+- **验证**：`apksigner verify` 通过；`aapt dump badging` 显示
+  `package: org.pectin.wvbrowser versionCode=20 versionName=0.12.0`；证书 4096-bit，有效期 20000 天；
+  `am start` 冷启动 271 ms。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

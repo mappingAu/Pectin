@@ -240,6 +240,17 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R14-7 | 按钮居中 | FilledTonalButton | ✅ |
 | R14-8 | 构建/单测 | assemble/lint/30 | ✅ |
 
+## 1o. 第 15 轮 Release 验收（2026-12-12）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R15-1 | applicationId | org.pectin.wvbrowser | ✅ aapt |
+| R15-2 | 版本 | 0.12.0 / 20 | ✅ |
+| R15-3 | Keystore | PKCS12 / RSA4096 / 20000 天 | ✅ keytool |
+| R15-4 | 签名 | apksigner 通过 | ✅ v2 |
+| R15-5 | 安装/启动 | 真机冷启动 | ✅ 271 ms |
+| R15-6 | 构建/单测 | release + 30 | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
@@ -355,3 +366,4 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | 2026-12-12 | 0.9.0 第 12 轮 | agent | R12-1…R12-6 通过 | AOSP Activity 预测返回；动态品牌标 |
 | 2026-12-12 | 0.10.0 第 13 轮 | agent | R13-1…R13-8 通过（部分代码路径） | 自定义 UA、Quick dial favicon、NTP 去动画 |
 | 2026-12-12 | 0.11.0 第 14 轮 | agent | R14-1…R14-8 通过 | 十语言 UI、自定义 UA、Quick dial、静态 NTP |
+| 2026-12-12 | 0.12.0 第 15 轮 | agent | R15-1…R15-6 通过 | Release 包名/签名 |

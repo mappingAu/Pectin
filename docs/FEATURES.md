@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 14 轮：十语言 UI / 自定义 UA / Quick dial favicon / NTP 去动画）
+最后更新：2026-12-12（第 15 轮：release 包名/签名）
 
 ---
 
@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.11.0-debug.apk`（17.6 MB，十语言/UA/Quick dial/静态 NTP/AOSP Activity）；`sha256=3e4a55e4…a16222` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.12.0-release.apk`（13 MB，PKCS12 签名，包名 org.pectin.wvbrowser，已真机安装/冷启动） |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -37,6 +37,7 @@
 | FND-23 | Quick dial 自定义/favicon | ✅ | Add/长按 Remove，持久化；favicon 三级来源+内存缓存 |
 | FND-24 | NTP 去动画/无顶栏遮罩 | ✅ | 入场/按压/齿轮/Quick dial/背景动画移除；scrolledContainerColor 透明 |
 | FND-25 | 十语言 UI | ✅ | en/zh/hi/es/fr/ar/bn/pt/ru/ur；`locales_config`；可见文案全部走 I18n；3 项翻译测试 |
+| FND-26 | Release 签名/包名 | ✅ | `org.pectin.wvbrowser`；PKCS12/RSA4096/20000 天；`pectin-0.12.0-release.apk` |
 
 ---
 
@@ -393,6 +394,19 @@
 | NTP 去动画/遮罩 | ✅ | 入场/按压/齿轮/Quick dial/背景动画删除；scrolledContainerColor 透明 |
 | 图标动态色 | ⏸ | 应用内动态；桌面图标按用户要求因平台限制暂停 |
 | 构建/单测 | ✅ | assembleDebug / lintDebug / 30/30 |
+
+---
+
+## 第 15 轮验收记录（Release）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 包名 | ✅ | `aapt dump badging` → `org.pectin.wvbrowser` |
+| 版本 | ✅ | `versionName=0.12.0`, `versionCode=20` |
+| Keystore | ✅ | PKCS12、alias pectin、RSA 4096、20000 天 |
+| 签名 | ✅ | `apksigner verify` 通过，v2，证书 SHA-256 `5a9ab5b8…5bfc` |
+| 安装/冷启动 | ✅ | Pixel 真机安装成功，`am start -W` 271 ms |
+| 构建/单测 | ✅ | assembleRelease / 30/30；minify 暂关 |
 
 ---
 
