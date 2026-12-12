@@ -36,6 +36,9 @@ progress table (it is the source of truth).
   render the new nine-lobe icon.
 - **Round 9**: the reduced WebView UA (`Android 10; K`) is rewritten to the real Android release and
   device model (`Android 17; 23117RK66C`) while keeping the Chromium/Pectin tokens.
+- **Round 10**: Material You dynamic color enabled by default; one nine-lobe drawable for launcher, system
+  splash, Pectin splash and the new-tab mark; configurable page/tab restore; one-tap Close all; progress
+  track on the address capsule's outer edge; morphing NTP backdrop.
 - Next: WebChromeClient callbacks, blob/long-press downloads, blocker engine and dark mode; P1 follows.
 
 ## Build

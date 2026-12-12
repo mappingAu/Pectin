@@ -34,8 +34,12 @@ import androidx.compose.ui.unit.dp
 fun SettingsScreen(
     quickDialEnabled: Boolean,
     floatingToolbar: Boolean,
+    restoreLastPage: Boolean,
+    restoreTabs: Boolean,
     onQuickDialEnabledChange: (Boolean) -> Unit,
     onFloatingToolbarChange: (Boolean) -> Unit,
+    onRestoreLastPageChange: (Boolean) -> Unit,
+    onRestoreTabsChange: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     Scaffold(
@@ -86,6 +90,18 @@ fun SettingsScreen(
                 subtitle = "Keep the page running beneath the bottom controls. Turn off for the reserved-space layout.",
                 checked = floatingToolbar,
                 onCheckedChange = onFloatingToolbarChange,
+            )
+            SettingsToggleRow(
+                title = "Restore last page",
+                subtitle = "When Pectin reopens, show the page you were viewing. Applies on the next launch.",
+                checked = restoreLastPage,
+                onCheckedChange = onRestoreLastPageChange,
+            )
+            SettingsToggleRow(
+                title = "Restore previous tabs",
+                subtitle = "Bring back every open tab. When off, only the last page is restored if enabled. Applies on the next launch.",
+                checked = restoreTabs,
+                onCheckedChange = onRestoreTabsChange,
             )
             Spacer(Modifier.height(16.dp))
             Text(

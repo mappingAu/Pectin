@@ -61,7 +61,6 @@ fun PectinApp(
         initialValue = BrowserSettings(),
     )
     val scope = rememberCoroutineScope()
-    var markExpanded by rememberSaveable { mutableStateOf(false) }
     var showTabs by rememberSaveable { mutableStateOf(false) }
     var libraryRoute by rememberSaveable { mutableStateOf<LibraryRoute?>(null) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -92,11 +91,19 @@ fun PectinApp(
         SettingsScreen(
             quickDialEnabled = settings.quickDialEnabled,
             floatingToolbar = settings.floatingToolbar,
+            restoreLastPage = settings.restoreLastPage,
+            restoreTabs = settings.restoreTabs,
             onQuickDialEnabledChange = { enabled ->
                 scope.launch { app.settingsRepository.setQuickDialEnabled(enabled) }
             },
             onFloatingToolbarChange = { enabled ->
                 scope.launch { app.settingsRepository.setFloatingToolbar(enabled) }
+            },
+            onRestoreLastPageChange = { enabled ->
+                scope.launch { app.settingsRepository.setRestoreLastPage(enabled) }
+            },
+            onRestoreTabsChange = { enabled ->
+                scope.launch { app.settingsRepository.setRestoreTabs(enabled) }
             },
             onBack = { showSettings = false },
         )
@@ -136,8 +143,6 @@ fun PectinApp(
         null -> if (active == null || !active.hasPage) {
             NewTabScreen(
                 quickDialEnabled = settings.quickDialEnabled,
-                markExpanded = markExpanded,
-                onToggleMark = { markExpanded = !markExpanded },
                 tabCount = tabCount,
                 onNavigate = viewModel::navigate,
                 onOpenTabs = { showTabs = true },
@@ -188,6 +193,10 @@ fun PectinApp(
             onClose = viewModel::closeTab,
             onNewTab = {
                 viewModel.newTab()
+                showTabs = false
+            },
+            onCloseAll = {
+                viewModel.closeAllTabs()
                 showTabs = false
             },
         )

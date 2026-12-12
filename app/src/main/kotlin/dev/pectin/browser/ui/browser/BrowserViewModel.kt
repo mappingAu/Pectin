@@ -10,6 +10,7 @@ import dev.pectin.core.browser.BrowserEngine
 import dev.pectin.core.browser.BrowserSessionTab
 import dev.pectin.core.data.library.LibraryRepository
 import dev.pectin.core.data.session.SessionRepository
+import dev.pectin.core.data.settings.SettingsRepository
 import dev.pectin.core.data.session.SessionSnapshot
 import dev.pectin.core.data.session.SessionTab
 import kotlinx.coroutines.FlowPreview
@@ -18,15 +19,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class BrowserViewModel(
     private val engine: BrowserEngine,
     private val sessionRepository: SessionRepository,
+    private val settingsRepository: SettingsRepository,
     private val libraryRepository: LibraryRepository,
 ) : ViewModel() {
     private val recordedHistory = HashMap<String, String>()
+    private var lastActivePageIndex = 0
 
     val uiState: StateFlow<dev.pectin.core.browser.BrowserUiState> = engine.state
 
@@ -37,14 +41,22 @@ class BrowserViewModel(
 
     init {
         viewModelScope.launch {
+            val settings = settingsRepository.settings.first()
             val snapshot = sessionRepository.read()
-            if (snapshot.tabs.isEmpty()) {
-                engine.ensureInitialTab()
-            } else {
-                engine.restore(
-                    tabs = snapshot.tabs.map { BrowserSessionTab(it.url, it.title) },
+            val saved = snapshot.tabs.map { BrowserSessionTab(it.url, it.title) }
+            val active = saved.getOrNull(snapshot.activeIndex)
+            when {
+                settings.restoreTabs && saved.isNotEmpty() -> engine.restore(
+                    tabs = saved,
                     activeIndex = snapshot.activeIndex,
                 )
+
+                settings.restoreLastPage && active != null -> engine.restore(
+                    tabs = listOf(active),
+                    activeIndex = 0,
+                )
+
+                else -> engine.ensureInitialTab()
             }
             _restored.value = true
             pendingExternalUrl?.let { url ->
@@ -75,8 +87,15 @@ class BrowserViewModel(
             engine.state
                 .map { state ->
                     val saved = state.tabs.filter { it.hasPage && it.url.isNotBlank() }
-                    val activeIndex = saved.indexOfFirst { it.id == state.activeTabId }
-                        .coerceAtLeast(0)
+                    val activePageIndex = saved.indexOfFirst { it.id == state.activeTabId }
+                    if (activePageIndex >= 0) {
+                        lastActivePageIndex = activePageIndex
+                    }
+                    val activeIndex = if (activePageIndex >= 0) {
+                        activePageIndex
+                    } else {
+                        lastActivePageIndex.coerceIn(0, (saved.size - 1).coerceAtLeast(0))
+                    }
                     SessionSnapshot(
                         tabs = saved.map { SessionTab(it.url, it.title) },
                         activeIndex = activeIndex,
@@ -136,6 +155,7 @@ class BrowserViewModel(
                 BrowserViewModel(
                     engine = app.browserEngine,
                     sessionRepository = app.sessionRepository,
+                    settingsRepository = app.settingsRepository,
                     libraryRepository = app.libraryRepository,
                 )
             }

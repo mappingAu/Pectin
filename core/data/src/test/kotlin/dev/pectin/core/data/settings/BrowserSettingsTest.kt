@@ -11,6 +11,8 @@ class BrowserSettingsTest {
     fun quickDialDefaultsOff() {
         assertFalse(BrowserSettings().quickDialEnabled)
         assertTrue(BrowserSettings().floatingToolbar)
+        assertTrue(BrowserSettings().restoreLastPage)
+        assertTrue(BrowserSettings().restoreTabs)
         assertEquals(BrowserSettings.CURRENT_SCHEMA, BrowserSettings().schemaVersion)
     }
 
@@ -26,8 +28,10 @@ class BrowserSettingsTest {
             schemaVersion = 1,
             quickDialEnabled = true,
         ).migrated()
-        assertEquals(2, migrated.schemaVersion)
+        assertEquals(3, migrated.schemaVersion)
         assertTrue(migrated.quickDialEnabled)
         assertTrue(migrated.floatingToolbar)
+        assertTrue(migrated.restoreLastPage)
+        assertTrue(migrated.restoreTabs)
     }
 }

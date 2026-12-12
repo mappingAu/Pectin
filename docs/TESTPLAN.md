@@ -177,6 +177,21 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R9-2 | UA 结构 | 保留 `wv`、Chrome、Mobile Safari、Pectin token | ✅ |
 | R9-3 | 构建/单测 | assemble/lint/27 项 | ✅ |
 
+## 1j. 第 10 轮 UI/设置验收（2026-12-12）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R10-1 | 动态取色 | 暗色下跟随壁纸橙棕色 | ✅ `r11-dynamic-ntp.png` |
+| R10-2 | 品牌图标 | NTP/splash 9 瓣 drawable 与 launcher 一致 | ✅ 同上 |
+| R10-3 | 进度条 | 位于胶囊下外缘、直边铺满 | ✅ `r10-progress-outer.png` |
+| R10-4 | 恢复全部标签 | 3 tabs → 3 tabs | ✅ `r10-restore-all.png` |
+| R10-5 | 仅最后页 | tabs off + last page on → 1 tab | ✅ `r10-restore-last2.png` |
+| R10-6 | 都不恢复 | 冷启动空 NTP | ✅ `r10-restore-none.png` |
+| R10-7 | Close all | 一键清空回 NTP | ✅ `r10-tabs-sheet.png` |
+| R10-8 | 背景形变 | 18s morph + drift | ✅ `r10-dyn_a/b.png` |
+| R10-9 | 构建/单测 | assemble/lint/27 | ✅ |
+| R10-10 | 偶发搜索空白 | 复现并修复 | ⏸ 用户要求跳过（不稳定） |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
@@ -287,3 +302,4 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | 2026-12-12 | 0.7.0 第 7 轮 | agent | R7-1…R7-9 通过；R7-10 未做 | 内建下载服务、MediaStore、暂停/续传、通知、data URL |
 | 2026-12-12 | 0.7.3 第 8 轮 | agent | R8-1…R8-3 通过 | 网页收到 dark=true；两处冷启动均为新图标 |
 | 2026-12-12 | 0.7.4 第 9 轮 | agent | R9-1…R9-3 通过 | UA 恢复真实 Android 17 / 23117RK66C |
+| 2026-12-12 | 0.8.0 第 10 轮 | agent | R10-1…R10-9 通过；R10-10 跳过 | 动态色/统一图标/恢复策略/清空/背景形变 |

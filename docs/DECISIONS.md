@@ -460,6 +460,31 @@
 - **验证**：真机 Android 17 / 23117RK66C 的 `navigator.userAgent` 为
   `Mozilla/5.0 (Linux; Android 17; 23117RK66C; wv) ... Pectin/0.7`（`r9-ua.png`）。
 
+---
+
+## ADR-027 动态取色、统一品牌图标、恢复策略与标签清空
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题与裁决**：
+  - **动态取色**：`PectinTheme` 的 `dynamicColor` 默认是 `false`，所以 Android 12+ 从未使用
+    wallpaper 取色。改为默认 `true`；Android 12+ 使用 `dynamicDark/LightColorScheme`，
+    Android 26–30 回退到 Pectin 静态色板。
+  - **图标一致**：NTP 顶栏和 Pectin 加载页不再用 `MorphingMark` 的 Compose 圆形/形变动画，
+    统一渲染 `@drawable/ic_splash_mark`（与 `ic_launcher_foreground` 同一条 9 瓣路径）。
+    系统 splash、Pectin splash、NTP 品牌位现在是同一 drawable XML。
+  - **恢复策略**：新增 `restoreLastPage` 与 `restoreTabs`（默认均开，设置页可改）。
+    优先级：`restoreTabs` → 全部标签；否则 `restoreLastPage` → 仅活动页；都关 → 空 NTP。
+    ViewModel 保留 `lastActivePageIndex`，即使用户从空 NTP/设置页退出，也不会把"最后页"记成第一页。
+  - **清空标签**：TabsSheet 增加 `Close all`（一键，无确认），engine 清空并建一个新空标签。
+  - **加载条**：从胶囊内部移到外部 Box 的底部，`offset(y=1.dp)` 贴外缘；track 仍铺满直边。
+  - **NTP 背景**：新增 `Morph(Cookie9Sided→SoftBurst)` 的 18 s 往复形变 + 漂移/缩放；
+    14 s 的旧背景漂移保留。
+- **暂缓**：用户报告"已打开网页后直接搜索偶发空白"，当前无法稳定复现，按要求跳过。
+- **验证**：动态橙色主题（`r11-dynamic-ntp.png`）；外缘进度条（`r10-progress-outer.png`）；
+  Close all（`r10-tabs-sheet.png`）；恢复 3/1/0 页（`r10-restore-all/last2/none.png`）；
+  背景形变两帧（`r10-dyn_a/b.png`）。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

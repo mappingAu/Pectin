@@ -29,6 +29,14 @@ class SettingsRepository private constructor(
         dataStore.updateData { current -> current.copy(floatingToolbar = enabled) }
     }
 
+    suspend fun setRestoreLastPage(enabled: Boolean) {
+        dataStore.updateData { current -> current.copy(restoreLastPage = enabled) }
+    }
+
+    suspend fun setRestoreTabs(enabled: Boolean) {
+        dataStore.updateData { current -> current.copy(restoreTabs = enabled) }
+    }
+
     companion object {
         fun create(context: Context): SettingsRepository {
             val store = DataStoreFactory.create(

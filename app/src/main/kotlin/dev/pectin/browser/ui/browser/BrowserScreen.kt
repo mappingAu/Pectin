@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -250,12 +251,13 @@ private fun BrowserAddressBar(
             .statusBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ) {
+        Box(Modifier.fillMaxWidth()) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ) {
             Box(Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
@@ -342,21 +344,21 @@ private fun BrowserAddressBar(
                     }
                 }
                 }
-                if (tab.isLoading) {
-                    LinearProgressIndicator(
-                        progress = { tab.progress.coerceIn(0, 100) / 100f },
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(horizontal = 26.dp, vertical = 1.dp)
-                            .fillMaxWidth()
-                            .height(2.dp)
-                            .clip(RoundedCornerShape(percent = 50)),
-                        color = MaterialTheme.colorScheme.primary,
-                        // A visible track spans the full straight edge; the
-                        // primary segment grows across it as loading advances.
-                        trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.22f),
-                    )
-                }
+            }
+        }
+            if (tab.isLoading) {
+                LinearProgressIndicator(
+                    progress = { tab.progress.coerceIn(0, 100) / 100f },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .offset(y = 1.dp)
+                        .padding(horizontal = 26.dp)
+                        .fillMaxWidth()
+                        .height(2.dp)
+                        .clip(RoundedCornerShape(percent = 50)),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.22f),
+                )
             }
         }
     }

@@ -19,9 +19,13 @@ data class BrowserSettings(
      * old reserved-space layout is used below the page.
      */
     val floatingToolbar: Boolean = true,
+    /** Reopen the last active page after a cold start. */
+    val restoreLastPage: Boolean = true,
+    /** Restore every tab from the previous session; takes precedence over single-page restore. */
+    val restoreTabs: Boolean = true,
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 2
+        const val CURRENT_SCHEMA: Int = 3
     }
 }
 

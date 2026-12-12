@@ -22,7 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 @Composable
 fun PectinTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
+    dynamicColor: Boolean = true,
     motionLevel: MotionLevel = MotionLevel.Full,
     content: @Composable () -> Unit,
 ) {

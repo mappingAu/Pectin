@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 9 轮：UA 恢复真实 Android 版本）
+最后更新：2026-12-12（第 10 轮：动态取色 / 统一图标 / 恢复策略 / 清空标签 / 背景动效）
 
 ---
 
@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.7.4-debug.apk`（17.6 MB，含真实 UA/暗色上报/新 splash/下载）；`sha256=0a4f6a56…6d33f0` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.8.0-debug.apk`（17.6 MB，含动态取色/统一图标/恢复策略/清空/背景形变）；`sha256=92e665aa…3f21ae` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -30,6 +30,8 @@
 | FND-16 | WebView 向网页报告系统暗色 | ✅ | WebView 使用与 uiMode 匹配的 ContextThemeWrapper；暗色下 `prefers-color-scheme: dark` 为 true |
 | FND-17 | 两处冷启动 splash 图标 | ✅ | 系统 splash 显式 `ic_splash_mark`；Pectin 自己的加载页用同一矢量，不再用 MorphingMark 圆形旧标记 |
 | FND-18 | UA 真实 Android 版本 | ✅ | 将 WebView 默认 UA 的 `Android 10; K` 替换为 `Android 17; 23117RK66C`，保留 `wv` 与 Pectin token |
+| FND-19 | 动态取色 | ✅ | `PectinTheme` 默认 `dynamicColor=true`；Android 12+ 使用 wallpaper dynamic scheme |
+| FND-20 | 统一 9 瓣品牌图标 | ✅ | NTP/两处 splash 均渲染 `ic_splash_mark` drawable XML，不再用 Compose MorphingMark |
 
 ---
 
@@ -40,8 +42,8 @@
 | A1 | 新建标签 | ✅ | TabsSheet「New tab」+ Home；旧标签保留（真机验证） |
 | A2 | 标签切换（不重建） | ✅ | TabsSheet 切换 example.com/org；WebView 实例保留，未重新 loadUrl |
 | A3 | 关闭标签 | ✅ | TabsSheet 关闭活动/非活动标签；数量更新，不崩溃（`r4-tab-closed.png`） |
-| A4 | 全部关闭 | ❌ | engine 有 `closeAllTabs`，UI 未接 |
-| A5 | 恢复上次会话 | ✅ | force-stop/relaunch 恢复 URL 列表/活动页（`r4-restore.png`） |
+| A4 | 全部关闭 | ✅ | TabsSheet「Close all」一键清空并回新标签页（`r10-tabs-sheet.png`） |
+| A5 | 恢复上次会话 | ✅ | 可配置：恢复全部标签 / 仅最后页 / 都不恢复；保留最后活动页索引（`r10-restore-*`） |
 | A6 | 隐身标签（独立 Cookie/存储） | ❌ | 见 ADR-011 |
 | A7 | 前进/后退/刷新/停止/回主页 | ✅ | 后退/前进/刷新/停止/Home 已接 WebView；后退状态同步；前进/刷新手测通过 |
 | A8 | 长按后退看历史 | ❌ | 弹层列出 `copyBackForwardList()` |
@@ -63,7 +65,7 @@
 | B5 | URL 内编辑不重排光标 | ✅ | `TextFieldValue` 下一帧全选，IME/地址栏 Go 输入稳定（`r4-go-button.png`） |
 | B6 | 键盘「前往」 | ✅ | IME Go + 地址栏 Go 按钮均触发导航 |
 | B7 | 错误页分型（离线/DNS/SSL/HTTP） | 🚧 | Compose 错误页已覆盖 offline/dns/timeout/ssl/http/renderer；真机连接失败已显示；本网络 wildcard DNS 使 invalid 域名也解析，DNS 分型无法真机复现 |
-| B8 | 加载进度与标题同步 | 🚧 | 进度条收进地址栏胶囊底部，track 铺满直边（左右各 26dp 内缩），绿色段随进度增长；标题在 TabsSheet 展示 |
+| B8 | 加载进度与标题同步 | 🚧 | 进度 track 铺满胶囊直边，并移到胶囊**下外缘**；绿色段随进度增长；标题在 TabsSheet 展示 |
 | B9 | 搜索/地址栏共用一个输入面 | ❌ | 目前 NTP 搜索框与 Browser 地址栏是两个输入面；待统一 |
 
 ---
@@ -128,7 +130,7 @@
 | F2 | 快捷拨号增删改 + 拖拽排序 | 🚧 | **默认关闭**；关闭时首页完全不渲染 Quick dial（无占位卡）；启用只能从 Settings；仍是静态 8 项，编辑/拖拽待做 |
 | F3 | 最近书签 / 常访问 | ❌ | **按用户 2026-12-12 要求移除首页两张 Jump back in 链接卡**；P0 的最近书签/常访问需以后续列表页或可折叠区回归，不能静默消失 |
 | F4 | 当前拦截计数 | ❌ | **按用户要求移除 Shield 开关**；计数面板随拦截引擎在设置/站点面板中呈现，不在首页做假开关 |
-| F5 | Expressive 动效 | ✅ | 背景 14 s 漂移、搜索按压形变、齿轮 360° spring、Quick dial orb 逐个 spring 入场、标题折叠收缩、品牌标/orb morph（ADR-020） |
+| F5 | Expressive 动效 | ✅ | 背景 14 s 漂移 + 18 s Cookie→SoftBurst 形变、搜索按压形变、齿轮 360° spring、Quick dial orb spring、标题折叠；品牌标改为静态 drawable |
 | F6 | 零 WebView | ✅ | 新标签页全部 Compose 渲染 |
 | F7 | Google Sans / Google Sans Text | ✅ | 大字 Display opsz48、小字 Text opsz14；**品牌标去掉字母 P**；网页字体默认（WebView 尚未接入）；OFL 见 `docs/THIRD_PARTY.md` |
 | F8 | M3E 高级组件组合 | ✅ | `LargeFlexibleTopAppBar`（横屏紧凑 `TopAppBar`）、`HorizontalFloatingToolbar`+vibrant FAB、`ButtonGroup`、`MaterialShapes` 背景、760dp 限宽与 8 列自适应快捷拨号 |
@@ -151,7 +153,7 @@
 
 | ID | 分组 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
-| H1 | 外观：主题/动态色/强调色/强制暗色/工具栏位置/标签栏样式/字体/缩放/动效/触感 | 🚧 | 设置页已上线 Quick dial 与 Floating toolbar；主题/强制暗色/字体/动效等待做 |
+| H1 | 外观：主题/动态色/强调色/强制暗色/工具栏位置/标签栏样式/字体/缩放/动效/触感 | 🚧 | 动态取色默认启用；设置页有 Quick dial / Floating toolbar / Restore last page / Restore tabs；强制暗色/字体等待做 |
 | H2 | 隐私与安全：隐身入口/退出清数据/第三方 Cookie/DNT/DoH/安全浏览/剪贴板/截图限制/JS/弹窗 | ❌ | 每项有默认值与说明 |
 | H3 | 广告拦截：总开关/列表管理/自定义规则/白名单/计数/日志导出 | ❌ | 见 E 组 |
 | H4 | 搜索：引擎/快捷切换/建议/新标签行为 | ❌ | 自定义 `%s` 模板校验 |
@@ -308,6 +310,25 @@
 | Chromium 标记 | ✅ | 保留 `; wv`、`AppleWebKit/537.36`、`Mobile Safari`，末尾 `Pectin/0.7` |
 | 构建/单测 | ✅ | assembleDebug ✅ / lintDebug ✅ / 27/27 |
 | APK | ✅ | `dist/pectin-0.7.4-debug.apk`，sha 见 `dist/SHA256SUMS` |
+
+---
+
+## 第 10 轮验收记录（动态取色 / 图标 / 恢复 / 清空 / 背景）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 动态取色 | ✅ | Android 17 暗色下颜色变为壁纸橙棕，而非静态绿：`r11-dynamic-ntp.png` |
+| 品牌图标一致 | ✅ | NTP 顶栏 9 瓣 drawable 与 launcher 同形，无圆形/形变动画 |
+| 加载条外缘 | ✅ | track 位于胶囊下外缘、铺满直边：`r10-progress-outer.png` |
+| 恢复全部标签 | ✅ | 3 tabs 冷启动恢复：`r10-restore-all.png` |
+| 仅恢复最后页 | ✅ | 关闭 tabs 恢复、保留 last page：1 tab example.com `r10-restore-last2.png` |
+| 都不恢复 | ✅ | 冷启动回空 NTP：`r10-restore-none.png` |
+| 一键清空 | ✅ | TabsSheet Close all：`r10-tabs-sheet.png` |
+| 新标签页背景动效 | ✅ | Cookie9Sided↔SoftBurst 18s 形变 + 漂移；两帧 `r10-dyn_a/b.png` |
+| 构建/单测 | ✅ | assembleDebug ✅ / lintDebug ✅ / 27/27 |
+| 搜索空白 | ⏸ | 用户报告偶发、当前无法稳定复现，按要求跳过 |
+
+> 说明：动态取色开启后，背景/按钮跟随壁纸；品牌 9 瓣仍为固定绿色，这是图标资产而非主题色。
 
 ---
 

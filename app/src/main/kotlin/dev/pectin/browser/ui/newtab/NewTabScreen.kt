@@ -11,6 +11,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -90,6 +92,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
@@ -104,7 +108,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.graphics.shapes.Morph
 import dev.pectin.browser.ui.components.BrowserToolbar
-import dev.pectin.core.designsystem.component.MorphingMark
+import dev.pectin.browser.R
 import dev.pectin.core.designsystem.component.pectinOrbBrush
 import dev.pectin.core.designsystem.component.pectinOrbContentColor
 import dev.pectin.core.designsystem.theme.GoogleSansDisplay
@@ -130,8 +134,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun NewTabScreen(
     quickDialEnabled: Boolean,
-    markExpanded: Boolean,
-    onToggleMark: () -> Unit,
     tabCount: Int,
     onNavigate: (String) -> Unit,
     onOpenTabs: () -> Unit,
@@ -170,8 +172,6 @@ fun NewTabScreen(
             topBar = {
                 PectinTopBar(
                     scrollBehavior = scrollBehavior,
-                    markExpanded = markExpanded,
-                    onToggleMark = onToggleMark,
                     onSettings = onOpenSettings,
                 )
             },
@@ -314,8 +314,6 @@ private fun SettingsAction(onSettings: () -> Unit) {
 @Composable
 private fun PectinTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
-    markExpanded: Boolean,
-    onToggleMark: () -> Unit,
     onSettings: () -> Unit,
 ) {
     val compact = LocalConfiguration.current.screenHeightDp < 520
@@ -336,10 +334,11 @@ private fun PectinTopBar(
                 )
             },
             navigationIcon = {
-                MorphingMark(
-                    expanded = markExpanded,
-                    onToggle = onToggleMark,
-                    size = 40.dp,
+                Image(
+                    painter = painterResource(R.drawable.ic_splash_mark),
+                    contentDescription = "Pectin",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(40.dp),
                 )
             },
             actions = {
@@ -370,10 +369,11 @@ private fun PectinTopBar(
             }
         },
         navigationIcon = {
-            MorphingMark(
-                expanded = markExpanded,
-                onToggle = onToggleMark,
-                size = 44.dp,
+            Image(
+                painter = painterResource(R.drawable.ic_splash_mark),
+                contentDescription = "Pectin",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(44.dp),
             )
         },
         actions = {
@@ -408,6 +408,23 @@ private fun DecorativeBackdrop(
     } else {
         0f
     }
+    val morph = remember { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.SoftBurst) }
+    val morphProgress = if (animate) {
+        val transition = rememberInfiniteTransition(label = "backdrop-morph")
+        val value by transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 18000, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "backdrop-morph-progress",
+        )
+        value
+    } else {
+        0f
+    }
+    val morphColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.16f)
     Box(modifier = modifier) {
         Box(
             Modifier
@@ -422,14 +439,35 @@ private fun DecorativeBackdrop(
                     ),
                 ),
         )
+        Canvas(Modifier.matchParentSize()) {
+            val path = morph.toPath(progress = morphProgress, path = Path())
+            val bounds = path.getBounds()
+            if (bounds.width > 0f && bounds.height > 0f) {
+                val pulse = 0.94f + (drift + 5f) * 0.012f
+                val target = minOf(size.width, size.height) * 0.56f * pulse
+                val scale = target / maxOf(bounds.width, bounds.height)
+                val centerX = size.width * (0.72f + drift * 0.006f)
+                val centerY = size.height * (0.56f + drift * 0.003f)
+                val dx = centerX - bounds.center.x * scale
+                val dy = centerY - bounds.center.y * scale
+                path.transform(
+                    Matrix().apply {
+                        translate(dx, dy)
+                        scale(scale, scale)
+                    },
+                )
+                drawPath(path = path, color = morphColor)
+            }
+        }
         Box(
             Modifier
                 .size(300.dp)
                 .offset(x = 220.dp, y = (-110).dp)
                 .graphicsLayer {
                     rotationZ = 18f + drift
-                    scaleX = 1.02f
-                    scaleY = 1.02f
+                    val pulse = 1.02f + (drift + 5f) * 0.004f
+                    scaleX = pulse
+                    scaleY = pulse
                 }
                 .clip(cookie)
                 .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f)),
@@ -438,7 +476,12 @@ private fun DecorativeBackdrop(
             Modifier
                 .size(210.dp)
                 .offset(x = (-80).dp, y = 430.dp)
-                .graphicsLayer { rotationZ = -24f + drift * 0.6f }
+                .graphicsLayer {
+                    rotationZ = -24f + drift * 0.6f
+                    val pulse = 1f + (5f - drift) * 0.003f
+                    scaleX = pulse
+                    scaleY = pulse
+                }
                 .clip(clover)
                 .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.30f)),
         )
