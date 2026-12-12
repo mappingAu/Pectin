@@ -343,12 +343,14 @@ private fun BrowserAddressBar(
                         progress = { tab.progress.coerceIn(0, 100) / 100f },
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(bottom = 3.dp)
-                            .width(128.dp)
+                            .padding(horizontal = 26.dp, vertical = 1.dp)
+                            .fillMaxWidth()
                             .height(2.dp)
                             .clip(RoundedCornerShape(percent = 50)),
                         color = MaterialTheme.colorScheme.primary,
-                        trackColor = Color.Transparent,
+                        // A visible track spans the full straight edge; the
+                        // primary segment grows across it as loading advances.
+                        trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.22f),
                     )
                 }
             }

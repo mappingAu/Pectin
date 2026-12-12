@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 6 轮：暗色加载底色 / 悬浮底栏 / 胶囊进度 / 设置页）
+最后更新：2026-12-12（第 6.1 轮：加载条铺满胶囊直边）
 
 ---
 
@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.6.0-debug.apk`（17.5 MB，含规则/字体/设置/浏览核心/书签历史/暗色加载/悬浮底栏）；`sha256=75165b80…cad6d4` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.6.1-debug.apk`（17.5 MB，含规则/字体/设置/浏览核心/书签历史/暗色加载/悬浮底栏/满直边进度）；`sha256=5670df2f…a2af93` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -59,7 +59,7 @@
 | B5 | URL 内编辑不重排光标 | ✅ | `TextFieldValue` 下一帧全选，IME/地址栏 Go 输入稳定（`r4-go-button.png`） |
 | B6 | 键盘「前往」 | ✅ | IME Go + 地址栏 Go 按钮均触发导航 |
 | B7 | 错误页分型（离线/DNS/SSL/HTTP） | 🚧 | Compose 错误页已覆盖 offline/dns/timeout/ssl/http/renderer；真机连接失败已显示；本网络 wildcard DNS 使 invalid 域名也解析，DNS 分型无法真机复现 |
-| B8 | 加载进度与标题同步 | 🚧 | 进度条已收进地址栏胶囊底部直边（128dp、居中、track 透明）；标题在 TabsSheet 展示 |
+| B8 | 加载进度与标题同步 | 🚧 | 进度条收进地址栏胶囊底部，track 铺满直边（左右各 26dp 内缩），绿色段随进度增长；标题在 TabsSheet 展示 |
 | B9 | 搜索/地址栏共用一个输入面 | ❌ | 目前 NTP 搜索框与 Browser 地址栏是两个输入面；待统一 |
 
 ---
@@ -252,7 +252,7 @@
 | 检查 | 结果 | 证据 |
 | --- | --- | --- |
 | 暗色加载底色 | ✅ | 新标签加载 `10.255.255.1` 时内容区为 surface 深色，无白闪：`artifacts/r6-loading-newtab-dark.png` |
-| 胶囊内短进度条 | ✅ | 128dp、底部居中、track 透明，只落在直边：同上 |
+| 胶囊内进度条 | ✅ | track 铺满胶囊直边、绿色段增长；不伸进圆角：`artifacts/r6-progress-full.png` |
 | 悬浮底栏遮网页 | ✅ | 页面延伸至屏幕底部，工具栏叠在页面上：`r6-floating-toolbar-final.png` |
 | 保留空间旧模式 | ✅ | 设置关闭后页面在工具栏上方结束：`r6-toolbar-reserved.png` |
 | Quick dial 关闭零占位 | ✅ | 首页无关闭卡/无 Quick dial item：`r6-ntp-quickdial-off.png` |

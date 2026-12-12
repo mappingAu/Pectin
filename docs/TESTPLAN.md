@@ -135,7 +135,7 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | # | 检查 | 期望 | 结果 |
 | --- | --- | --- | --- |
 | R6-1 | 暗色加载底色 | WebView 加载期使用 surface 深色，不出现整屏白 | ✅ `r6-loading-newtab-dark.png` |
-| R6-2 | 进度条 | 仅 128dp 居中，位于地址胶囊底部直边内 | ✅ 同上 |
+| R6-2 | 进度条 | 可见 track 从左直边端点铺到右直边端点，绿色段随进度增长 | ✅ `r6-progress-full.png` |
 | R6-3 | 悬浮底栏 | 页面延伸至屏幕底部，工具栏浮在页面上 | ✅ `r6-floating-toolbar-final.png` |
 | R6-4 | 旧布局开关 | Settings 关闭 Floating toolbar 后恢复保留空间 | ✅ `r6-toolbar-reserved.png` |
 | R6-5 | Quick dial 关闭 | 首页无关闭卡、无占位 | ✅ `r6-ntp-quickdial-off.png` |
@@ -249,4 +249,4 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | 2026-12-12 | 0.3.0 第 3 轮 | agent | 通过（R3-1…R3-9） | 真机默认 off；DataStore 持久化双向验证；launcher 图标已更新 |
 | 2026-12-12 | 0.4.0 第 4 轮 | agent | 通过 R4-1…R4-10；R4-11/R4-12 未做 | 真机 Android 17 实页/标签/会话/错误/旋转；DNS wildcard 限制记录 |
 | 2026-12-12 | 0.5.0 第 5 轮 | agent | 通过 R5-1…R5-9；R5-10 待实测 | 书签/历史 SQLite、Netscape 导出导入、日期区间选择器真机通过 |
-| 2026-12-12 | 0.6.0 第 6 轮 | agent | R6-1…R6-7 通过 | 暗色加载/悬浮底栏/胶囊进度/设置 Quick dial + 跨进程持久化真机通过 |
+| 2026-12-12 | 0.6.1 第 6 轮 | agent | R6-1…R6-7 通过 | 暗色加载/悬浮底栏/满直边进度/设置 Quick dial + 跨进程持久化真机通过 |

@@ -377,13 +377,14 @@
   - **悬浮底栏**：默认 `floatingToolbar=true`；`Scaffold(contentWindowInsets=0)`，WebView 填满内容区，
     `BrowserToolbar` 用 `align(BottomCenter)+navigationBarsPadding` 叠在页面上。关闭设置后回到
     `bottomBar` 保留空间布局。NTP 不在本次范围（无 WebView）。
-  - **进度条**：移进地址栏 Surface 内，`.align(BottomCenter).width(128.dp).height(2.dp)`，
-    圆角裁剪、track 透明；只落在胶囊底部直边内，不再横跨屏幕。
+  - **进度条**：移进地址栏 Surface 内，`.align(BottomCenter).fillMaxWidth().padding(horizontal=26.dp).height(2.dp)`，
+    圆角裁剪；26dp 等于胶囊半径，因此可见 track **正好占满直边**，不再伸进圆角、也不再停在中间。
+    track 用 onSurfaceVariant 22% alpha，绿色 primary 段随进度增长。
   - **Quick dial**：从首页完全移除关闭卡与 Turn off 按钮；设置页提供唯一开关。关闭时首页不渲染
     Quick dial item（不是隐藏占位）。设置页同时承载"Floating toolbar"开关。
 - **代价 / 取舍**：悬浮底栏会遮住页面底部内容（用户明确要求"遮挡网页"）；因此保留设置切回保留空间模式。
   surface 底色可能与站点自身白底不同，但只影响加载期/透明页，不影响页面完成后的绘制。
-- **验证**：暗色真机加载 `10.255.255.1` 时内容区为 surface 深色；进度条在胶囊底部居中 128dp；
+- **验证**：暗色真机加载 `10.255.255.1` 时内容区为 surface 深色；进度条铺满胶囊底部直边；
   悬浮/保留两种模式截图；设置开关持久化；Quick dial off 首页无占位。
 
 ## 后续待决（不阻塞当前轮次）
