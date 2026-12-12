@@ -7,6 +7,23 @@ import kotlinx.serialization.Serializable
  * fields with a schema bump and a pure migration function (ADR-005).
  */
 @Serializable
+data class QuickDialSite(
+    val title: String,
+    val url: String,
+)
+
+val DefaultQuickDialSites: List<QuickDialSite> = listOf(
+    QuickDialSite("Google", "https://www.google.com"),
+    QuickDialSite("Wikipedia", "https://www.wikipedia.org"),
+    QuickDialSite("GitHub", "https://github.com"),
+    QuickDialSite("Hacker News", "https://news.ycombinator.com"),
+    QuickDialSite("YouTube", "https://m.youtube.com"),
+    QuickDialSite("Reddit", "https://www.reddit.com"),
+    QuickDialSite("MDN", "https://developer.mozilla.org"),
+    QuickDialSite("Bilibili", "https://www.bilibili.com"),
+)
+
+@Serializable
 data class BrowserSettings(
     val schemaVersion: Int = CURRENT_SCHEMA,
     /**
@@ -23,9 +40,12 @@ data class BrowserSettings(
     val restoreLastPage: Boolean = true,
     /** Restore every tab from the previous session; takes precedence over single-page restore. */
     val restoreTabs: Boolean = true,
+    /** Empty means Pectin's real-device default user agent. */
+    val customUserAgent: String = "",
+    val quickDialSites: List<QuickDialSite> = DefaultQuickDialSites,
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 3
+        const val CURRENT_SCHEMA: Int = 4
     }
 }
 

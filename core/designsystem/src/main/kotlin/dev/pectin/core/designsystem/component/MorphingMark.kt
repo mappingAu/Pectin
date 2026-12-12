@@ -38,68 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
 
 /**
- * The Pectin mark. Tapping morphs a 9-sided cookie into a circle using
- * [Morph] and the theme's expressive spatial spring. The path is drawn directly
- * in a [Canvas] so the mark's silhouette is independent of layout clipping.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun MorphingMark(
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-    size: Dp = 76.dp,
-) {
-    val motion = MaterialTheme.motionScheme
-    val morph = remember { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.Circle) }
-
-    val progress by animateFloatAsState(
-        targetValue = if (expanded) 1f else 0f,
-        animationSpec = motion.slowSpatialSpec(),
-        label = "pectin-mark-morph",
-    )
-    val rotation by animateFloatAsState(
-        targetValue = if (expanded) 12f else 0f,
-        animationSpec = motion.defaultSpatialSpec(),
-        label = "pectin-mark-rotation",
-    )
-
-    val orbBrush = pectinOrbBrush()
-
-    Box(
-        modifier = modifier
-            .size(size)
-            .graphicsLayer { rotationZ = rotation }
-            .shadow(3.dp, CircleShape)
-            .background(MaterialTheme.colorScheme.onPrimary, CircleShape)
-            .padding(size * 0.11f)
-            .clickable(
-                role = Role.Button,
-                onClickLabel = if (expanded) "Collapse Pectin mark" else "Expand Pectin mark",
-                onClick = onToggle,
-            )
-            .semantics { contentDescription = "Pectin" },
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val path = morph.toPath(progress = progress, path = Path())
-            val bounds = path.getBounds()
-            if (bounds.width <= 0f || bounds.height <= 0f) return@Canvas
-            val scale = minOf(this.size.width / bounds.width, this.size.height / bounds.height)
-            val dx = (this.size.width - bounds.width * scale) / 2f - bounds.left * scale
-            val dy = (this.size.height - bounds.height * scale) / 2f - bounds.top * scale
-            path.transform(
-                Matrix().apply {
-                    translate(dx, dy)
-                    scale(scale, scale)
-                },
-            )
-            drawPath(path = path, brush = orbBrush)
-        }
-    }
-}
-
-/**
  * The Pectin orb: a light-centre radial gradient on the theme's primary tonal
  * pair, regardless of light/dark. This is the same visual language as the
  * launcher icon. Returns the paired content colour for initials.

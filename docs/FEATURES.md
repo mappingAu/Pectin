@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 12 轮：AOSP Activity 预测返回 + 动态品牌标）
+最后更新：2026-12-12（第 13 轮：自定义 UA / Quick dial favicon / NTP 去动画）
 
 ---
 
@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.9.0-debug.apk`（17.6 MB，AOSP Activity 返回/动态品牌标/静态背板）；`sha256=94905c88…fe29d3` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.10.0-debug.apk`（17.6 MB，自定义 UA/Quick dial favicon/去动画/AOSP Activity）；`sha256=0a044064…c9920b` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -33,6 +33,9 @@
 | FND-19 | 动态取色 | ✅ | `PectinTheme` 默认 `dynamicColor=true`；Android 12+ 使用 wallpaper dynamic scheme |
 | FND-20 | 统一 9 瓣品牌图标 | 🚧 | 应用内 NTP/splash 用动态 `PectinMark`；launcher/系统 splash 仍 drawable（资源无法读 Compose 动态色），已提供 monochrome |
 | FND-21 | AOSP Activity 预测性返回 | ✅ | Settings/Library 为独立 Activity，无返回代码；系统跨 Activity 动画；Browser 用 BackHandler |
+| FND-22 | 自定义 UA | ✅ | Settings 纯文本 UA；空=真实默认；BrowserEngine 应用到存活 WebView |
+| FND-23 | Quick dial 自定义/favicon | ✅ | Add/长按 Remove，持久化；favicon 三级来源+内存缓存 |
+| FND-24 | NTP 去动画/无顶栏遮罩 | ✅ | 入场/按压/齿轮/Quick dial/背景动画移除；scrolledContainerColor 透明 |
 
 ---
 
@@ -128,10 +131,10 @@
 | ID | 功能 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
 | F1 | 搜索框（聚焦弹键盘可选） | 🚧 | 视觉与点击入口已完成（渐变搜索容器 + arrow orb）；真实地址栏/键盘在下一轮 |
-| F2 | 快捷拨号增删改 + 拖拽排序 | 🚧 | **默认关闭**；关闭时首页完全不渲染 Quick dial（无占位卡）；启用只能从 Settings；仍是静态 8 项，编辑/拖拽待做 |
+| F2 | 快捷拨号增删改 + 拖拽排序 | 🚧 | Add/长按 Remove 已实现并持久化；favicon 自动拉取；拖拽排序/标题编辑待做 |
 | F3 | 最近书签 / 常访问 | ❌ | **按用户 2026-12-12 要求移除首页两张 Jump back in 链接卡**；P0 的最近书签/常访问需以后续列表页或可折叠区回归，不能静默消失 |
 | F4 | 当前拦截计数 | ❌ | **按用户要求移除 Shield 开关**；计数面板随拦截引擎在设置/站点面板中呈现，不在首页做假开关 |
-| F5 | Expressive 动效 | ✅ | NTP 背景回到静态（用户要求）；保留搜索按压、齿轮 spring、Quick dial spring、标题折叠等局部动效；品牌标静态 drawable |
+| F5 | Expressive 动效 | ✅ | NTP 动画已全部移除（背景/入场/按压/齿轮/Quick dial）；保留平台 ripple 与 TopAppBar 折叠；品牌标动态色 |
 | F6 | 零 WebView | ✅ | 新标签页全部 Compose 渲染 |
 | F7 | Google Sans / Google Sans Text | ✅ | 大字 Display opsz48、小字 Text opsz14；**品牌标去掉字母 P**；网页字体默认（WebView 尚未接入）；OFL 见 `docs/THIRD_PARTY.md` |
 | F8 | M3E 高级组件组合 | ✅ | `LargeFlexibleTopAppBar`（横屏紧凑 `TopAppBar`）、`HorizontalFloatingToolbar`+vibrant FAB、`ButtonGroup`、`MaterialShapes` 背景、760dp 限宽与 8 列自适应快捷拨号 |
@@ -357,6 +360,22 @@
 | LibraryActivity | ✅ | 独立 Activity 启动与返回：`r15-library-activity.png` |
 | launcher/系统 splash | 🚧 | 资源在 Compose 之前，不能动态取色；提供 monochrome themed icon |
 | 构建/单测 | ✅ | assembleDebug ✅ / lintDebug ✅ / 27/27 |
+
+---
+
+## 第 13 轮验收记录（UA / Quick dial / 去动画）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 自定义 UA | ✅ | Settings 直接编辑，无预设；空值回退真实设备 UA |
+| Quick dial Add/Remove | ✅ | Add 对话框、长按删除、DataStore schema 4 |
+| favicon | ✅ | `/favicon.ico` → Google s2 → DuckDuckGo；失败首字母 |
+| 按钮文字居中 | ✅ | 等宽 FilledTonalButton + Center 文本 |
+| 上滑无深色遮罩 | ✅ | scrolledContainerColor 透明 |
+| NTP 动画清理 | ✅ | 入场/按压/齿轮/Quick dial/背景动画全部删除 |
+| 图标动态色 | 🚧 | 应用内动态；launcher/系统 splash 受平台限制 |
+| 语言翻译 | ❌ | 需明确页面/语言后资源化 |
+| 构建/单测 | ✅ | assembleDebug / lintDebug / 27/27 |
 
 ---
 

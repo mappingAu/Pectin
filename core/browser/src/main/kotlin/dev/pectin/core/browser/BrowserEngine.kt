@@ -45,6 +45,7 @@ class BrowserEngine(context: Context) {
 
     /** App-level download sink; the engine never writes files itself. */
     var onDownloadRequested: ((DownloadRequest) -> Unit)? = null
+    private var customUserAgent: String? = null
 
     private var activeTabId: String? = null
     private var webViewDebugEnabled = false
@@ -336,7 +337,15 @@ class BrowserEngine(context: Context) {
      * device version. Restore the actual Android release and model while
      * keeping the rest of Chromium's client hints-friendly UA intact.
      */
+    fun setCustomUserAgent(value: String?) {
+        customUserAgent = value?.trim()?.takeIf { it.isNotEmpty() }
+        records.values.forEach { record ->
+            record.webView?.settings?.userAgentString = buildUserAgent()
+        }
+    }
+
     private fun buildUserAgent(): String {
+        customUserAgent?.let { return it }
         val default = WebSettings.getDefaultUserAgent(appContext)
         val version = Build.VERSION.RELEASE.takeIf { it.isNotBlank() }
             ?: Build.VERSION.SDK_INT.toString()

@@ -534,6 +534,32 @@
   NTP 顶部九瓣标为动态橙棕色；LibraryActivity 独立启动/返回；APK 0.9.0。
 - **备注**：ADR-028 的 overlay 实现已被本 ADR 取代。
 
+---
+
+## ADR-030 自定义 UA、Quick dial 编辑/favicon、NTP 去动画与顶栏遮罩
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题/裁决**：
+  - **自定义 UA**：Settings 增加无预设的纯文本框，直接写完整 UA；空字符串表示使用
+    `buildUserAgent()` 的真实设备默认。`BrowserEngine.setCustomUserAgent()` 更新所有存活 WebView
+    的 `settings.userAgentString`；对当前已加载页面在下次请求/刷新时生效。
+  - **Quick dial**：站点从静态列表迁移到 `BrowserSettings.quickDialSites`（默认 8 项，schema 4）。
+    NTP 可 Add（标题+URL）和长按 Remove；URL 自动补 `https://` 并校验 host。
+    接入 favicon 自动拉取：站点 `/favicon.ico` → Google s2 → DuckDuckGo，失败时回退首字母；
+    结果在内存缓存。
+  - **去动画**：删除 NTP 的入场 fade/slide、齿轮旋转、搜索框按压缩放/圆角/箭头旋转、
+    Quick dial Morph/逐个入场、背景 drift/morph/碰撞；仅保留平台按压 ripple。TopAppBar
+    `scrolledContainerColor = Color.Transparent`，上滑不再出现渐显深色遮罩。
+  - **快捷按钮文字居中**：用三个等宽 `FilledTonalButton` 替代 `ButtonGroup.clickableItem`，
+    Text 填满按钮并 `textAlign=Center`。
+- **图标动态色边界**：应用内 NTP/splash 的 `PectinMark` 跟随 dynamic scheme；launcher 自适应图标和
+  系统 splash 在 Compose 之前绘制，Android 不提供运行时壁纸色 API，仍为绿色 drawable。已提供
+  monochrome 主题图标层，需 launcher 开启“主题图标”才由系统单色着色；清 Pixel Launcher 缓存
+  无法让自适应图标获得 Material You 动态色。
+- **语言**：本轮未完成全局翻译；现有主界面仍硬编码英文，需明确目标页面/语言后做资源化。
+- **验证**：编译/lint/27 单测；Settings 直接 UA 文本；NTP Quick dial Add/remove/favicon 代码路径。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

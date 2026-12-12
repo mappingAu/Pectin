@@ -1,24 +1,37 @@
 package dev.pectin.browser.ui.newtab
 
-import androidx.compose.animation.AnimatedVisibility
+import java.util.concurrent.ConcurrentHashMap
+import java.net.URL
+import java.net.HttpURLConnection
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import dev.pectin.core.data.settings.QuickDialSite
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.runtime.produceState
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.Image
+import android.net.Uri
+import android.graphics.BitmapFactory
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -65,7 +78,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.toPath
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -79,12 +91,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -98,11 +107,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.graphics.shapes.Morph
 import dev.pectin.browser.ui.components.BrowserToolbar
 import dev.pectin.core.designsystem.component.PectinMark
 import dev.pectin.core.designsystem.component.pectinOrbBrush
@@ -130,6 +136,9 @@ import kotlinx.coroutines.launch
 @Composable
 fun NewTabScreen(
     quickDialEnabled: Boolean,
+    quickDialSites: List<QuickDialSite>,
+    onAddQuickDialSite: (QuickDialSite) -> Unit,
+    onRemoveQuickDialSite: (String) -> Unit,
     tabCount: Int,
     onNavigate: (String) -> Unit,
     onOpenTabs: () -> Unit,
@@ -140,14 +149,11 @@ fun NewTabScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val motionLevel = LocalMotionLevel.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val listState = rememberLazyListState()
-    var contentVisible by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val searchFocusRequester = remember { FocusRequester() }
 
-    LaunchedEffect(Unit) { contentVisible = true }
 
     fun preview(message: String) {
         scope.launch { snackbarHostState.showSnackbar(message) }
@@ -211,18 +217,7 @@ fun NewTabScreen(
                     verticalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
                 item {
-                    AnimatedVisibility(
-                        visible = contentVisible,
-                        enter = fadeIn(tween(durationMillis = 320, delayMillis = 40)) +
-                            slideInVertically(
-                                animationSpec = spring(
-                                    dampingRatio = 0.82f,
-                                    stiffness = 360f,
-                                ),
-                                initialOffsetY = { it / 8 },
-                            ),
-                    ) {
-                        ExpressiveSearchField(
+                                            ExpressiveSearchField(
                             query = searchQuery,
                             onQueryChange = { searchQuery = it },
                             onSubmit = {
@@ -231,47 +226,27 @@ fun NewTabScreen(
                             },
                             focusRequester = searchFocusRequester,
                         )
-                    }
+                    
                 }
 
                 item {
-                    AnimatedVisibility(
-                        visible = contentVisible,
-                        enter = fadeIn(tween(durationMillis = 320, delayMillis = 100)) +
-                            slideInVertically(
-                                animationSpec = spring(
-                                    dampingRatio = 0.82f,
-                                    stiffness = 360f,
-                                ),
-                                initialOffsetY = { it / 8 },
-                            ),
-                    ) {
-                        ShortcutButtonGroup(
+                                            ShortcutButtonGroup(
                             onBookmarks = onOpenBookmarks,
                             onHistory = onOpenHistory,
                             onDownloads = onOpenDownloads,
                         )
-                    }
+                    
                 }
 
                 if (quickDialEnabled) {
                     item {
-                        AnimatedVisibility(
-                            visible = contentVisible,
-                            enter = fadeIn(tween(durationMillis = 320, delayMillis = 180)) +
-                                slideInVertically(
-                                    animationSpec = spring(
-                                        dampingRatio = 0.82f,
-                                        stiffness = 360f,
-                                    ),
-                                    initialOffsetY = { it / 8 },
-                                ),
-                        ) {
-                            QuickDialSection(
+                                                    QuickDialSection(
+                                sites = quickDialSites,
                                 onOpen = { site -> onNavigate(site.url) },
-                                animate = motionLevel != MotionLevel.Off,
+                                onAdd = onAddQuickDialSite,
+                                onRemove = onRemoveQuickDialSite,
                             )
-                        }
+                        
                     }
                 }
                 }
@@ -280,25 +255,12 @@ fun NewTabScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SettingsAction(onSettings: () -> Unit) {
-    var taps by rememberSaveable { mutableStateOf(0) }
-    val rotation by animateFloatAsState(
-        targetValue = taps * 360f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 380f),
-        label = "settings-rotation",
-    )
-    IconButton(
-        onClick = {
-            taps += 1
-            onSettings()
-        },
-    ) {
+    IconButton(onClick = onSettings) {
         Icon(
             imageVector = Icons.Outlined.Settings,
             contentDescription = "Settings",
-            modifier = Modifier.graphicsLayer { rotationZ = rotation },
         )
     }
 }
@@ -312,7 +274,7 @@ private fun PectinTopBar(
     val compact = LocalConfiguration.current.screenHeightDp < 520
     val colors = TopAppBarDefaults.topAppBarColors(
         containerColor = Color.Transparent,
-        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+        scrolledContainerColor = Color.Transparent,
         navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         subtitleContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -421,24 +383,7 @@ private fun ExpressiveSearchField(
     onSubmit: () -> Unit,
     focusRequester: FocusRequester,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val corner by animateFloatAsState(
-        targetValue = if (pressed) 24f else 32f,
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = 520f),
-        label = "search-corner",
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.985f else 1f,
-        animationSpec = spring(dampingRatio = 0.75f, stiffness = 600f),
-        label = "search-scale",
-    )
-    val arrowRotation by animateFloatAsState(
-        targetValue = if (pressed) 10f else 0f,
-        animationSpec = spring(dampingRatio = 0.7f, stiffness = 600f),
-        label = "search-arrow-rotation",
-    )
-    val shape = RoundedCornerShape(corner.dp)
+    val shape = RoundedCornerShape(32.dp)
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val submit = {
@@ -451,10 +396,6 @@ private fun ExpressiveSearchField(
         modifier = Modifier
             .fillMaxWidth()
             .height(66.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
             .shadow(5.dp, shape)
             .clip(shape)
             .background(
@@ -485,10 +426,7 @@ private fun ExpressiveSearchField(
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp)
-                    .clickable(
-                        interactionSource = interactionSource,
-                        indication = null,
-                    ) { focusRequester.requestFocus() },
+                    .clickable { focusRequester.requestFocus() },
                 contentAlignment = Alignment.CenterStart,
             ) {
                 if (query.isEmpty()) {
@@ -509,7 +447,6 @@ private fun ExpressiveSearchField(
                     ),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     singleLine = true,
-                    interactionSource = interactionSource,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Uri,
                         imeAction = ImeAction.Go,
@@ -521,7 +458,6 @@ private fun ExpressiveSearchField(
             Box(
                 modifier = Modifier
                     .size(42.dp)
-                    .graphicsLayer { rotationZ = arrowRotation }
                     .clip(CircleShape)
                     .background(
                         Brush.radialGradient(
@@ -545,59 +481,52 @@ private fun ExpressiveSearchField(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun ShortcutButtonGroup(
     onBookmarks: () -> Unit,
     onHistory: () -> Unit,
     onDownloads: () -> Unit,
 ) {
-    ButtonGroup(
-        overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        clickableItem(
-            onClick = onBookmarks,
-            label = "Bookmarks",
-            weight = 1f,
-        )
-        clickableItem(
-            onClick = onHistory,
-            label = "History",
-            weight = 1f,
-        )
-        clickableItem(
-            onClick = onDownloads,
-            label = "Downloads",
-            weight = 1f,
+        ShortcutButton("Bookmarks", onBookmarks, Modifier.weight(1f))
+        ShortcutButton("History", onHistory, Modifier.weight(1f))
+        ShortcutButton("Downloads", onDownloads, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun ShortcutButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 8.dp),
+    ) {
+        Text(
+            text = label,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
 
-private data class QuickSite(
-    val label: String,
-    val url: String,
-    val mark: String,
-)
-
-private val quickSites = listOf(
-    QuickSite("Google", "https://www.google.com", "G"),
-    QuickSite("Wikipedia", "https://www.wikipedia.org", "W"),
-    QuickSite("GitHub", "https://github.com", "GH"),
-    QuickSite("Hacker", "https://news.ycombinator.com", "HN"),
-    QuickSite("YouTube", "https://m.youtube.com", "YT"),
-    QuickSite("Reddit", "https://www.reddit.com", "R"),
-    QuickSite("MDN", "https://developer.mozilla.org", "MDN"),
-    QuickSite("Bilibili", "https://www.bilibili.com", "B"),
-)
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
 @Composable
 private fun QuickDialSection(
-    onOpen: (QuickSite) -> Unit,
-    animate: Boolean,
+    sites: List<QuickDialSite>,
+    onOpen: (QuickDialSite) -> Unit,
+    onAdd: (QuickDialSite) -> Unit,
+    onRemove: (String) -> Unit,
 ) {
+    var showAdd by rememberSaveable { mutableStateOf(false) }
+    var pendingRemove by remember { mutableStateOf<QuickDialSite?>(null) }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columns = if (maxWidth >= 600.dp) 8 else 4
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -611,20 +540,34 @@ private fun QuickDialSection(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(Modifier.weight(1f))
+                TextButton(onClick = { showAdd = true }) { Text("Add") }
             }
-            quickSites.chunked(columns).forEachIndexed { rowIndex, rowSites ->
+            Text(
+                text = "Long-press an icon to remove it. Favicons load from the site.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val cells = sites + listOf<QuickDialSite?>(null)
+            cells.chunked(columns).forEachIndexed { rowIndex, rowSites ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     rowSites.forEachIndexed { index, site ->
-                        QuickDialOrb(
-                            site = site,
-                            index = rowIndex * columns + index,
-                            animate = animate,
-                            modifier = Modifier.weight(1f),
-                            onClick = { onOpen(site) },
-                        )
+                        if (site == null) {
+                            AddQuickDialOrb(
+                                modifier = Modifier.weight(1f),
+                                onClick = { showAdd = true },
+                            )
+                        } else {
+                            QuickDialOrb(
+                                site = site,
+                                index = rowIndex * columns + index,
+                                modifier = Modifier.weight(1f),
+                                onClick = { onOpen(site) },
+                                onLongClick = { pendingRemove = site },
+                            )
+                        }
                     }
                     repeat(columns - rowSites.size) {
                         Spacer(Modifier.weight(1f))
@@ -633,49 +576,49 @@ private fun QuickDialSection(
             }
         }
     }
+
+    if (showAdd) {
+        AddQuickDialDialog(
+            onDismiss = { showAdd = false },
+            onAdd = { site ->
+                onAdd(site)
+                showAdd = false
+            },
+        )
+    }
+
+    pendingRemove?.let { site ->
+        AlertDialog(
+            onDismissRequest = { pendingRemove = null },
+            title = { Text("Remove quick dial?") },
+            text = { Text("Remove ${site.title} from the home page.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onRemove(site.url)
+                        pendingRemove = null
+                    },
+                ) { Text("Remove") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRemove = null }) { Text("Cancel") }
+            },
+        )
+    }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
 @Composable
 private fun QuickDialOrb(
-    site: QuickSite,
+    site: QuickDialSite,
     index: Int,
-    animate: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Cookie9Sided) }
-    val progress by animateFloatAsState(
-        targetValue = if (pressed) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.62f, stiffness = 520f),
-        label = "quick-dial-morph-${site.label}",
-    )
-    val shape = remember(morph, progress) { MorphPathShape(morph, progress) }
-    val indication = LocalIndication.current
-    var appeared by rememberSaveable { mutableStateOf(!animate) }
-    LaunchedEffect(site.label) {
-        if (animate) {
-            kotlinx.coroutines.delay(index * 28L)
-            appeared = true
-        }
-    }
-    val appear by animateFloatAsState(
-        targetValue = if (appeared) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.74f, stiffness = 320f),
-        label = "quick-dial-appear-${site.label}",
-    )
-
+    val favicon = rememberFavicon(site.url)
     Column(
-        modifier = modifier
-            .graphicsLayer {
-                alpha = appear
-                translationY = (1f - appear) * 24f
-                val scale = 0.85f + 0.15f * appear
-                scaleX = scale
-                scaleY = scale
-            },
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -689,31 +632,43 @@ private fun QuickDialOrb(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(shape)
+                    .clip(CircleShape)
                     .background(pectinOrbBrush())
-                    .clickable(
-                        interactionSource = interactionSource,
-                        indication = indication,
-                        onClickLabel = "Open ${site.label}",
+                    .combinedClickable(
+                        onClickLabel = "Open ${site.title}",
+                        onLongClickLabel = "Remove ${site.title}",
                         onClick = onClick,
+                        onLongClick = onLongClick,
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = site.mark,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = GoogleSansDisplay,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = if (site.mark.length > 2) 14.sp else 18.sp,
-                    ),
-                    color = pectinOrbContentColor(),
-                    maxLines = 1,
-                )
+                if (favicon != null) {
+                    Image(
+                        bitmap = favicon,
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+                    )
+                } else {
+                    Text(
+                        text = site.title.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontFamily = GoogleSansDisplay,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp,
+                        ),
+                        color = pectinOrbContentColor(),
+                        maxLines = 1,
+                    )
+                }
             }
         }
         Spacer(Modifier.height(7.dp))
         Text(
-            text = site.label,
+            text = site.title,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -723,29 +678,141 @@ private fun QuickDialOrb(
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-private class MorphPathShape(
-    private val morph: Morph,
-    private val progress: Float,
-) : Shape {
-    override fun createOutline(
-        size: Size,
-        layoutDirection: LayoutDirection,
-        density: Density,
-    ): Outline {
-        val path = Path()
-        morph.toPath(progress = progress, path = path)
-        val bounds = path.getBounds()
-        if (bounds.width > 0f && bounds.height > 0f) {
-            val scale = minOf(size.width / bounds.width, size.height / bounds.height)
-            val dx = (size.width - bounds.width * scale) / 2f - bounds.left * scale
-            val dy = (size.height - bounds.height * scale) / 2f - bounds.top * scale
-            path.transform(
-                Matrix().apply {
-                    translate(dx, dy)
-                    scale(scale, scale)
-                },
+@Composable
+private fun AddQuickDialOrb(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Add,
+                contentDescription = "Add quick dial",
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
-        return Outline.Generic(path)
+        Spacer(Modifier.height(7.dp))
+        Text(
+            text = "Add",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
+}
+
+@Composable
+private fun AddQuickDialDialog(
+    onDismiss: () -> Unit,
+    onAdd: (QuickDialSite) -> Unit,
+) {
+    var title by rememberSaveable { mutableStateOf("") }
+    var url by rememberSaveable { mutableStateOf("") }
+    val normalizedUrl = normalizeQuickDialUrl(url)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Add quick dial") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("Title") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = url,
+                    onValueChange = { url = it },
+                    label = { Text("URL") },
+                    placeholder = { Text("https://example.com") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val target = normalizedUrl ?: return@TextButton
+                    onAdd(QuickDialSite(title.trim(), target))
+                },
+                enabled = title.isNotBlank() && normalizedUrl != null,
+            ) { Text("Add") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
+}
+
+private fun normalizeQuickDialUrl(raw: String): String? {
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty()) return null
+    val candidate = if (trimmed.startsWith("http://", true) ||
+        trimmed.startsWith("https://", true)
+    ) {
+        trimmed
+    } else {
+        "https://$trimmed"
+    }
+    return candidate.takeIf { Uri.parse(it).host != null }
+}
+
+@Composable
+private fun rememberFavicon(url: String): ImageBitmap? {
+    val host = remember(url) { runCatching { Uri.parse(url).host }.getOrNull() }
+    val state = produceState<ImageBitmap?>(initialValue = host?.let { faviconCache[it] }, host) {
+        if (host == null || faviconCache.containsKey(host) || faviconMisses.contains(host)) {
+            return@produceState
+        }
+        val bitmap = withContext(Dispatchers.IO) { loadFavicon(host) }
+        if (bitmap != null) {
+            faviconCache[host] = bitmap
+            value = bitmap
+        } else {
+            faviconMisses.add(host)
+        }
+    }
+    return state.value
+}
+
+private val faviconCache = ConcurrentHashMap<String, ImageBitmap>()
+private val faviconMisses = ConcurrentHashMap.newKeySet<String>()
+
+private fun loadFavicon(host: String): ImageBitmap? {
+    val candidates = listOf(
+        "https://$host/favicon.ico",
+        "https://www.google.com/s2/favicons?sz=128&domain=$host",
+        "https://icons.duckduckgo.com/ip3/$host.ico",
+    )
+    for (candidate in candidates) {
+        val connection = runCatching {
+            URL(candidate).openConnection() as HttpURLConnection
+        }.getOrNull() ?: continue
+        try {
+            connection.connectTimeout = 4_000
+            connection.readTimeout = 4_000
+            connection.instanceFollowRedirects = true
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Pectin/0.9")
+            val bitmap = connection.inputStream.use { stream ->
+                BitmapFactory.decodeStream(stream)
+            }
+            if (bitmap != null) return bitmap.asImageBitmap()
+        } catch (_: Exception) {
+            // Try the next favicon source.
+        } finally {
+            connection.disconnect()
+        }
+    }
+    return null
 }

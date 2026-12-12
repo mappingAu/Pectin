@@ -78,6 +78,10 @@ fun PectinApp(
         }
     }
 
+    LaunchedEffect(settings.customUserAgent) {
+        app.browserEngine.setCustomUserAgent(settings.customUserAgent)
+    }
+
     LaunchedEffect(initialUrl, restored) {
         if (restored && initialUrl != null) {
             viewModel.openExternalUrl(initialUrl)
@@ -96,6 +100,13 @@ fun PectinApp(
     if (active == null || !active.hasPage) {
         NewTabScreen(
             quickDialEnabled = settings.quickDialEnabled,
+            quickDialSites = settings.quickDialSites,
+            onAddQuickDialSite = { site ->
+                scope.launch { app.settingsRepository.addQuickDialSite(site) }
+            },
+            onRemoveQuickDialSite = { url ->
+                scope.launch { app.settingsRepository.removeQuickDialSite(url) }
+            },
             tabCount = tabCount,
             onNavigate = viewModel::navigate,
             onOpenTabs = { showTabs = true },

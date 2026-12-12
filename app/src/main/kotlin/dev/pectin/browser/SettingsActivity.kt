@@ -33,6 +33,7 @@ class SettingsActivity : ComponentActivity() {
                     floatingToolbar = settings.floatingToolbar,
                     restoreLastPage = settings.restoreLastPage,
                     restoreTabs = settings.restoreTabs,
+                    customUserAgent = settings.customUserAgent,
                     onQuickDialEnabledChange = { enabled ->
                         scope.launch { app.settingsRepository.setQuickDialEnabled(enabled) }
                     },
@@ -44,6 +45,9 @@ class SettingsActivity : ComponentActivity() {
                     },
                     onRestoreTabsChange = { enabled ->
                         scope.launch { app.settingsRepository.setRestoreTabs(enabled) }
+                    },
+                    onCustomUserAgentChange = { value ->
+                        scope.launch { app.settingsRepository.setCustomUserAgent(value) }
                     },
                     onBack = { finish() },
                 )

@@ -37,6 +37,26 @@ class SettingsRepository private constructor(
         dataStore.updateData { current -> current.copy(restoreTabs = enabled) }
     }
 
+    suspend fun setCustomUserAgent(value: String) {
+        dataStore.updateData { current -> current.copy(customUserAgent = value) }
+    }
+
+    suspend fun addQuickDialSite(site: QuickDialSite) {
+        dataStore.updateData { current ->
+            current.copy(
+                quickDialSites = (current.quickDialSites + site)
+                    .distinctBy { it.url }
+                    .take(24),
+            )
+        }
+    }
+
+    suspend fun removeQuickDialSite(url: String) {
+        dataStore.updateData { current ->
+            current.copy(quickDialSites = current.quickDialSites.filterNot { it.url == url })
+        }
+    }
+
     companion object {
         fun create(context: Context): SettingsRepository {
             val store = DataStoreFactory.create(

@@ -42,6 +42,9 @@ progress table (it is the source of truth).
 - **Round 12**: Settings/Bookmarks/History/Downloads are now real Activities, so predictive back is the
   native AOSP cross-activity animation (no custom overlay). The in-app nine-lobe mark uses the runtime
   Material You colors; launcher/system splash stay drawable because resources load before Compose.
+- **Round 13**: direct custom user-agent editing, editable Quick dial with automatic favicons, centered
+  shortcut labels, and a fully static NTP with no entrance/press/backdrop animations or scroll scrim.
+  Launcher/system-splash colors remain resource-bound; in-app brand mark follows dynamic color.
 - Next: WebChromeClient callbacks, blob/long-press downloads, blocker engine and dark mode; P1 follows.
 
 ## Build
