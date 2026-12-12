@@ -1,6 +1,6 @@
 package dev.pectin.browser.ui
 
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,12 +21,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -45,6 +48,7 @@ import dev.pectin.browser.ui.library.LibraryRoute
 import dev.pectin.browser.ui.newtab.NewTabScreen
 import dev.pectin.browser.ui.settings.SettingsScreen
 import dev.pectin.core.data.settings.BrowserSettings
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -66,6 +70,7 @@ fun PectinApp(
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var bookmarkUrl by rememberSaveable { mutableStateOf<String?>(null) }
     var bookmarkTitle by rememberSaveable { mutableStateOf("") }
+    var backProgress by remember { mutableFloatStateOf(0f) }
     val bookmarks by app.libraryRepository.bookmarks.collectAsStateWithLifecycle()
     val history by app.libraryRepository.history.collectAsStateWithLifecycle()
     val downloads by app.downloadRepository.items.collectAsStateWithLifecycle()
@@ -86,7 +91,38 @@ fun PectinApp(
 
     val active = uiState.activeTab
     val tabCount = uiState.tabs.size.coerceAtLeast(1)
+    val backAction: (() -> Unit)? = when {
+        showTabs || bookmarkUrl != null -> null
+        showSettings -> ({ showSettings = false })
+        libraryRoute != null -> ({ libraryRoute = null })
+        active?.hasPage == true -> ({
+            if (active.canGoBack) viewModel.goBack() else viewModel.showHome()
+        })
+        else -> null
+    }
 
+    PredictiveBackHandler(enabled = backAction != null) { progressFlow ->
+        try {
+            progressFlow.collect { event -> backProgress = event.progress }
+            backAction?.invoke()
+        } catch (e: CancellationException) {
+            throw e
+        } finally {
+            backProgress = 0f
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                val p = backProgress
+                scaleX = 1f - p * 0.035f
+                scaleY = 1f - p * 0.035f
+                alpha = 1f - p * 0.22f
+                translationX = p * 24.dp.toPx()
+            },
+    ) {
     if (showSettings) {
         SettingsScreen(
             quickDialEnabled = settings.quickDialEnabled,
@@ -180,6 +216,7 @@ fun PectinApp(
             )
         }
     }
+    }
 
     if (showTabs && libraryRoute == null && !showSettings) {
         TabsSheet(
@@ -202,19 +239,6 @@ fun PectinApp(
         )
     }
 
-    BackHandler(enabled = showSettings) {
-        showSettings = false
-    }
-    BackHandler(enabled = !showSettings && libraryRoute != null) {
-        libraryRoute = null
-    }
-    BackHandler(enabled = !showSettings && libraryRoute == null && !showTabs && active?.hasPage == true) {
-        if (active?.canGoBack == true) {
-            viewModel.goBack()
-        } else {
-            viewModel.showHome()
-        }
-    }
 
     if (bookmarkUrl != null) {
         AlertDialog(

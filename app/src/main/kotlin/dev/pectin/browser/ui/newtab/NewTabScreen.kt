@@ -11,7 +11,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -162,10 +161,7 @@ fun NewTabScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface),
     ) {
-        DecorativeBackdrop(
-            modifier = Modifier.matchParentSize(),
-            animate = motionLevel == MotionLevel.Full,
-        )
+        DecorativeBackdrop(modifier = Modifier.matchParentSize())
 
         Scaffold(
             containerColor = Color.Transparent,
@@ -386,45 +382,10 @@ private fun PectinTopBar(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun DecorativeBackdrop(
-    modifier: Modifier = Modifier,
-    animate: Boolean,
-) {
+private fun DecorativeBackdrop(modifier: Modifier = Modifier) {
     val cookie = MaterialShapes.Cookie12Sided.toShape()
     val clover = MaterialShapes.Clover4Leaf.toShape()
     val softBurst = MaterialShapes.SoftBurst.toShape()
-    val drift = if (animate) {
-        val transition = rememberInfiniteTransition(label = "backdrop-ambient")
-        val value by transition.animateFloat(
-            initialValue = -5f,
-            targetValue = 5f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 14000, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "backdrop-drift",
-        )
-        value
-    } else {
-        0f
-    }
-    val morph = remember { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.SoftBurst) }
-    val morphProgress = if (animate) {
-        val transition = rememberInfiniteTransition(label = "backdrop-morph")
-        val value by transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 18000, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "backdrop-morph-progress",
-        )
-        value
-    } else {
-        0f
-    }
-    val morphColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.16f)
     Box(modifier = modifier) {
         Box(
             Modifier
@@ -439,36 +400,11 @@ private fun DecorativeBackdrop(
                     ),
                 ),
         )
-        Canvas(Modifier.matchParentSize()) {
-            val path = morph.toPath(progress = morphProgress, path = Path())
-            val bounds = path.getBounds()
-            if (bounds.width > 0f && bounds.height > 0f) {
-                val pulse = 0.94f + (drift + 5f) * 0.012f
-                val target = minOf(size.width, size.height) * 0.56f * pulse
-                val scale = target / maxOf(bounds.width, bounds.height)
-                val centerX = size.width * (0.72f + drift * 0.006f)
-                val centerY = size.height * (0.56f + drift * 0.003f)
-                val dx = centerX - bounds.center.x * scale
-                val dy = centerY - bounds.center.y * scale
-                path.transform(
-                    Matrix().apply {
-                        translate(dx, dy)
-                        scale(scale, scale)
-                    },
-                )
-                drawPath(path = path, color = morphColor)
-            }
-        }
         Box(
             Modifier
                 .size(300.dp)
                 .offset(x = 220.dp, y = (-110).dp)
-                .graphicsLayer {
-                    rotationZ = 18f + drift
-                    val pulse = 1.02f + (drift + 5f) * 0.004f
-                    scaleX = pulse
-                    scaleY = pulse
-                }
+                .graphicsLayer { rotationZ = 18f }
                 .clip(cookie)
                 .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.38f)),
         )
@@ -476,12 +412,7 @@ private fun DecorativeBackdrop(
             Modifier
                 .size(210.dp)
                 .offset(x = (-80).dp, y = 430.dp)
-                .graphicsLayer {
-                    rotationZ = -24f + drift * 0.6f
-                    val pulse = 1f + (5f - drift) * 0.003f
-                    scaleX = pulse
-                    scaleY = pulse
-                }
+                .graphicsLayer { rotationZ = -24f }
                 .clip(clover)
                 .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.30f)),
         )
@@ -489,7 +420,7 @@ private fun DecorativeBackdrop(
             Modifier
                 .size(330.dp)
                 .offset(x = 250.dp, y = 640.dp)
-                .graphicsLayer { rotationZ = -12f + drift * 0.35f }
+                .graphicsLayer { rotationZ = -12f }
                 .clip(softBurst)
                 .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.16f)),
         )

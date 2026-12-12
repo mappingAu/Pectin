@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 10 轮：动态取色 / 统一图标 / 恢复策略 / 清空标签 / 背景动效）
+最后更新：2026-12-12（第 11 轮：静态背板回退 + 预测性返回）
 
 ---
 
@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.8.0-debug.apk`（17.6 MB，含动态取色/统一图标/恢复策略/清空/背景形变）；`sha256=92e665aa…3f21ae` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.8.2-debug.apk`（17.6 MB，静态背板/预测返回/动态取色/统一图标/恢复策略）；`sha256=a1484119…792759` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -32,6 +32,7 @@
 | FND-18 | UA 真实 Android 版本 | ✅ | 将 WebView 默认 UA 的 `Android 10; K` 替换为 `Android 17; 23117RK66C`，保留 `wv` 与 Pectin token |
 | FND-19 | 动态取色 | ✅ | `PectinTheme` 默认 `dynamicColor=true`；Android 12+ 使用 wallpaper dynamic scheme |
 | FND-20 | 统一 9 瓣品牌图标 | ✅ | NTP/两处 splash 均渲染 `ic_splash_mark` drawable XML，不再用 Compose MorphingMark |
+| FND-21 | 内部页面预测性返回 | ✅ | Settings/Bookmarks/History/Downloads/Browser 使用 PredictiveBackHandler；NTP 交给系统退出 |
 
 ---
 
@@ -130,7 +131,7 @@
 | F2 | 快捷拨号增删改 + 拖拽排序 | 🚧 | **默认关闭**；关闭时首页完全不渲染 Quick dial（无占位卡）；启用只能从 Settings；仍是静态 8 项，编辑/拖拽待做 |
 | F3 | 最近书签 / 常访问 | ❌ | **按用户 2026-12-12 要求移除首页两张 Jump back in 链接卡**；P0 的最近书签/常访问需以后续列表页或可折叠区回归，不能静默消失 |
 | F4 | 当前拦截计数 | ❌ | **按用户要求移除 Shield 开关**；计数面板随拦截引擎在设置/站点面板中呈现，不在首页做假开关 |
-| F5 | Expressive 动效 | ✅ | 背景 14 s 漂移 + 18 s Cookie→SoftBurst 形变、搜索按压形变、齿轮 360° spring、Quick dial orb spring、标题折叠；品牌标改为静态 drawable |
+| F5 | Expressive 动效 | ✅ | NTP 背景回到静态（用户要求）；保留搜索按压、齿轮 spring、Quick dial spring、标题折叠等局部动效；品牌标静态 drawable |
 | F6 | 零 WebView | ✅ | 新标签页全部 Compose 渲染 |
 | F7 | Google Sans / Google Sans Text | ✅ | 大字 Display opsz48、小字 Text opsz14；**品牌标去掉字母 P**；网页字体默认（WebView 尚未接入）；OFL 见 `docs/THIRD_PARTY.md` |
 | F8 | M3E 高级组件组合 | ✅ | `LargeFlexibleTopAppBar`（横屏紧凑 `TopAppBar`）、`HorizontalFloatingToolbar`+vibrant FAB、`ButtonGroup`、`MaterialShapes` 背景、760dp 限宽与 8 列自适应快捷拨号 |
@@ -329,6 +330,20 @@
 | 搜索空白 | ⏸ | 用户报告偶发、当前无法稳定复现，按要求跳过 |
 
 > 说明：动态取色开启后，背景/按钮跟随壁纸；品牌 9 瓣仍为固定绿色，这是图标资产而非主题色。
+
+---
+
+## 第 11 轮验收记录（静态背板 + 预测性返回）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| NTP 背景回退 | ✅ | 无位移/Morph/旋转；两帧像素差分 bbox 为 null：`r13-static_a/b.png` |
+| 动态取色保留 | ✅ | 壁纸橙棕主题 |
+| 设置页预测返回 | ✅ | 边缘手势关闭设置回 NTP：`r13-predictive-back.png` |
+| 书签/历史/下载预测返回 | ✅ | 同一 handler 关闭库页面 |
+| 浏览器页预测返回 | ✅ | 有历史时 goBack，否则回 NTP |
+| NTP 退出 | ✅ | 不注册内部 handler，保留系统预测退出动画 |
+| 构建/单测 | ✅ | assembleDebug ✅ / lintDebug ✅ / 27/27 |
 
 ---
 

@@ -478,12 +478,31 @@
     ViewModel 保留 `lastActivePageIndex`，即使用户从空 NTP/设置页退出，也不会把"最后页"记成第一页。
   - **清空标签**：TabsSheet 增加 `Close all`（一键，无确认），engine 清空并建一个新空标签。
   - **加载条**：从胶囊内部移到外部 Box 的底部，`offset(y=1.dp)` 贴外缘；track 仍铺满直边。
-  - **NTP 背景**：新增 `Morph(Cookie9Sided→SoftBurst)` 的 18 s 往复形变 + 漂移/缩放；
-    14 s 的旧背景漂移保留。
+  - **NTP 背景**：用户认为花瓣碰撞动效怪异，已**整体回退为静态背板**（渐变 + Cookie12/
+    Clover4/SoftBurst 固定摆放与固定旋转），不再有位移、Morph、旋转或重力动画。
 - **暂缓**：用户报告"已打开网页后直接搜索偶发空白"，当前无法稳定复现，按要求跳过。
-- **验证**：动态橙色主题（`r11-dynamic-ntp.png`）；外缘进度条（`r10-progress-outer.png`）；
+- **验证**：动态橙色主题（`r11-dynamic-ntp.png`）；静态背板两帧完全一致（`r13-static_a/b.png`）；预测性返回（`r13-predictive-back.png`）；
   Close all（`r10-tabs-sheet.png`）；恢复 3/1/0 页（`r10-restore-all/last2/none.png`）；
   背景形变两帧（`r10-dyn_a/b.png`）。
+
+---
+
+## ADR-028 回退背景动画；内部页面启用预测性返回
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：花瓣碰撞动效反馈"怪异"；同时只有 Activity 退出有预测性返回，设置/书签/历史/下载/
+  浏览器页仍走普通 `BackHandler`，返回手势没有进度预览。
+- **裁决**：
+  - 删除 NTP 背景的 Animatable/碰撞/Morph/重力代码，回到纯静态背板；MotionLevel 不再影响背景。
+  - 用 **`PredictiveBackHandler`** 统一接管内部返回：设置页 → 关闭设置；书签/历史/下载 → 关闭
+    库页面；浏览器页 → `WebView.goBack()` 或回新标签页；NTP → 交给系统退出（保留系统预测动画）。
+  - 手势进度驱动当前页面的 `graphicsLayer`（缩放 96.5%、透明度 78%、右移 24dp），让用户在
+    提交前看到返回反馈；取消时进度归零。
+  - TabsSheet 与 Add bookmark 对话框不注册预测处理器，由 Material 组件/对话框自行处理返回。
+- **代价**：内部页面是 Compose 单 Activity，无法获得系统级页面转场；用缩放/淡出进度作为替代。
+- **验证**：设置页与书签页边缘返回手势均关闭当前页回到 NTP（`r13-predictive-back.png`）；
+  静态背板两帧差分 bbox 为 null（`r13-static_a/b.png`）。
 
 ## 后续待决（不阻塞当前轮次）
 
