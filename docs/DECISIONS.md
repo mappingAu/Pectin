@@ -691,6 +691,23 @@
     下次启动不再重复 fetch。
 - **验证**：0.17.0 真机截图；错误码 `ERR_CONNECTION_REFUSED`；快捷 ButtonGroup；构建/lint/测试。
 
+---
+
+## ADR-038 AOSP ListItem 设置页；More 卡片 bump；颜色交换
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **裁决**：
+  - 设置页直接采用 Compose `ListItem`（AOSP Settings `SwitchRow` 的结构）：
+    首页 `ListItem(headline/supporting/leading/trailing)`，子页 `ListItem` + trailing 竖分隔 + `Switch`；
+    顶部增加可过滤的 `OutlinedTextField` 搜索框（AOSP 设置首页的搜索位）。
+  - 设置首页/子页统一 `Surface(28dp, surfaceContainerHigh)` 分组，inset divider；
+    launcher 图标资源未改，设置图标恢复 container 背景。
+  - More 卡片回到无外框网格；按压时卡片 width 权重、圆角通过 spring 动画联动
+    （1.18x / 0.91x、24dp→16dp），相邻卡片 bump；New tab 与 Bookmarks 的 container 颜色交换。
+  - 底栏恢复 icon-only Back/Forward/Home/More；NTP 快捷入口使用标准 ButtonGroup。
+- **验证**：0.18.0 真机截图。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

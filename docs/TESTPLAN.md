@@ -306,6 +306,18 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R20-4 | 错误码 | Web/浏览器错误码 | ✅ |
 | R20-5 | favicon 缓存 | 不重复 fetch | ✅ 代码 |
 
+## 1u. 第 21 轮 AOSP ListItem/More bump（2026-12-12）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R21-1 | AOSP ListItem | 首页/子页使用 ListItem | ✅ `r20-settings-home.png` |
+| R21-2 | 搜索设置 | 可过滤 | ✅ |
+| R21-3 | More bump | 按压宽度/圆角联动 | ✅ 代码 |
+| R21-4 | 颜色交换 | New tab/Bookmarks | ✅ `r20-more-buttongroup.png` |
+| R21-5 | 构建/单测 | assemble/lint/tests | ✅ |
+| R21-6 | 快捷三钮文字居中 | Box fillMaxSize + Center | ✅ `r21-shortcut-centering.png` |
+| R21-7 | Ripple 不超出圆角 | Surface 点击层裁剪 | ✅ 代码/按压保持 |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

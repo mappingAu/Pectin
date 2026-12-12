@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 20 轮：ButtonGroup / 错误码 / favicon 缓存）
+最后更新：2026-12-12（第 21 轮：AOSP ListItem 设置 / More bump / 颜色交换）
 
 ---
 
@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.17.0-release.apk`（13.0 MB，org.pectin.wvbrowser，ButtonGroup/错误码/favicon 缓存） |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.18.0-release.apk`（13 MB，org.pectin.wvbrowser，AOSP ListItem/搜索/More bump） |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -52,6 +52,11 @@
 | FND-38 | 错误码二级标题 | ✅ | HTTP `<code>` 或 `ERR_CONNECTION_REFUSED` 等 |
 | FND-39 | favicon 磁盘缓存 | ✅ | filesDir/favicons；内存→磁盘→网络 |
 | FND-40 | 底栏回退 | ✅ | 恢复 icon-only Back/Forward/Home/More |
+| FND-41 | AOSP ListItem 设置 | ✅ | ListItem 首页/子页；搜索框过滤 |
+| FND-44 | 快捷三钮居中 | ✅ | Box(fillMaxSize, Center) + 自定义 bump，无 ButtonGroup 偏移 |
+| FND-45 | Ripple 圆角裁剪 | ✅ | Surface(onClick, interactionSource, shape) 让 ripple 跟随 24→16dp 形状 |
+| FND-42 | More bump | ✅ | 按压权重 1.18/0.91 + 圆角 spring |
+| FND-43 | More 颜色交换 | ✅ | New tab ↔ Bookmarks container 交换 |
 
 ---
 
@@ -486,6 +491,18 @@
 | 设置图标回退 | ✅ | `r20-settings-home.png` container 背景 |
 | 错误码 | ✅ | `r20-error-code.png`→`ERR_CONNECTION_REFUSED` |
 | favicon 缓存 | ✅ | 代码路径；磁盘 filesDir/favicons |
+| 构建/单测 | ✅ | assemble/lint/tests |
+
+---
+
+## 第 21 轮验收记录（AOSP ListItem / More bump）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| AOSP ListItem | ✅ | `r20-settings-home.png` / `r20-settings-browsing.png` |
+| 搜索框 | ✅ | `搜索设置` 顶部过滤 |
+| More bump | ✅ | 按压宽度/圆角 spring + 邻卡位移 |
+| 颜色交换 | ✅ | `r20-more-buttongroup.png` New tab 黄 / Bookmarks 棕 |
 | 构建/单测 | ✅ | assemble/lint/tests |
 
 ---

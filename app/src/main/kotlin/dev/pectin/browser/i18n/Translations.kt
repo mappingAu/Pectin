@@ -105,6 +105,7 @@ internal object Translations {
             "On next launch" to "下次启动时",
             "For light-only pages" to "仅对无暗色模式的页面",
             "EasyList + uBlock" to "EasyList + uBlock",
+            "Search settings" to "搜索设置",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -208,6 +209,7 @@ internal object Translations {
             "On next launch" to "अगली बार लॉन्च पर",
             "For light-only pages" to "केवल बिना डार्क मोड वाले पेजों के लिए",
             "EasyList + uBlock" to "EasyList + uBlock",
+            "Search settings" to "सेटिंग खोजें",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -311,6 +313,7 @@ internal object Translations {
             "On next launch" to "En el próximo inicio",
             "For light-only pages" to "Solo para páginas sin modo oscuro",
             "EasyList + uBlock" to "EasyList + uBlock",
+            "Search settings" to "Buscar ajustes",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -414,6 +417,7 @@ internal object Translations {
             "On next launch" to "Au prochain lancement",
             "For light-only pages" to "Uniquement pour les pages sans mode sombre",
             "EasyList + uBlock" to "EasyList + uBlock",
+            "Search settings" to "Rechercher dans les paramètres",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -517,6 +521,7 @@ internal object Translations {
             "On next launch" to "عند التشغيل التالي",
             "For light-only pages" to "للصفحات التي لا تدعم الوضع الداكن فقط",
             "EasyList + uBlock" to "EasyList + uBlock",
+            "Search settings" to "بحث في الإعدادات",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -620,6 +625,7 @@ internal object Translations {
             "On next launch" to "পরের বার চালু হলে",
             "For light-only pages" to "শুধু ডার্ক মোডহীন পেজের জন্য",
             "EasyList + uBlock" to "EasyList + uBlock",
+            "Search settings" to "সেটিংস খুঁজুন",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -723,6 +729,7 @@ internal object Translations {
             "On next launch" to "Na próxima inicialização",
             "For light-only pages" to "Somente para páginas sem modo escuro",
             "EasyList + uBlock" to "EasyList + uBlock",
+            "Search settings" to "Pesquisar configurações",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -826,6 +833,7 @@ internal object Translations {
             "On next launch" to "При следующем запуске",
             "For light-only pages" to "Только для страниц без тёмной темы",
             "EasyList + uBlock" to "EasyList + uBlock",
+            "Search settings" to "Поиск настроек",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -929,6 +937,7 @@ internal object Translations {
             "On next launch" to "اگلی بار لانچ پر",
             "For light-only pages" to "صرف ڈارک موڈ کے بغیر صفحات کے لیے",
             "EasyList + uBlock" to "EasyList + uBlock",
+            "Search settings" to "ترتیبات تلاش کریں",
         ),
     )
 }

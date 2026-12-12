@@ -100,7 +100,8 @@
     "Overlay the page": "覆盖在页面上",
     "On next launch": "下次启动时",
     "For light-only pages": "仅对无暗色模式的页面",
-    "EasyList + uBlock": "EasyList + uBlock"
+    "EasyList + uBlock": "EasyList + uBlock",
+    "Search settings": "搜索设置"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -203,7 +204,8 @@
     "Overlay the page": "पेज के ऊपर ओवरले",
     "On next launch": "अगली बार लॉन्च पर",
     "For light-only pages": "केवल बिना डार्क मोड वाले पेजों के लिए",
-    "EasyList + uBlock": "EasyList + uBlock"
+    "EasyList + uBlock": "EasyList + uBlock",
+    "Search settings": "सेटिंग खोजें"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -306,7 +308,8 @@
     "Overlay the page": "Superponer a la página",
     "On next launch": "En el próximo inicio",
     "For light-only pages": "Solo para páginas sin modo oscuro",
-    "EasyList + uBlock": "EasyList + uBlock"
+    "EasyList + uBlock": "EasyList + uBlock",
+    "Search settings": "Buscar ajustes"
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -409,7 +412,8 @@
     "Overlay the page": "Superposer à la page",
     "On next launch": "Au prochain lancement",
     "For light-only pages": "Uniquement pour les pages sans mode sombre",
-    "EasyList + uBlock": "EasyList + uBlock"
+    "EasyList + uBlock": "EasyList + uBlock",
+    "Search settings": "Rechercher dans les paramètres"
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -512,7 +516,8 @@
     "Overlay the page": "فوق الصفحة",
     "On next launch": "عند التشغيل التالي",
     "For light-only pages": "للصفحات التي لا تدعم الوضع الداكن فقط",
-    "EasyList + uBlock": "EasyList + uBlock"
+    "EasyList + uBlock": "EasyList + uBlock",
+    "Search settings": "بحث في الإعدادات"
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -615,7 +620,8 @@
     "Overlay the page": "পেজের উপরে ওভারলে",
     "On next launch": "পরের বার চালু হলে",
     "For light-only pages": "শুধু ডার্ক মোডহীন পেজের জন্য",
-    "EasyList + uBlock": "EasyList + uBlock"
+    "EasyList + uBlock": "EasyList + uBlock",
+    "Search settings": "সেটিংস খুঁজুন"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -718,7 +724,8 @@
     "Overlay the page": "Sobrepor à página",
     "On next launch": "Na próxima inicialização",
     "For light-only pages": "Somente para páginas sem modo escuro",
-    "EasyList + uBlock": "EasyList + uBlock"
+    "EasyList + uBlock": "EasyList + uBlock",
+    "Search settings": "Pesquisar configurações"
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -821,7 +828,8 @@
     "Overlay the page": "Поверх страницы",
     "On next launch": "При следующем запуске",
     "For light-only pages": "Только для страниц без тёмной темы",
-    "EasyList + uBlock": "EasyList + uBlock"
+    "EasyList + uBlock": "EasyList + uBlock",
+    "Search settings": "Поиск настроек"
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -924,6 +932,7 @@
     "Overlay the page": "صفحے کے اوپر",
     "On next launch": "اگلی بار لانچ پر",
     "For light-only pages": "صرف ڈارک موڈ کے بغیر صفحات کے لیے",
-    "EasyList + uBlock": "EasyList + uBlock"
+    "EasyList + uBlock": "EasyList + uBlock",
+    "Search settings": "ترتیبات تلاش کریں"
   }
 }

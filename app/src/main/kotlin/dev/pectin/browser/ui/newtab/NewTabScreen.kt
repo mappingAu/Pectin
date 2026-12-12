@@ -32,6 +32,10 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -495,52 +499,62 @@ private fun ShortcutButtonGroup(
     onHistory: () -> Unit,
     onDownloads: () -> Unit,
 ) {
-    val bookmarksLabel = t("Bookmarks")
-    val historyLabel = t("History")
-    val downloadsLabel = t("Downloads")
-    ButtonGroup(
-        overflowIndicator = { state -> ButtonGroupDefaults.OverflowIndicator(state) },
+    val labels = listOf(t("Bookmarks"), t("History"), t("Downloads"))
+    val actions = listOf(onBookmarks, onHistory, onDownloads)
+    var pressedIndex by remember { mutableStateOf<Int?>(null) }
+    Row(
         modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        clickableItem(
-            onClick = onBookmarks,
-            label = "",
-            icon = {
-                Text(
-                    text = bookmarksLabel,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            weight = 1f,
-        )
-        clickableItem(
-            onClick = onHistory,
-            label = "",
-            icon = {
-                Text(
-                    text = historyLabel,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            weight = 1f,
-        )
-        clickableItem(
-            onClick = onDownloads,
-            label = "",
-            icon = {
-                Text(
-                    text = downloadsLabel,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            weight = 1f,
-        )
+        labels.forEachIndexed { index, label ->
+            val source = remember { MutableInteractionSource() }
+            val pressed by source.collectIsPressedAsState()
+            LaunchedEffect(pressed) {
+                if (pressed) {
+                    pressedIndex = index
+                } else if (pressedIndex == index) {
+                    pressedIndex = null
+                }
+            }
+            val expanded = pressedIndex == index
+            val targetWeight = when {
+                pressedIndex == null -> 1f
+                expanded -> 1.16f
+                else -> 0.92f
+            }
+            val weight by animateFloatAsState(
+                targetValue = targetWeight,
+                animationSpec = spring(dampingRatio = 0.72f, stiffness = 520f),
+                label = "shortcut-weight",
+            )
+            val corner by animateDpAsState(
+                targetValue = if (expanded) 16.dp else 24.dp,
+                animationSpec = spring(dampingRatio = 0.7f, stiffness = 480f),
+                label = "shortcut-corner",
+            )
+            Surface(
+                onClick = actions[index],
+                interactionSource = source,
+                modifier = Modifier
+                    .weight(weight)
+                    .height(48.dp),
+                shape = RoundedCornerShape(corner),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
     }
 }
 

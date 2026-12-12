@@ -28,11 +28,14 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -45,6 +48,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -79,6 +86,51 @@ fun SettingsHomeScreen(
             )
         },
     ) { padding ->
+        var query by rememberSaveable { mutableStateOf("") }
+        val colors = MaterialTheme.colorScheme
+        val entries = listOf(
+            SettingsHomeEntry(
+                icon = Icons.Outlined.Home,
+                iconContainer = colors.primaryContainer,
+                iconColor = colors.onPrimaryContainer,
+                title = t("Browsing"),
+                summary = t("Home page and tabs"),
+                section = SettingsSection.Browsing,
+            ),
+            SettingsHomeEntry(
+                icon = Icons.Outlined.Settings,
+                iconContainer = colors.tertiaryContainer,
+                iconColor = colors.onTertiaryContainer,
+                title = t("Appearance"),
+                summary = t("Force dark"),
+                section = SettingsSection.Appearance,
+            ),
+            SettingsHomeEntry(
+                icon = Icons.Outlined.Lock,
+                iconContainer = colors.secondaryContainer,
+                iconColor = colors.onSecondaryContainer,
+                title = t("Privacy"),
+                summary = t("Ad blocking"),
+                section = SettingsSection.Privacy,
+            ),
+            SettingsHomeEntry(
+                icon = Icons.Outlined.Settings,
+                iconContainer = colors.surfaceContainerHighest,
+                iconColor = colors.onSurfaceVariant,
+                title = t("Advanced"),
+                summary = t("User agent"),
+                section = SettingsSection.Advanced,
+            ),
+        )
+        val needle = query.trim()
+        val visible = if (needle.isEmpty()) {
+            entries
+        } else {
+            entries.filter {
+                it.title.contains(needle, ignoreCase = true) ||
+                    it.summary.contains(needle, ignoreCase = true)
+            }
+        }
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -92,50 +144,52 @@ fun SettingsHomeScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             item {
-                SectionHeader(t("Browser"))
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(t("Search settings")) },
+                    leadingIcon = {
+                        Icon(Icons.Outlined.Search, contentDescription = null)
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(28.dp),
+                )
             }
-            item {
-                SettingsGroup {
-                    SettingsNavRow(
-                        icon = Icons.Outlined.Home,
-                        iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                        iconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        title = t("Browsing"),
-                        summary = t("Home page and tabs"),
-                        onClick = { onOpenSection(SettingsSection.Browsing) },
-                    )
-                    SettingsDivider()
-                    SettingsNavRow(
-                        icon = Icons.Outlined.Settings,
-                        iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
-                        iconColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                        title = t("Appearance"),
-                        summary = t("Force dark"),
-                        onClick = { onOpenSection(SettingsSection.Appearance) },
-                    )
-                    SettingsDivider()
-                    SettingsNavRow(
-                        icon = Icons.Outlined.Lock,
-                        iconContainer = MaterialTheme.colorScheme.secondaryContainer,
-                        iconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        title = t("Privacy"),
-                        summary = t("Ad blocking"),
-                        onClick = { onOpenSection(SettingsSection.Privacy) },
-                    )
-                    SettingsDivider()
-                    SettingsNavRow(
-                        icon = Icons.Outlined.Settings,
-                        iconContainer = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        title = t("Advanced"),
-                        summary = t("User agent"),
-                        onClick = { onOpenSection(SettingsSection.Advanced) },
-                    )
+            if (visible.isNotEmpty()) {
+                item {
+                    SectionHeader(t("Browser"))
+                }
+                item {
+                    SettingsGroup {
+                        visible.forEachIndexed { index, entry ->
+                            SettingsNavRow(
+                                icon = entry.icon,
+                                iconContainer = entry.iconContainer,
+                                iconColor = entry.iconColor,
+                                title = entry.title,
+                                summary = entry.summary,
+                                onClick = { onOpenSection(entry.section) },
+                            )
+                            if (index != visible.lastIndex) {
+                                SettingsDivider()
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
+
+private data class SettingsHomeEntry(
+    val icon: ImageVector,
+    val iconContainer: Color,
+    val iconColor: Color,
+    val title: String,
+    val summary: String,
+    val section: SettingsSection,
+)
 
 @Composable
 private fun SectionHeader(title: String) {
@@ -175,46 +229,50 @@ private fun SettingsNavRow(
     summary: String,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(iconContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconColor,
-                modifier = Modifier.size(22.dp),
-            )
-        }
-        Spacer(Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
+    ListItem(
+        headlineContent = {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+        },
+        supportingContent = {
             Text(
                 text = summary,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
             )
-        }
-        Icon(
-            imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+        },
+        leadingContent = {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(iconContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconColor,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        },
+        trailingContent = {
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        colors = ListItemDefaults.colors(
+            containerColor = Color.Transparent,
+        ),
+        modifier = Modifier.clickable(onClick = onClick),
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -401,43 +459,46 @@ private fun SettingsToggleRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
+    ListItem(
+        headlineContent = {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            if (subtitle != null) {
+        },
+        supportingContent = subtitle?.let {
+            {
                 Text(
-                    text = subtitle,
+                    text = it,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                 )
             }
-        }
-        VerticalDivider(
-            modifier = Modifier.height(32.dp),
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-        )
-        Spacer(Modifier.width(14.dp))
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            thumbContent = {
-                Icon(
-                    imageVector = if (checked) Icons.Outlined.Check else Icons.Outlined.Close,
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
+        },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                VerticalDivider(
+                    modifier = Modifier.height(32.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
                 )
-            },
-        )
-    }
+                Spacer(Modifier.width(14.dp))
+                Switch(
+                    checked = checked,
+                    onCheckedChange = onCheckedChange,
+                    thumbContent = {
+                        Icon(
+                            imageVector = if (checked) Icons.Outlined.Check else Icons.Outlined.Close,
+                            contentDescription = null,
+                            modifier = Modifier.size(SwitchDefaults.IconSize),
+                        )
+                    },
+                )
+            }
+        },
+        colors = ListItemDefaults.colors(
+            containerColor = Color.Transparent,
+        ),
+    )
 }

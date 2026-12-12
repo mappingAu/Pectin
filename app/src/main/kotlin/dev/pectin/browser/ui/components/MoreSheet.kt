@@ -1,6 +1,13 @@
 package dev.pectin.browser.ui.components
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +35,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,9 +73,9 @@ fun MoreSheetContent(
 ) {
     val colors = MaterialTheme.colorScheme
     val actions = listOf(
-        MoreAction(Icons.Outlined.Add, t("New tab"), colors.primaryContainer, colors.onPrimaryContainer, onNewTab),
+        MoreAction(Icons.Outlined.Add, t("New tab"), colors.tertiaryContainer, colors.onTertiaryContainer, onNewTab),
         MoreAction(Icons.Outlined.Menu, t("Tabs"), colors.secondaryContainer, colors.onSecondaryContainer, onTabs),
-        MoreAction(Icons.Outlined.Star, t("Bookmarks"), colors.tertiaryContainer, colors.onTertiaryContainer, onBookmarks),
+        MoreAction(Icons.Outlined.Star, t("Bookmarks"), colors.primaryContainer, colors.onPrimaryContainer, onBookmarks),
         MoreAction(Icons.Outlined.DateRange, t("History"), colors.secondaryContainer, colors.onSecondaryContainer, onHistory),
         MoreAction(Icons.Outlined.KeyboardArrowDown, t("Downloads"), colors.primaryContainer, colors.onPrimaryContainer, onDownloads),
         MoreAction(Icons.Outlined.Settings, t("Settings"), colors.surfaceContainerHigh, colors.onSurface, onSettings),
@@ -82,19 +94,53 @@ fun MoreSheetContent(
             color = colors.onSurface,
             modifier = Modifier.padding(start = 4.dp, bottom = 16.dp),
         )
+        val rowCount = actions.chunked(2).size
         actions.chunked(2).forEachIndexed { index, rowActions ->
+            var pressedInRow by remember { mutableStateOf<Int?>(null) }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                rowActions.forEach { action ->
-                    MoreActionCard(action = action, modifier = Modifier.weight(1f))
+                rowActions.forEachIndexed { cardIndex, action ->
+                    val source = remember { MutableInteractionSource() }
+                    val pressed by source.collectIsPressedAsState()
+                    LaunchedEffect(pressed) {
+                        if (pressed) {
+                            pressedInRow = cardIndex
+                        } else if (pressedInRow == cardIndex) {
+                            pressedInRow = null
+                        }
+                    }
+                    val expanded = pressedInRow == cardIndex
+                    val targetWeight = when {
+                        pressedInRow == null -> 1f
+                        expanded -> 1.18f
+                        else -> 0.91f
+                    }
+                    val weight by animateFloatAsState(
+                        targetValue = targetWeight,
+                        animationSpec = spring(dampingRatio = 0.72f, stiffness = 520f),
+                        label = "more-weight",
+                    )
+                    val corner by animateDpAsState(
+                        targetValue = if (expanded) 16.dp else 24.dp,
+                        animationSpec = spring(dampingRatio = 0.7f, stiffness = 480f),
+                        label = "more-corner",
+                    )
+                    MoreActionCard(
+                        action = action,
+                        corner = corner,
+                        interactionSource = source,
+                        modifier = Modifier
+                            .weight(weight)
+                            .height(104.dp),
+                    )
                 }
                 if (rowActions.size == 1) {
                     Spacer(Modifier.weight(1f))
                 }
             }
-            if (index != actions.chunked(2).lastIndex) {
+            if (index != rowCount - 1) {
                 Spacer(Modifier.height(12.dp))
             }
         }
@@ -104,12 +150,15 @@ fun MoreSheetContent(
 @Composable
 private fun MoreActionCard(
     action: MoreAction,
+    corner: androidx.compose.ui.unit.Dp,
+    interactionSource: MutableInteractionSource,
     modifier: Modifier = Modifier,
 ) {
     Surface(
         onClick = action.onClick,
-        modifier = modifier.height(104.dp),
-        shape = RoundedCornerShape(24.dp),
+        interactionSource = interactionSource,
+        modifier = modifier,
+        shape = RoundedCornerShape(corner),
         color = action.containerColor,
         contentColor = action.contentColor,
     ) {

@@ -49,6 +49,8 @@ progress table (it is the source of truth).
   Russian and Urdu (with per-app locale config), direct custom UA editing, editable Quick dial with
   favicons, centered shortcut labels, and a fully static new-tab page without entrance/press/scroll
   animations or scrim.
+- **Round 21**: AOSP `ListItem` settings with search, More cards that bump/shift on press, and swapped
+  New tab/Bookmarks colors.
 - **Round 20**: reverted the bottom-toolbar experiment, restored a standard ButtonGroup for NTP quick
   actions (bump/width morph), added error-code captions and a persistent favicon disk cache.
 - **Round 19**: AOSP Settings row/switch details, selected short secondary labels restored, saturated
