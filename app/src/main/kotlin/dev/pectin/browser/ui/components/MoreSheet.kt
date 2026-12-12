@@ -32,6 +32,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -64,6 +65,8 @@ private data class MoreAction(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MoreSheetContent(
+    desktopMode: Boolean,
+    onDesktopModeChange: (Boolean) -> Unit,
     onNewTab: () -> Unit,
     onTabs: () -> Unit,
     onBookmarks: () -> Unit,
@@ -142,6 +145,27 @@ fun MoreSheetContent(
             }
             if (index != rowCount - 1) {
                 Spacer(Modifier.height(12.dp))
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            color = colors.surfaceContainerHigh,
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = t("Desktop site"),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(checked = desktopMode, onCheckedChange = onDesktopModeChange)
             }
         }
     }

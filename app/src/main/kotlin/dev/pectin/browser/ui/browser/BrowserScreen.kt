@@ -41,12 +41,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -101,6 +107,40 @@ fun BrowserScreen(
     webViewProvider: (String) -> WebView,
 ) {
     val addressFocusRequester = remember { FocusRequester() }
+    val webView = remember(tab.id) { webViewProvider(tab.id) }
+    var findVisible by rememberSaveable(tab.id) { mutableStateOf(false) }
+    var findQuery by rememberSaveable(tab.id) { mutableStateOf("") }
+    var findActive by remember(tab.id) { mutableStateOf(0) }
+    var findTotal by remember(tab.id) { mutableStateOf(0) }
+
+    DisposableEffect(webView) {
+        webView.setFindListener { active, total, done ->
+            if (done) {
+                findActive = active
+                findTotal = total
+            }
+        }
+        onDispose {
+            webView.setFindListener(null)
+            webView.clearMatches()
+        }
+    }
+
+    LaunchedEffect(findVisible, findQuery) {
+        if (!findVisible || findQuery.isBlank()) {
+            webView.clearMatches()
+            findActive = 0
+            findTotal = 0
+            return@LaunchedEffect
+        }
+        delay(220)
+        webView.findAllAsync(findQuery)
+    }
+
+    BackHandler(enabled = findVisible) {
+        findVisible = false
+        webView.clearMatches()
+    }
 
     val pageBackground = MaterialTheme.colorScheme.surface
     // Surface only while a navigation is in flight. Once the page is loaded,
@@ -111,15 +151,32 @@ fun BrowserScreen(
         containerColor = pageBackground,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            BrowserAddressBar(
-                tab = tab,
-                focusRequester = addressFocusRequester,
-                onNavigate = onNavigate,
-                onReload = onReload,
-                onStop = onStop,
-                isBookmarked = isBookmarked,
-                onBookmarkClick = onBookmarkClick,
-            )
+            Column {
+                BrowserAddressBar(
+                    tab = tab,
+                    focusRequester = addressFocusRequester,
+                    onNavigate = onNavigate,
+                    onReload = onReload,
+                    onStop = onStop,
+                    isBookmarked = isBookmarked,
+                    onBookmarkClick = onBookmarkClick,
+                    onFind = { findVisible = !findVisible },
+                )
+                if (findVisible) {
+                    FindInPageBar(
+                        query = findQuery,
+                        active = findActive,
+                        total = findTotal,
+                        onQueryChange = { findQuery = it },
+                        onPrevious = { webView.findNext(false) },
+                        onNext = { webView.findNext(true) },
+                        onClose = {
+                            findVisible = false
+                            webView.clearMatches()
+                        },
+                    )
+                }
+            }
         },
         bottomBar = {
             if (!floatingToolbar) {
@@ -143,7 +200,7 @@ fun BrowserScreen(
         ) {
             androidx.compose.runtime.key(tab.id) {
                 AndroidView(
-                    factory = { webViewProvider(tab.id).apply { setBackgroundColor(webViewBackground.toArgb()) } },
+                    factory = { webView.apply { setBackgroundColor(webViewBackground.toArgb()) } },
                     modifier = Modifier.fillMaxSize(),
                     update = { it.setBackgroundColor(webViewBackground.toArgb()) },
                 )
@@ -172,6 +229,55 @@ fun BrowserScreen(
                     onTabs = onTabs,
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FindInPageBar(
+    query: String,
+    active: Int,
+    total: Int,
+    onQueryChange: (String) -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onClose: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                modifier = Modifier.weight(1f),
+                placeholder = { Text(t("Find in page")) },
+                singleLine = true,
+            )
+            Text(
+                text = if (total > 0) "${active.coerceAtLeast(1)}/$total" else t("No matches"),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 6.dp),
+            )
+            IconButton(onClick = onPrevious, enabled = total > 0) {
+                Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = t("Previous match"))
+            }
+            IconButton(onClick = onNext, enabled = total > 0) {
+                Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = t("Next match"))
+            }
+            IconButton(onClick = onClose) {
+                Icon(Icons.Outlined.Close, contentDescription = t("Close"))
             }
         }
     }
@@ -217,6 +323,7 @@ private fun BrowserAddressBar(
     onStop: () -> Unit,
     isBookmarked: Boolean,
     onBookmarkClick: () -> Unit,
+    onFind: () -> Unit,
 ) {
     var input by rememberSaveable(tab.id, stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(tab.url))
@@ -310,6 +417,16 @@ private fun BrowserAddressBar(
                     )
                 }
                 if (!focused) {
+                    IconButton(
+                        onClick = onFind,
+                        modifier = Modifier.size(40.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Search,
+                            contentDescription = t("Find in page"),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     IconButton(
                         onClick = onBookmarkClick,
                         modifier = Modifier.size(40.dp),

@@ -750,6 +750,20 @@
 - **验证**：真机 127.0.0.1 测试页 `alert('Hello Pectin JS dialog')` 成功显示 Compose 对话框。
 - **剩余**：camera/mic `onPermissionRequest`、完整 uBO 语义、稳定性回归。
 
+---
+
+## ADR-042 P1 起步：页内查找与桌面版
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - BrowserScreen 地址栏增加 Find 入口；页内查找条使用 WebView `findAllAsync` / `findNext` /
+    `clearMatches`，结果由 `WebFindListener` 回传 active/total；220ms debounce；返回键先关查找条。
+  - More 底部增加 Desktop site 开关：`BrowserEngine.setDesktopMode(tabId, enabled)` 切换到桌面 UA、
+    `useWideViewPort/loadWithOverviewMode` 并 reload；关闭时恢复 custom/default UA。
+- **验证**：真机 example.com 查找 `domain` 高亮，结果 2 项；`r24-find-in-page.png`。
+- **剩余 P1**：分享/PDF/打印、阅读模式、每站点设置、标签栏布局、标签组、手势、书签文件夹、同步占位。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

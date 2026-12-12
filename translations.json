@@ -103,7 +103,12 @@
     "EasyList + uBlock": "EasyList + uBlock",
     "Search settings": "搜索设置",
     "OK": "确定",
-    "JavaScript": "JavaScript"
+    "JavaScript": "JavaScript",
+    "Find in page": "页内查找",
+    "Previous match": "上一个匹配",
+    "Next match": "下一个匹配",
+    "Close": "关闭",
+    "Desktop site": "桌面版网站"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -209,7 +214,12 @@
     "EasyList + uBlock": "EasyList + uBlock",
     "Search settings": "सेटिंग खोजें",
     "OK": "ठीक है",
-    "JavaScript": "JavaScript"
+    "JavaScript": "JavaScript",
+    "Find in page": "पेज में खोजें",
+    "Previous match": "पिछला मेल",
+    "Next match": "अगला मेल",
+    "Close": "बंद करें",
+    "Desktop site": "डेस्कटॉप साइट"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -315,7 +325,12 @@
     "EasyList + uBlock": "EasyList + uBlock",
     "Search settings": "Buscar ajustes",
     "OK": "Aceptar",
-    "JavaScript": "JavaScript"
+    "JavaScript": "JavaScript",
+    "Find in page": "Buscar en la página",
+    "Previous match": "Coincidencia anterior",
+    "Next match": "Coincidencia siguiente",
+    "Close": "Cerrar",
+    "Desktop site": "Sitio de escritorio"
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -421,7 +436,12 @@
     "EasyList + uBlock": "EasyList + uBlock",
     "Search settings": "Rechercher dans les paramètres",
     "OK": "OK",
-    "JavaScript": "JavaScript"
+    "JavaScript": "JavaScript",
+    "Find in page": "Rechercher dans la page",
+    "Previous match": "Correspondance précédente",
+    "Next match": "Correspondance suivante",
+    "Close": "Fermer",
+    "Desktop site": "Site pour ordinateur"
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -527,7 +547,12 @@
     "EasyList + uBlock": "EasyList + uBlock",
     "Search settings": "بحث في الإعدادات",
     "OK": "موافق",
-    "JavaScript": "JavaScript"
+    "JavaScript": "JavaScript",
+    "Find in page": "البحث في الصفحة",
+    "Previous match": "التطابق السابق",
+    "Next match": "التطابق التالي",
+    "Close": "إغلاق",
+    "Desktop site": "موقع سطح المكتب"
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -633,7 +658,12 @@
     "EasyList + uBlock": "EasyList + uBlock",
     "Search settings": "সেটিংস খুঁজুন",
     "OK": "ঠিক আছে",
-    "JavaScript": "JavaScript"
+    "JavaScript": "JavaScript",
+    "Find in page": "পেজে খুঁজুন",
+    "Previous match": "পূর্ববর্তী মিল",
+    "Next match": "পরবর্তী মিল",
+    "Close": "বন্ধ করুন",
+    "Desktop site": "ডেস্কটপ সাইট"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -739,7 +769,12 @@
     "EasyList + uBlock": "EasyList + uBlock",
     "Search settings": "Pesquisar configurações",
     "OK": "OK",
-    "JavaScript": "JavaScript"
+    "JavaScript": "JavaScript",
+    "Find in page": "Pesquisar na página",
+    "Previous match": "Correspondência anterior",
+    "Next match": "Próxima correspondência",
+    "Close": "Fechar",
+    "Desktop site": "Site para computador"
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -845,7 +880,12 @@
     "EasyList + uBlock": "EasyList + uBlock",
     "Search settings": "Поиск настроек",
     "OK": "ОК",
-    "JavaScript": "JavaScript"
+    "JavaScript": "JavaScript",
+    "Find in page": "Поиск на странице",
+    "Previous match": "Предыдущее совпадение",
+    "Next match": "Следующее совпадение",
+    "Close": "Закрыть",
+    "Desktop site": "Версия для ПК"
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -951,6 +991,11 @@
     "EasyList + uBlock": "EasyList + uBlock",
     "Search settings": "ترتیبات تلاش کریں",
     "OK": "ٹھیک ہے",
-    "JavaScript": "JavaScript"
+    "JavaScript": "JavaScript",
+    "Find in page": "صفحے میں تلاش کریں",
+    "Previous match": "پچھلا میچ",
+    "Next match": "اگلا میچ",
+    "Close": "بند کریں",
+    "Desktop site": "ڈیسک ٹاپ سائٹ"
   }
 }

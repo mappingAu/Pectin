@@ -345,6 +345,15 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R24-3 | prompt | 输入文本回传 | ✅ 代码 |
 | R24-4 | 构建/单测 | assemble/lint/tests | ✅ |
 
+## 1y. 第 25 轮 P1 查找/桌面版（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R25-1 | 查找入口 | 地址栏 Find | ✅ |
+| R25-2 | 匹配计数 | active/total | ✅ `r24-find-in-page.png` |
+| R25-3 | 上一个/下一个 | findNext | ✅ |
+| R25-4 | 桌面版 | UA/viewport/reload | ✅ 代码 |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

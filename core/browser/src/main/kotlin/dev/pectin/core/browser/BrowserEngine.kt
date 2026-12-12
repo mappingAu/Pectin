@@ -389,6 +389,17 @@ class BrowserEngine(context: Context) {
         }
     }
 
+    fun setDesktopMode(tabId: String, enabled: Boolean) {
+        val record = records[tabId] ?: return
+        val webView = ensureWebView(record) ?: return
+        webView.settings.apply {
+            userAgentString = if (enabled) DESKTOP_USER_AGENT else buildUserAgent()
+            useWideViewPort = true
+            loadWithOverviewMode = true
+        }
+        webView.reload()
+    }
+
     fun setCustomUserAgent(value: String?) {
         customUserAgent = value?.trim()?.takeIf { it.isNotEmpty() }
         records.values.forEach { record ->
@@ -728,6 +739,9 @@ class BrowserEngine(context: Context) {
 
     private companion object {
         const val MAX_RETAINED_WEBVIEWS = 6
+        const val DESKTOP_USER_AGENT =
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 " +
+                "(KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
         const val LOAD_TIMEOUT_MS = 25_000L
     }
 }

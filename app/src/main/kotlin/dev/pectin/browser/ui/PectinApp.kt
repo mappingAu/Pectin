@@ -79,6 +79,7 @@ fun PectinApp(
     val scope = rememberCoroutineScope()
     var showTabs by rememberSaveable { mutableStateOf(false) }
     var showMore by rememberSaveable { mutableStateOf(false) }
+    var desktopMode by rememberSaveable { mutableStateOf(false) }
     var bookmarkUrl by rememberSaveable { mutableStateOf<String?>(null) }
     var bookmarkTitle by rememberSaveable { mutableStateOf("") }
     val bookmarks by app.libraryRepository.bookmarks.collectAsStateWithLifecycle()
@@ -252,6 +253,11 @@ fun PectinApp(
     if (showMore) {
         ModalBottomSheet(onDismissRequest = { showMore = false }) {
             MoreSheetContent(
+                desktopMode = desktopMode,
+                onDesktopModeChange = { enabled ->
+                    desktopMode = enabled
+                    active?.let { app.browserEngine.setDesktopMode(it.id, enabled) }
+                },
                 onNewTab = {
                     viewModel.newTab()
                     showMore = false
