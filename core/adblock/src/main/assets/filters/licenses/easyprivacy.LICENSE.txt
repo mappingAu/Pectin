@@ -1,0 +1,35 @@
+Sources:
+  - https://easylist.to/easylist/easyprivacy.txt
+Retrieved: 2026-12-12T04:43:31Z
+License: GPL-3.0 (filter list used as a data asset)
+----- upstream header -----
+! Pectin composite source: https://easylist.to/easylist/easyprivacy.txt
+[Adblock Plus 1.1]
+! Version: 202612120431
+! Title: EasyPrivacy
+! Last modified: 12 Dec 2026 04:31 UTC
+! Expires: 4 days (update frequency)
+! Commit: bc76161d64adc31aec30ae7e9af8c65f9d228e23
+! *** easylist:template_header.txt ***
+! 
+! Please report any unblocked adverts or problems
+! in the forums (https://forums.lanik.us/)
+! or via e-mail (easylist@protonmail.com).
+! 
+! Homepage: https://easylist.to/
+! Licence: https://easylist.to/pages/licence.html
+! GitHub issues: https://github.com/easylist/easylist/issues
+! GitHub pull requests: https://github.com/easylist/easylist/pulls
+! 
+! -----------------General tracking systems-----------------!
+! *** easylist:easyprivacy/easyprivacy_general.txt ***
+&&sub19=undefined&sub20=undefined
+&action=js_stats
+&ev=PageView&
+&event_name=view_item_list&
+&EventType=DataDealImpression&
+&EventType=Impression&
+&gtm=*&tag_exp=
+&hitType=pageview&
+&http_referer=$script,xmlhttprequest,domain=~biletomat.pl|~facebook.com|~jobscore.com
+&refer=http$script

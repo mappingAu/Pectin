@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-12T04:43:31Z",
+  "lists": [
+    {
+      "id": "easylist",
+      "title": "EasyList",
+      "category": "ads",
+      "sourceUrls": [
+        "https://easylist.to/easylist/easylist.txt"
+      ],
+      "assetPath": "filters/easylist.txt",
+      "sha256": "8931e8baa85f912aed416f5708cfb3dd022f54435d05b54b43f2068e639ff2be",
+      "bytes": 2177347,
+      "license": "GPL-3.0",
+      "enabledByDefault": true
+    },
+    {
+      "id": "easyprivacy",
+      "title": "EasyPrivacy",
+      "category": "privacy",
+      "sourceUrls": [
+        "https://easylist.to/easylist/easyprivacy.txt"
+      ],
+      "assetPath": "filters/easyprivacy.txt",
+      "sha256": "ba2b2878fa7bf7da79ed00774dad834b0999fbe21f28bbd6d6676b83391f5572",
+      "bytes": 1529395,
+      "license": "GPL-3.0",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ublock-filters",
+      "title": "uBlock filters",
+      "category": "ads",
+      "sourceUrls": [
+        "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssets@master/filters/filters.txt"
+      ],
+      "assetPath": "filters/ublock-filters.txt",
+      "sha256": "c7ac4940c30270f0769f8cf2bdb865234b850e771b29adce1b53f0b93e01d090",
+      "bytes": 455263,
+      "license": "GPL-3.0",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ublock-badware",
+      "title": "uBlock badware risks",
+      "category": "security",
+      "sourceUrls": [
+        "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssets@master/filters/badware.txt"
+      ],
+      "assetPath": "filters/ublock-badware.txt",
+      "sha256": "833f3f8396d89724ee708e403b4da40ba87da08d5870a943f1af676325cf8446",
+      "bytes": 267434,
+      "license": "GPL-3.0",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ublock-privacy",
+      "title": "uBlock privacy",
+      "category": "privacy",
+      "sourceUrls": [
+        "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssets@master/filters/privacy.txt"
+      ],
+      "assetPath": "filters/ublock-privacy.txt",
+      "sha256": "ecb90d56057e79839e4ebd15a0cb65d93eb41a2de38261f5b4ed736f44b1d8cb",
+      "bytes": 186246,
+      "license": "GPL-3.0",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ublock-unbreak",
+      "title": "uBlock unbreak",
+      "category": "unbreak",
+      "sourceUrls": [
+        "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssets@master/filters/unbreak.txt"
+      ],
+      "assetPath": "filters/ublock-unbreak.txt",
+      "sha256": "5a5122613c049bf12bdb2b1838e3d63b223967c78812e0d5d3bfa7b4f9f39f4d",
+      "bytes": 282283,
+      "license": "GPL-3.0",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ublock-quick-fixes",
+      "title": "uBlock quick fixes",
+      "category": "ads",
+      "sourceUrls": [
+        "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssets@master/filters/quick-fixes.txt"
+      ],
+      "assetPath": "filters/ublock-quick-fixes.txt",
+      "sha256": "86783619cbda15f98e317f9c18b8f3821269114dae0fa04d297c7d1ce1a720ea",
+      "bytes": 77970,
+      "license": "GPL-3.0",
+      "enabledByDefault": true
+    },
+    {
+      "id": "ublock-annoyances",
+      "title": "uBlock annoyances",
+      "category": "annoyances",
+      "sourceUrls": [
+        "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssets@master/filters/annoyances-cookies.txt",
+        "https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssets@master/filters/annoyances-others.txt"
+      ],
+      "assetPath": "filters/ublock-annoyances.txt",
+      "sha256": "fbce1e23b0fe6254ac84e10b2b6c0a9f4a38971bde034849286850fc3a83a1e7",
+      "bytes": 787450,
+      "license": "GPL-3.0",
+      "enabledByDefault": false
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+# Pectin 功能进度
+
+> **唯一进度真相来源。** 每轮结束必须更新本文件；不允许静默消失。
+> 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
+> 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
+
+最后更新：2026-12-12（第 1 轮）
+
+---
+
+## 0. 基础设施
+
+| ID | 项目 | 状态 | 验收 / 备注 |
+| --- | --- | --- | --- |
+| FND-1 | Gradle KTS + version catalog + 多模块 | ✅ | `:app:assembleDebug` 成功；`:app` / `:core:designsystem` / `:core:adblock`；AGP 9.5.3 + Gradle 9.9.4 + 内置 Kotlin |
+| FND-2 | Material 3 Expressive 主题 | ✅ | `MaterialExpressiveTheme` + `MotionScheme.expressive()`；9 边 cookie→圆 morph（截图 `artifacts/home-r1-morphed.png`）；深色/浅色均已装机验证 |
+| FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
+| FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
+| FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.1.0-debug.apk`（约 16 MB，含规则资产） |
+
+---
+
+## A. 多标签与导航（P0）
+
+| ID | 功能 | 状态 | 验收 / 备注 |
+| --- | --- | --- | --- |
+| A1 | 新建标签 | ❌ | 进入新标签页且旧标签保留 |
+| A2 | 标签切换（不重建） | ❌ | 切 10 次后 WebView 实例数不增长；不重新 loadUrl |
+| A3 | 关闭标签 | ❌ | 关闭活动标签后激活相邻标签 |
+| A4 | 全部关闭 | ❌ | 清空后回到新标签页 |
+| A5 | 恢复上次会话 | ❌ | 杀进程重开，URL 列表与活动索引一致 |
+| A6 | 隐身标签（独立 Cookie/存储） | ❌ | 隐身登录状态不带到普通标签；见 ADR-011 |
+| A7 | 前进/后退/刷新/停止/回主页 | ❌ | 按钮 enabled 状态与 WebView 同步 |
+| A8 | 长按后退看历史 | ❌ | 弹层列出 `copyBackForwardList()` |
+| A9 | 下拉刷新（可选） | ❌ | 设置可关 |
+| A10 | 关闭最后标签回新标签页 | ❌ | 不退出应用 |
+| A11 | 10 标签 10 分钟不 OOM | ❌ | `adb shell dumpsys meminfo` + 压力手测 |
+| A12 | 后台 30 分钟返回不白屏 | ❌ | 模拟 `onTrimMemory`；render process gone 有恢复 |
+
+---
+
+## B. 地址栏（P0）
+
+| ID | 功能 | 状态 | 验收 / 备注 |
+| --- | --- | --- | --- |
+| B1 | URL/关键词智能判别 | ❌ | `example.com` → URL；`cat videos` → 搜索；含空格/中文按搜索 |
+| B2 | 搜索建议（可关） | ❌ | 关闭后无网络请求（抓包/日志） |
+| B3 | 内联自动补全历史/书签 | ❌ | 输入前缀命中历史，行内高亮补全段 |
+| B4 | 粘贴并前往 | ❌ | 长按粘贴后直接提交 |
+| B5 | URL 内编辑不重排光标 | ❌ | 编辑中间字符时选区稳定 |
+| B6 | 键盘「前往」 | ❌ | IME action 触发导航 |
+| B7 | 错误页分型（离线/DNS/SSL/HTTP） | ❌ | 飞行模式 / 无效域名 / 自签证书 / 404 各显示不同文案与重试 |
+| B8 | 加载进度与标题同步 | ❌ | 进度条随 `onProgressChanged`，标题更新到 tab |
+| B9 | 搜索/地址栏共用一个输入面 | ❌ | 无页面时为新标签搜索框，有页面时为 URL |
+
+---
+
+## C. 书签 / 收藏 / 历史（P0）
+
+| ID | 功能 | 状态 | 验收 / 备注 |
+| --- | --- | --- | --- |
+| C1 | 一键收藏（可编辑标题） | ❌ | 书签写入 Room，重复收藏去重 |
+| C2 | 书签列表 + 搜索 | ❌ | 关键字过滤即时 |
+| C3 | 新标签页收藏入口 | ❌ | 展示最近书签 |
+| C4 | 历史按天分组 | ❌ | 分组标题为日期，倒序 |
+| C5 | 历史搜索 + 单条/区间删除 | ❌ | 删除后列表与数据库一致 |
+| C6 | HTML 书签导入/导出（Netscape） | ❌ | 导出→清空→导入，条目数/标题/URL 一一对应 |
+
+---
+
+## D. 内建下载（P0）
+
+| ID | 功能 | 状态 | 验收 / 备注 |
+| --- | --- | --- | --- |
+| D1 | 识别 `Content-Disposition` | ❌ | 下载文件名取 header，而非 URL |
+| D2 | `blob:` 下载 | ❌ | 分块桥接，大文件不 OOM |
+| D3 | `data:` 下载 | ❌ | 文件名/类型推断正确 |
+| D4 | `magnet:` 交给外部 | ❌ | 不崩溃；无处理器时提示 |
+| D5 | 长按图片/链接下载 | ❌ | 上下文菜单触发入队 |
+| D6 | 下载队列并发上限 3 | ❌ | 同时入队 5 个，活跃数 ≤ 3 |
+| D7 | 暂停/续传/重试/取消 | ❌ | 续传字节数从断点继续；服务重启后恢复 |
+| D8 | 进度通知（可折叠） | ❌ | 通知随进度更新且不刷屏 |
+| D9 | 完成后点击打开 | ❌ | 调起系统查看器 |
+| D10 | 保存到 `Download/Pectin` | ❌ | API 29+ 走 MediaStore，文件可见 |
+| D11 | 失败原因可读 | ❌ | 网络/存储/HTTP/文件名非法分型展示 |
+
+---
+
+## E. 广告拦截（内嵌 uBO 语义）（P0）
+
+| ID | 功能 | 状态 | 验收 / 备注 |
+| --- | --- | --- | --- |
+| E1 | 规则资产下载 + sha256 + 打包 + LICENSE | ✅ | 8 个列表（EasyList/EasyPrivacy/uBO filters/badware/privacy/unbreak/quick-fixes/annoyances），raw 5.50 MiB；`--verify` 通过，见 `assets/filters/manifest.json` |
+| E2 | 解析 uBO/EasyList 语法 | ❌ | 单测覆盖 `@@`/`$domain`/`$third-party`/`$badfilter`/`$important` |
+| E3 | 网络拦截 `shouldInterceptRequest` | ❌ | 在 EasyList 测试页命中并返回空响应 |
+| E4 | `$redirect` / `$removeparam` / `$csp` | ❌ | 单测 + 真实站点回归 |
+| E5 | cosmetic 规则 document-start 注入 | ❌ | 屏蔽元素无闪烁（`addDocumentStartJavaScript`） |
+| E6 | scriptlet 子集（自写实现） | ❌ | 至少覆盖 `abort-on-property-read` 等常用项 |
+| E7 | 性能：加载 < 300 ms，匹配 P95 < 40 µs | ❌ | JVM 基准 + 设备 `dumpsys` 帧率 |
+| E8 | 前台滚动帧率 ≥ 未开启的 95% | ❌ | 固定站点 60 s 滚动，Perfetto/帧统计 |
+| E9 | 总开关 / 列表开关 / 每站点白名单（含本次会话） | ❌ | 白名单后同一站点不拦截 |
+| E10 | 自定义规则输入 + 语法校验 + 即时预览命中 | ❌ | 输入非法规则给出错误位置 |
+| E11 | 规则更新（差量 + 原子替换 + 回滚） | ❌ | 模拟下载失败，旧规则仍可用 |
+| E12 | 拦截计数 / 本页屏蔽了什么 | ❌ | 面板按域名/类型列出 |
+| E13 | 规则资产总大小记录 | ✅ | raw 5.50 MiB / assets 目录 5.6 MB（目标 < 8 MB 达标） |
+| E14 | 日志导出 | ❌ | 导出最近 N 条匹配记录（可脱敏） |
+
+---
+
+## F. 新标签页（P0，纯 Compose）
+
+| ID | 功能 | 状态 | 验收 / 备注 |
+| --- | --- | --- | --- |
+| F1 | 搜索框（聚焦弹键盘可选） | 🚧 | 当前为静态入口，无真实搜索 |
+| F2 | 快捷拨号增删改 + 拖拽排序 | 🚧 | 当前静态 8 项 |
+| F3 | 最近书签 / 常访问 | 🚧 | 当前为静态占位卡片 |
+| F4 | 当前拦截计数 | ❌ | 显示当日/本页计数 |
+| F5 | Expressive 入场动效 | ✅ | 首页 hero 形状 morph + 旋转（截图 `artifacts/home-r1-morphed.png`）；列表 stagger 入场待补 |
+| F6 | 零 WebView | ✅ | 新标签页全部 Compose 渲染 |
+
+---
+
+## G. 强制暗色（P0）
+
+| ID | 功能 | 状态 | 验收 / 备注 |
+| --- | --- | --- | --- |
+| G1 | 三档开关（关/自动/强制注入） | ❌ | 与主题模式正交 |
+| G2 | 算法压暗（能力探测） | ❌ | 支持的 WebView 上白底站点变暗且图片正常 |
+| G3 | CSS 降级 | ❌ | 不支持时无白闪；图片二次反色 |
+| G4 | 每站点三档覆盖 | ❌ | 站点例外持久化 |
+| G5 | 与拦截/打印样式互斥 | ❌ | 不二次压暗；打印预览正常 |
+
+---
+
+## H. 设置（P0）
+
+| ID | 分组 | 状态 | 验收 / 备注 |
+| --- | --- | --- | --- |
+| H1 | 外观：主题/动态色/强调色/强制暗色/工具栏位置/标签栏样式/字体/缩放/动效/触感 | ❌ | 修改立即生效或明确提示重启 |
+| H2 | 隐私与安全：隐身入口/退出清数据/第三方 Cookie/DNT/DoH/安全浏览/剪贴板/截图限制/JS/弹窗 | ❌ | 每项有默认值与说明 |
+| H3 | 广告拦截：总开关/列表管理/自定义规则/白名单/计数/日志导出 | ❌ | 见 E 组 |
+| H4 | 搜索：引擎/快捷切换/建议/新标签行为 | ❌ | 自定义 `%s` 模板校验 |
+| H5 | 下载：位置/Wi-Fi/并发数/通知/外部下载器 | ❌ | 并发数改变实时生效 |
+| H6 | 高级：UA/WebView 调试/站点数据管理/实验 flag/配置导入导出 | ❌ | 导入非法配置不崩溃 |
+| H7 | 关于：版本/开源许可/规则来源/反馈 | ❌ | 许可列表自动生成 |
+
+---
+
+## I. 稳定性底座（P0）
+
+| ID | 功能 | 状态 | 验收 / 备注 |
+| --- | --- | --- | --- |
+| I1 | WebView 全局配置（UA/JS/DOM Storage/混合内容/安全浏览/Cookie/字体/缩放/媒体策略） | ❌ | 启动时统一应用；无 WebView 空指针 |
+| I2 | WebChromeClient 全回调 | ❌ | 进度/标题/图标/权限/全屏/文件选择/JS 弹窗逐项手测 |
+| I3 | 深链 intent-filter + launchMode/taskAffinity | ❌ | 从外部点链接进入现有任务不产生重复实例 |
+| I4 | 系统分享接收（独立入口） | ❌ | `ACTION_SEND` 不影响原任务栈 |
+| I5 | onTrimMemory 回收后台 WebView | ❌ | 见 ADR-003 |
+| I6 | 进程被杀后恢复标签 URL | ❌ | 见 ADR-008 |
+| I7 | `onRenderProcessGone` 恢复 | ❌ | 杀渲染进程后有重试而非白屏 |
+| I8 | WebView 泄漏检查 | ❌ | 旋转/退出后 `dumpsys meminfo` 不增长 |
+
+---
+
+## P1（排在 P0 之后）
+
+| ID | 功能 | 状态 | 备注 |
+| --- | --- | --- | --- |
+| P1-1 | 页面内查找 | ❌ | |
+| P1-2 | 桌面版站点 | ❌ | |
+| P1-3 | 页面分享 / 另存为 PDF / 打印 | ❌ | |
+| P1-4 | 阅读模式（JS 提取 + Compose 阅读视图） | ❌ | |
+| P1-5 | 每站点设置（UA/JS/暗色/拦截） | ❌ | |
+| P1-6 | 标签栏/工具栏布局切换 | ❌ | |
+| P1-7 | 标签组 | ❌ | |
+| P1-8 | 手势（左右滑进退、双击回顶） | ❌ | |
+| P1-9 | 书签文件夹 | ❌ | |
+| P1-10 | 同步接口（不联网） | ❌ | |
+
+---
+
+## P2（低优先级 / 可砍）
+
+| ID | 功能 | 状态 | 备注 |
+| --- | --- | --- | --- |
+| P2-1 | 翻译入口（外链） | ❌ | |
+| P2-2 | 密码填充（Autofill 框架） | ❌ | |
+| P2-3 | 用户脚本（自定义 JS 注入） | ❌ | |
+| P2-4 | 多窗口/分屏适配 | ❌ | |
+| P2-5 | 平板/折叠屏双栏 | ❌ | |
+| P2-6 | 无障碍完整走查 | ❌ | |
+| P2-7 | 崩溃上报开关 | ❌ | |
+
+---
+
+## 第 1 轮验收记录
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| `:app:assembleDebug` | ✅ | `BUILD SUCCESSFUL in 53s`；APK 16 MB |
+| `:core:adblock:testDebugUnitTest` | ✅ | 3 tests, 0 failures |
+| `lintDebug` error 级 | ✅ | 首轮 2 个 NewApi error（`windowLightNavigationBar`）修复后 `BUILD SUCCESSFUL` |
+| 安装到 API 36 模拟器 | ✅ | `adb install` Success；冷启动 TotalTime 3.8–5.5 s（软件 GPU 模拟器） |
+| 浅色 / 深色主题 | ✅ | `artifacts/home-r1c.png` / `artifacts/home-r1-dark2.png`；状态栏图标随主题反色 |
+| 形状 morph | ✅ | `artifacts/home-r1-morphed.png`（cookie → 圆 + 12° 旋转） |
+| 旋转后状态保留 | ✅ | `artifacts/rotate-state.png`；morph 状态经 `rememberSaveable` 保留 |
+| 进程 PSS | ✅ | 81 MB（首页空壳，`dumpsys meminfo`） |
+| 规则资产大小 | ✅ | 8 列表 raw 5.50 MiB / assets 5.6 MB，manifest sha256 校验通过 |

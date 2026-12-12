@@ -1,0 +1,146 @@
+# Pectin 手测清单（TESTPLAN）
+
+> 每轮按此清单执行能覆盖的功能，记录到文末「手测记录」。没有跑的项目必须写原因。
+> 设备/模拟器：`pectin` AVD（Android API 36, x86_64, 1080×2400, 2 GB RAM），`emulator-5554`。
+
+## 0. 环境与命令
+
+```bash
+export ANDROID_HOME=$HOME/Android/Sdk
+export PATH=$ANDROID_HOME/platform-tools:$PATH
+
+# 构建
+./gradlew :app:assembleDebug
+./gradlew :app:lintDebug
+./gradlew test
+
+# 安装
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+# 启动
+adb shell am start -n dev.pectin.browser/.MainActivity
+
+# 截图
+adb exec-out screencap -p > /tmp/pectin.png
+
+# 查看崩溃
+adb logcat -d -s AndroidRuntime:E chromium:E
+
+# 内存
+adb shell dumpsys meminfo dev.pectin.browser | head -30
+```
+
+## 1. 第 1 轮必测
+
+| # | 检查 | 步骤 | 期望 |
+| --- | --- | --- | --- |
+| R1-1 | 冷启动 | `adb install` 后启动 | 2 s 内出现新标签页，无闪退 |
+| R1-2 | Expressive 主题 | 观察首页 | 圆角/颜色/字体层级正常，不是默认蓝紫 M3 |
+| R1-3 | 形状 morph | 点击左上圆形 P 标 | 9 边 cookie 平滑 morph 成圆，松手不闪跳 |
+| R1-4 | ToggleButton | 点击 "Shield on/off" | 状态切换、形状与颜色有 expressive 动画 |
+| R1-5 | 深色主题 | `adb shell cmd uimode night yes` | 背景/文字/卡片切为暗色，对比度正常；切回 light 无残留 |
+| R1-6 | 旋转 | 旋转屏幕 | 首页状态保留（morph 开关不重置）；无崩溃 |
+| R1-7 | 返回 | 按系统返回 | 退出应用，不留下空 Activity |
+| R1-8 | 无 WebView 泄漏 | 反复启动/退出 5 次 | `dumpsys meminfo` 无持续增长 |
+| R1-9 | 规则资产 | 检查 APK `assets/filters/` | manifest + 列表文件存在；sha256 与 manifest 一致 |
+| R1-10 | 布局小屏 | 模拟器 1080×2400 与 720p | 快捷拨号 4 列不溢出；文字不截断 |
+
+## 2. P0 浏览验收（随实现启用）
+
+### A. 多标签
+
+1. 连续新建 10 个标签（`example.com` 等不同站点），每页滚动 1 分钟。
+2. `adb shell dumpsys meminfo dev.pectin.browser` 记录 PSS；确认 < 1.2 GB 且不持续增长。
+3. 切标签 10 次：观察不重新加载（无白屏/进度条闪烁），WebView 实例数不增长。
+4. 关闭当前 tab：相邻 tab 激活；关闭最后一个：回到新标签页，应用不退出。
+5. 后台 30 分钟（`adb shell am set-inactive` 或锁屏等待）：返回时当前页不白屏；若被回收，
+   显示加载态并恢复 URL。
+6. 杀进程（`adb shell am kill dev.pectin.browser`）后从最近任务回来：tab URL 列表与活动索引恢复。
+
+### B. 地址栏
+
+1. `example.com`、`https://example.com/a?b=1`、`猫 视频`、`what is pectin` 各输入一次，分类正确。
+2. 在 URL 中间编辑，观察光标不跳到末尾。
+3. 飞行模式下访问站点：错误页显示离线分型 + 重试；DNS 错误、404、自签证书各自不同。
+4. 输入时显示历史/书签补全；关闭搜索建议后无网络请求（`adb logcat` 观察）。
+
+### C. 书签/历史
+
+1. 收藏页 → 编辑标题 → 列表可见；再次收藏同一 URL 不产生重复。
+2. 导出 HTML → 清除数据 → 导入，条目数/标题/URL 一一对应。
+3. 历史按天分组；删除单条与区间后列表即时更新。
+4. 新标签页展示最近书签。
+
+### D. 下载
+
+1. 访问带 `Content-Disposition` 的文件，文件名取 header。
+2. 同时入队 5 个文件，活跃数 ≤ 3；暂停/续传后文件大小与 sha256 正确。
+3. `blob:` 大文件（> 30 MB）下载不 OOM；`data:` 小文件正确落盘。
+4. 下载完成通知可点击打开；APK 29+ 文件出现在 `Download/Pectin`。
+5. 断网/存储满/非法文件名分别给出可读失败原因。
+
+### E. 广告拦截
+
+1. 打开 EasyList 测试页（或记录 3 个已知广告位站点），统计拦截数 > 0，页面无空白/错位。
+2. 关闭总开关后同一页面广告恢复；白名单站点不受影响。
+3. 自定义规则 `||example.com^` 即时预览命中；非法规则报错行列。
+4. 冷启动规则加载 < 300 ms（日志时间戳）；匹配 P95 < 40 µs（JVM 基准）。
+5. 滚动帧率 ≥ 未开启拦截时的 95%（`dumpsys gfxinfo` 或 Perfetto）。
+6. `$removeparam` / `$redirect` / `$csp` 各有单测与真实站点抽查。
+
+### F. 新标签页
+
+1. 添加/删除/重排快捷拨号，杀进程后顺序保留。
+2. 拦截计数与实际面板一致。
+3. 入场动效在 MotionLevel=Reduced/Off 下退化，不崩。
+
+### G. 强制暗色
+
+1. 白底站点：AUTO 下变暗且图片正常；FORCE 下无白闪、图片二次反色正常。
+2. 已声明 `prefers-color-scheme: dark` 的站点在 FORCE 下不重复压暗。
+3. 每站点覆盖三档生效；打印预览不被反色。
+
+### H. 设置
+
+1. 每个开关修改后立即生效或提示重启；杀进程后保留。
+2. 导出配置 → 清空 → 导入，逐项相等；导入非法 JSON 不崩溃。
+3. 关于页许可列表可滚动，规则来源链接可点。
+
+### I. 稳定性
+
+1. `onRenderProcessGone`：`adb shell kill -9 <webview_sandbox_pid>`，出现重试页。
+2. 旋转屏幕、切换深色、锁屏/解锁各 10 次无崩溃。
+3. `adb shell am kill` 后恢复；`adb logcat` 无 `WebView` 泄漏警告。
+4. 深链：`adb shell am start -a android.intent.action.VIEW -d https://example.com`，不产生重复任务。
+5. 分享：从其他应用分享 URL，独立任务打开，原任务栈不受影响。
+
+## 3. 性能与资源预算
+
+| 指标 | 预算 | 测量方式 |
+| --- | --- | --- |
+| 冷启动到首帧 | < 1.5 s（中端机） | `adb shell am start -W` |
+| 规则加载 | < 300 ms（后台线程） | 日志时间戳 |
+| 单请求匹配 P95 | < 40 µs | JVM JMH/简单基准 |
+| 拦截开启滚动帧率 | ≥ 未开启的 95% | `dumpsys gfxinfo` |
+| 10 tab PSS | < 1.2 GB | `dumpsys meminfo` |
+| APK（debug） | < 20 MB（含规则资产） | `ls -lh` |
+| 规则资产 | < 8 MB | `du -sh` |
+
+## 4. 已知坑 / 回归观察点
+
+- **WebView 进入 LazyColumn/Column**：每次组合都可能重建，必须用 `AndroidView(factory)` 且
+  `update` 不 `loadUrl`。回归时旋转/切 tab 观察是否重新加载。
+- **Activity Context 泄漏**：WebView 必须用 `applicationContext` 创建；自定义 View 不持有 Activity。
+- **主线程规则解析**：冷启动若出现 ANR/掉帧，先查规则加载线程。
+- **DataStore 主线程写**：任何 `runBlocking` 出现在设置路径都是 bug。
+- **`destroy()` 顺序**：先 `stopLoading()`、清 client、从父容器移除，再 `destroy()`；不可复用已 destroy 的实例。
+- **深链任务栈**：`singleTask` + 默认 taskAffinity 会把外部链接并入现有任务；分享/文件打开必须独立 taskAffinity。
+- **模拟器**：本机曾出现 `-gpu swiftshader_indirect` 下 qemu 段错误；若复现改用 `-gpu off`（首轮即以此完成，启动约 85 s，启动器会报一次 ANR，点 Wait 即可）。
+- **AGP 9 内置 Kotlin**：不要 apply `org.jetbrains.kotlin.android`；KGP 版本通过 compose/serialization 插件对齐。
+
+## 5. 手测记录
+
+| 日期 | 版本 | 执行人 | 结果 | 备注 |
+| --- | --- | --- | --- | --- |
+| 2026-12-12 | 0.1.0 第 1 轮 | agent | 通过（R1-1…R1-10） | 模拟器 `emulator-5554`（API 36, `-gpu off`）；浅/深色、morph、旋转、状态栏、PSS 81 MB 均验证；Android 13+ 真实机未测 |
+| 2026-12-12 | 规则资产 | agent | 通过 | `scripts/fetch-filters.sh --update` → 8 列表 / 5.50 MiB；重新 `--verify` 通过 |

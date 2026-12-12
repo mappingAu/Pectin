@@ -1,0 +1,83 @@
+package dev.pectin.core.designsystem.theme
+
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.Color
+
+// Pectin's fallback palette (Android < 12 or dynamic colour disabled).
+// Values are hand-picked from the M3 tonal palette for a ripe-citrus brand:
+// leaf green as primary, peel amber as tertiary.
+
+internal val PectinLightColors = lightColorScheme(
+    primary = Color(0xFF356A2E),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFB7F2A6),
+    onPrimaryContainer = Color(0xFF042100),
+    secondary = Color(0xFF52634F),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD5E8CD),
+    onSecondaryContainer = Color(0xFF101F0E),
+    tertiary = Color(0xFF7E5700),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFFFDEA6),
+    onTertiaryContainer = Color(0xFF281900),
+    error = Color(0xFFBA1A1A),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
+    background = Color(0xFFF7FBF1),
+    onBackground = Color(0xFF181D16),
+    surface = Color(0xFFF7FBF1),
+    onSurface = Color(0xFF181D16),
+    surfaceVariant = Color(0xFFDEE5D8),
+    onSurfaceVariant = Color(0xFF424940),
+    outline = Color(0xFF72796E),
+    outlineVariant = Color(0xFFC2C9BD),
+    inverseSurface = Color(0xFF2D322B),
+    inverseOnSurface = Color(0xFFEEF2E8),
+    inversePrimary = Color(0xFF9CD68D),
+    surfaceDim = Color(0xFFD7DBD1),
+    surfaceBright = Color(0xFFF7FBF1),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF1F5EB),
+    surfaceContainer = Color(0xFFEBEFE5),
+    surfaceContainerHigh = Color(0xFFE5E9DF),
+    surfaceContainerHighest = Color(0xFFDFE4DA),
+)
+
+internal val PectinDarkColors = darkColorScheme(
+    primary = Color(0xFF9CD68D),
+    onPrimary = Color(0xFF043900),
+    primaryContainer = Color(0xFF1C4F18),
+    onPrimaryContainer = Color(0xFFB7F2A6),
+    secondary = Color(0xFFB9CCB2),
+    onSecondary = Color(0xFF253422),
+    secondaryContainer = Color(0xFF3B4B37),
+    onSecondaryContainer = Color(0xFFD5E8CD),
+    tertiary = Color(0xFFF7BE45),
+    onTertiary = Color(0xFF422C00),
+    tertiaryContainer = Color(0xFF604100),
+    onTertiaryContainer = Color(0xFFFFDEA6),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+    background = Color(0xFF0F150E),
+    onBackground = Color(0xFFDFE4DA),
+    surface = Color(0xFF0F150E),
+    onSurface = Color(0xFFDFE4DA),
+    surfaceVariant = Color(0xFF424940),
+    onSurfaceVariant = Color(0xFFC2C9BD),
+    outline = Color(0xFF8C9387),
+    outlineVariant = Color(0xFF424940),
+    inverseSurface = Color(0xFFDFE4DA),
+    inverseOnSurface = Color(0xFF2D322B),
+    inversePrimary = Color(0xFF356A2E),
+    surfaceDim = Color(0xFF0F150E),
+    surfaceBright = Color(0xFF353B33),
+    surfaceContainerLowest = Color(0xFF0A0F09),
+    surfaceContainerLow = Color(0xFF171D15),
+    surfaceContainer = Color(0xFF1B211A),
+    surfaceContainerHigh = Color(0xFF252B24),
+    surfaceContainerHighest = Color(0xFF30362E),
+)

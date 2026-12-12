@@ -1,0 +1,35 @@
+Sources:
+  - https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssets@master/filters/badware.txt
+Retrieved: 2026-12-12T04:43:31Z
+License: GPL-3.0 (filter list used as a data asset)
+----- upstream header -----
+! Pectin composite source: https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssets@master/filters/badware.txt
+! Title: uBlock₀ filters – Badware risks
+! Last modified: %timestamp%
+! Expires: 5 days
+! Description: For sites documented to put users at risk of installing adware/crapware/malware, having login credentials stolen, etc.
+! The purpose is to at least ensure a user is warned of the risks ahead.
+! License: https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE
+! Homepage: https://github.com/uBlockOrigin/uAssets
+!
+! GitHub issues: https://github.com/uBlockOrigin/uAssets/issues
+! GitHub pull requests: https://github.com/uBlockOrigin/uAssets/pulls
+!
+! Each entry has to be well enough sourced, see the comments above each entry for sources
+
+! Using request of type `document` will cause the whole site to be blocked through
+! strict blocking, yet the site will render properly if a user still decides to
+! go ahead.
+
+! 2015-03-11: https://blog.emsisoft.com/en/12678/mind-the-pup-top-download-portals-to-avoid/
+! 2015-01-21: https://www.howtogeek.com/207692/yes-every-freeware-download-site-is-serving-crapware-heres-the-proof/
+! 2015-01-11: https://www.howtogeek.com/198622/heres-what-happens-when-you-install-the-top-10-download.com-apps/
+! 2012-06-27: https://insecure.org/news/download-com-fiasco.html
+! 2011-12-05: https://seclists.org/nmap-announce/2011/5
+! 2011-08-22: https://www.extremetech.com/computing/93504-download-com-wraps-downloads-in-bloatware-lies-about-motivations
+! https://github.com/uBlockOrigin/uAssets/issues/926
+! ||download.cnet.com^$doc
+
+! https://github.com/uBlockOrigin/uAssets/issues/79
+||flexytalk.net^
+

@@ -1,0 +1,205 @@
+# Pectin 决策记录（ADR）
+
+> 规则：每个影响架构/体验的裁决都写在这里，包含「问题 → 选项 → 裁决 → 代价」。
+> 后续轮次可以推翻旧 ADR，但必须新增一条 Supersedes 记录，不能静默改口。
+
+---
+
+## ADR-001 广告拦截引擎：纯 Kotlin 规则引擎（路线 B）
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：WebView 没有扩展运行时，`.crx`/MV3 不可用。"内嵌 uBO"必须变成自带规则资产 + 自带匹配语义。实现有两条路线：`adblock-rust`（MPL-2.0，JNI/UniFFI）与纯 Kotlin。
+- **选项**：
+  - A：adblock-rust + UniFFI。语义最接近 uBO，`$csp`/`$redirect` 等白送；代价是 NDK 交叉编译、包体 +3~6 MB、CI 复杂度、JNI 调试与崩溃归因。
+  - B：纯 Kotlin。自建 token 预筛（Aho–Corasick）+ 域名索引 + 正则缓存，自己实现 `@@`/`$badfilter`/`$important`/`$domain` 优先级；工作量更大，语义覆盖约 80–95%。
+- **裁决**：**路线 B**。原因：本项目从零起步，工具链必须可复现；引入 Rust/NDK 会把首轮风险从"产品做不完"变成"构建都跑不起来"。纯 Kotlin 引擎可以做确定性单元测试与基准，便于把性能预算写死；同时避免 JNI 崩溃污染浏览器主进程。
+- **代价 / 兜底**：需要自己维护语义矩阵。若基准显示单请求 P95 > 40 µs，或用真实站点回归发现 EasyList 语义覆盖 < 85%，则在后续 ADR 中重新评估路线 A；届时引擎接口（`FilterEngine.match`）保持不变，可替换实现。
+- **必须覆盖**：`$script $image $stylesheet $xmlhttprequest $document $subdocument $media $font $ping $websocket $third-party $domain $important $redirect $csp $removeparam @@ $badfilter`。
+- **许可**：规则列表以数据资产形式引用（GPL 允许的边界，见 §2.5）。不复制 uBO 的 JS 源码；scriptlet 使用自写的 Apache-2.0 子集实现。
+
+---
+
+## ADR-002 强制暗色：算法压暗优先，CSS 注入兜底，二者互斥
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：网页内容暗色必须与 Pectin 自身主题模式正交；不同 WebView 版本能力不同；粗暴反色会破坏图片、视频、打印样式。
+- **选项**：
+  - A：只用 `WebSettingsCompat.setAlgorithmicDarkeningAllowed(true)`。
+  - B：只用 document-start CSS 反色。
+  - C：能力探测 + A/B 分级。
+- **裁决**：**C**。三档产品语义：
+  - `OFF`：不处理网页。
+  - `AUTO`：`WebViewFeature.isFeatureSupported(ALGORITHMIC_DARKENING)` 且站点未声明暗色时，启用算法压暗；不支持则保持原样（不贸然注入）。
+  - `FORCE`：document-start 注入 CSS：根元素 `filter: invert(1) hue-rotate(180deg)` + 对 `img/video/canvas/svg/picture` 二次反色 + 背景色覆盖；触发前用 `matchMedia('(prefers-color-scheme: dark)')` 探测，已声明暗色的站点跳过。
+- **互斥规则**：AUTO 与 FORCE 不会同时生效；同一次加载只允许一条路径。与广告拦截的 cosmetic 规则分开注入（不同 `<style>` 节点），避免二次压暗。
+- **例外**：每站点三档覆盖；`@media print` 规则强制还原；不处理 PDF / 下载的 HTML 离线文件（交给查看器）。
+- **代价**：CSS 方案对固定定位层、`backdrop-filter`、内联背景图有明显副作用；产品上默认 AUTO 而非 FORCE，FORCE 需用户显式选择。WebView 内核版本差异需要设备实测。
+
+---
+
+## ADR-003 多标签内存策略：每 tab 一个 WebView，上限 6，LRU 销毁
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：10 个标签长时间浏览不能 OOM；后台 30 分钟回来不能白屏；切换标签必须快。
+- **选项**：
+  - A：单 WebView 重建（切 tab 重新 loadUrl）。内存最省，但丢失页面状态、切换慢、视频/表单被毁。
+  - B：每 tab 常驻 WebView，不回收。体验最好，10+ 标签在 2 GB 机器上必 OOM。
+  - C：每 tab 一个实例，但设置保留上限，超出按 LRU 销毁后台实例并保留元数据。
+- **裁决**：**C**。同时保留最多 **6 个** WebView 实例（含当前页）；后台超过阈值时销毁最久未用的实例，记录 URL/标题/滚动比例，`needsReload=true`。收到 `onTrimMemory(UI_HIDDEN)` 时把上限降到 1（只留当前页）；`TRIM_MEMORY_COMPLETE` 前把会话快照写入 DataStore。
+- **恢复**：重建被回收的 tab 时 `loadUrl` 上次 URL，并恢复滚动比例；WebView 自身历史栈不跨进程保留。`onRenderProcessGone` 单独走"渲染器崩溃"错误层，销毁实例后重建。
+- **代价**：被回收标签重新激活时有短暂白屏/重载；后台标签的 JS 定时器会暂停（对省电有利）。隐身标签不写入快照。
+
+---
+
+## ADR-004 下载器：自研前台服务（OkHttp），不用系统 DownloadManager
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：下载必须覆盖 `Content-Disposition`、`blob:`、`data:`、`magnet:`，支持并发上限 3、暂停/续传/重试/取消、进度通知、完成后打开，保存到 `Download/Pectin`。
+- **选项**：
+  - A：`DownloadManager`。系统负责通知/续传/Scoped Storage，代码少；但无法拿到 WebView 的 Cookie/Referer、无法可控并发、无法处理 blob/data、查询进度粗糙、暂停语义受系统限制。
+  - B：自研前台服务 + OkHttp + Room 队列。
+- **裁决**：**B**。下载项在 Room 中持久化；`DownloadService` 前台服务持有 3 个 OkHttp 并发槽；`Range` + `ETag/Last-Modified` 实现续传；进度写库并限频更新通知（≥500 ms）。API 29+ 通过 MediaStore 写入 `Downloads/Pectin`；26–28 使用 `WRITE_EXTERNAL_STORAGE` + 公共目录（分版本实现）。
+- **代价**：通知、前台服务生命周期、存储权限、失败重试都要自己写；服务被系统杀死后要能恢复队列。`blob:` 下载需要在 document-start 注入一段受控桥接脚本，把 blob 转 Base64 分块回传（后续轮次实现）。
+- **不接管**：`magnet:`/`mailto:`/`intent:` 交给系统解析；外部下载器开关打开时把 http(s) 链接交给 `ACTION_VIEW`。
+
+---
+
+## ADR-005 设置存储：DataStore + kotlinx.serialization JSON + schemaVersion
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：设置项多且会持续增加，需要原子写、迁移、导入导出。
+- **选项**：
+  - A：Preferences DataStore（逐 key）。简单，但类型不安全、迁移分散、导入导出要拼接。
+  - B：Proto DataStore + protobuf 代码生成。类型安全、向前兼容；但新增 protobuf 插件与生成链，首轮成本高。
+  - C：DataStore<BrowserSettings> + 自定义 JSON Serializer。
+- **裁决**：**C**。`BrowserSettings` 是单一不可变 data class，自带 `schemaVersion`；升级时用纯函数 `migrate(oldJson)` 逐版本改写。写入使用 `dataStore.updateData {}`，全量对象很小（< 16 KB），不存在性能问题。导出/导入直接复用同一 JSON。
+- **代价**：整体重写而非局部写入；小对象下可忽略。JSON 迁移必须写单测，否则历史用户配置会丢。
+
+---
+
+## ADR-006 单 Activity + 受控的多 Activity 边界
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：哪些能力必须离开主 Activity？
+- **裁决**：默认 **1 个 MainActivity**（`singleTask`），浏览/标签/设置/书签/历史/下载全部 Compose 路由。允许且仅允许以下独立 Activity，且每个都必须在 `docs/ACTIVITIES.md` 登记 launchMode、intent-filter、回传契约：
+  1. `IncognitoActivity`（`process=":incognito"`，API 28+ 用 `WebView.setDataDirectorySuffix` 隔离数据域；见 ADR-011）。
+  2. `OpenWithActivity`（`ACTION_VIEW` 多文档：从文件管理器打开 html/mhtml；`taskAffinity` 独立，避免污染用户原任务栈）。
+  3. `ShareReceiverActivity`（`ACTION_SEND`：分享 URL 进来；独立任务；不把收到的 URL 塞进用户已有标签栈）。
+  4. `FilePickerFallbackActivity`（仅 OEM 无 `ACTION_GET_CONTENT` 时的兜底；用 `ACTION_OPEN_DOCUMENT`/`ACTION_GET_CONTENT` 组合，正常情况下不启用）。
+- **代价**：多进程/多任务的状态同步（例如隐身会话不能出现在主任务最近标签里）需要显式设计；文件选择器正常路径仍走 Activity Result API，不额外开 Activity。
+
+---
+
+## ADR-007 新标签页与浏览器主界面的 Composable 边界
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：新标签页放 WebView 里（HTML）还是 Compose？
+- **裁决**：**纯 Compose**，作为 `Browser` 路由在 `activeTab == null` 或无页面时的内容；零 WebView。快捷拨号、最近书签、常访问、拦截计数都从仓库读；入场动效使用 expressive spring。
+- **代价**：不能复用网页版的快捷拨号生态；所有 UI 与交互要自己实现。收益是启动快、可主题化、可访问性可控。
+
+---
+
+## ADR-008 状态恢复粒度：会话 URL 列表 + 滚动比例，不恢复 WebView 历史栈
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：进程被杀后恢复到什么程度？
+- **选项**：完整恢复 WebView 历史（不可行，无跨进程序列化）；只恢复首页（体验差）；恢复 URL 列表 + 活动索引（折中）。
+- **裁决**：持久化 tab 的 `url/title/faviconKey/isIncognito/scrollRatio` 与 `activeTabId`；只懒加载当前 tab，后台 tab 首次激活时再加载。表单内容、POST 结果、JS 状态不恢复。隐身 tab 不落盘。
+- **代价**：杀进程后无法前进/后退到旧历史；对"日常浏览器"可接受，且比白屏好。保存节流：页面停止加载/切后台时写，避免每帧写盘。
+
+---
+
+## ADR-009 规则资产默认集与争议边界
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **默认启用**：EasyList、EasyPrivacy、uBO filters、uBO badware、uBO quick-fixes、uBO unbreak。
+- **默认关闭**：uBO annoyances（社媒按钮、cookie 提示、newsletter 弹层）。原因：误杀和站点功能破坏概率高，普通用户默认开启会先感受到"网页坏了"。设置中可一键开启。
+- **争议裁决**：
+  - **第一方广告**：不做启发式特殊拦截，只按规则匹配；避免把站点自身内容误杀。
+  - **YouTube**：不写站点专用脚本；WebView 内 YouTube 的贴片广告取决于规则与播放器行为，不承诺 100% 去广告。禁止为此引入 GPL 源码。
+  - **dark mode 规则**：不引入 uBO annoyances 里的 dark-mode 专用规则，强制暗色统一走 ADR-002，避免二次压暗。
+- **代价**：默认配置比 uBO 保守，部分站点广告仍会出现；可在自定义规则与列表开关中补齐。
+- **资产约束**：所有列表在构建期下载、sha256 校验、随 APK 打包；附上游 LICENSE 与来源清单；不允许运行时静默下载可执行代码。
+
+---
+
+## ADR-010 依赖与工具链锁定
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **裁决**：版本从 Google Maven / Maven Central 的 `maven-metadata.xml` 实际解析后写入 `gradle/libs.versions.toml`，禁用 `latest.release` 与动态版本。当前锁定：
+  - Gradle `9.9.4`，AGP `9.5.3`（AGP 9.5 要求 Gradle ≥ 9.6，使用内置 Kotlin）
+  - Kotlin / Compose compiler `2.4.21`（通过 `org.jetbrains.kotlin.plugin.compose` 对齐内置 KGP）
+  - Compose BOM `2026.12.00` → Compose `1.13.1`、Material3 `1.5.0`（Expressive 组件稳定）
+  - compileSdk `37` + `compileSdkMinor = 2`（Compose 1.13.1 的 AAR 要求 API 37.1+；平台装的是 `android-37.2`），targetSdk `37`，minSdk `26`
+  - JDK 25（Fedora `java-25-openjdk-devel`；AGP 9 需要完整 JDK，JRE-only 会报 `JAVA_COMPILER` 缺失）
+  - WebKit `1.18.0`、Navigation `2.10.2`、Lifecycle `2.11.1`、DataStore `1.3.0`
+- **构建网络**：`settings.gradle.kts` 把阿里云 Google/Public/Gradle-Plugin 镜像放在官方仓库之前，作为中国大陆网络的加速；官方仓库保留为回退。Gradle 发行版在 CI 首次运行由 wrapper 下载。
+- **代价**：AGP 9 的内置 Kotlin 与 KGP 插件版本必须保持兼容；升级前先在分支跑 `assembleDebug` + `lint` + 单测。工具链没有 Android Studio 时以 CLI 为准。
+
+---
+
+## ADR-011 隐身模式：独立进程 + 独立 WebView 数据目录
+
+- **日期**：2026-12-12
+- **状态**：Accepted（待实现）
+- **问题**：WebView 的 Cookie/存储是按应用全局的，同一个进程里无法真正隔离隐身与普通会话。
+- **裁决**：隐身会话跑在 `:incognito` 进程的 `IncognitoActivity`。API 28+ 在进程启动时调用 `WebView.setDataDirectorySuffix("incognito")`，获得独立 Cookie/缓存/Storage；API 26–27 无该 API，退化为独立进程 + 会话结束时清 Cookie/缓存/表单的弱隔离，并在设置里标注。
+- **附加规则**：隐身 tab 不写 Room/DataStore 会话快照；退出即清；可选 `FLAG_SECURE` 防截屏（默认关）。普通与隐身会话不共享 tab 列表。
+- **代价**：多进程带来内存占用与启动成本；Activity 间不能共享 ViewModel，需要显式契约。
+
+---
+
+## ADR-012 搜索建议：本地历史优先，网络建议可关且默认不发送
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **裁决**：地址栏自动补全优先用本地历史/书签（即时、零网络）。搜索引擎远程建议默认**关闭**，用户开启后才在 150 ms 防抖后请求；请求不携带 Cookie，可用 `%s` 自定义引擎模板。切换引擎时清空建议缓存。
+- **代价**：默认体验比 Chrome 少一些网络联想，但符合 Pectin 的隐私定位；需要自己实现本地前缀匹配与去重排序。
+
+---
+
+## ADR-013 JS 弹窗与权限请求走 Compose，不弹系统原生 AlertDialog
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：`WebChromeClient.onJsAlert/onJsConfirm/onJsPrompt` 与 `onPermissionRequest`、地理/摄像头授权需要 UI。
+- **裁决**：ChromeClient 只把请求投递到 `Channel`/`Flow`，由 Compose 层渲染 M3 对话框；`JsResult`/`PermissionRequest` 由持有者暂存并在用户选择后回调，超时/页面销毁时按拒绝处理，避免泄漏。文件选择器用 Activity Result API，`onShowFileChooser` 保存 `ValueCallback<Array<Uri>>` 并在回调后清空。
+- **代价**：多一层状态机；必须保证每个请求 exactly-once 完成，否则 WebView 页面会卡住。
+
+---
+
+## ADR-014 字体缩放与页面缩放：尊重系统字体，页面缩放独立
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **裁决**：Pectin 自身 UI 跟随系统字体缩放；WebView 默认 `textZoom=100`，设置里的"字体大小"映射到 `textZoom`；"页面缩放默认值"通过 `setInitialScale`/viewport 处理。关闭 `setSupportZoom(false)` 之外的强制缩放，避免双指缩放与可访问性冲突（设置中可覆盖）。`setBuiltInZoomControls=true` 但隐藏缩放按钮。
+- **代价**：不同站点的 viewport 行为不一致，需要在 TESTPLAN 里用固定站点矩阵回归。
+
+---
+
+---
+
+## ADR-015 默认使用品牌调色板，动态取色作为可选开关
+
+- **日期**：2026-12-12
+- **状态**：Accepted（实现于 `PectinTheme(dynamicColor = false)`；设置开关 P0-H 接入）
+- **问题**：Android 12+ 的动态取色（Material You）很主流，但会让 Pectin 在所有设备上长得和系统应用一样，失去品牌识别；强制暗色/广告拦截需要一个稳定的视觉锚点。
+- **裁决**：默认关闭动态取色，使用 Pectin 的叶绿 + 果皮琥珀调色板；设置中可开启动态取色（跟随壁纸）。深色/浅色仍跟随系统，二者正交。
+- **代价**：偏好 Material You 的用户需要主动开启；动态色开启后部分组件的对比度由系统壁纸决定，需要回归。
+
+## 后续待决（不阻塞当前轮次）
+
+- 同步接口的协议与冲突策略（先留接口，不联网）。
+- 阅读模式的提取规则与版权边界。
+- 标签组的持久化模型。
+- 平板/折叠屏双栏布局（WindowSizeClass）。

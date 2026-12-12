@@ -1,0 +1,35 @@
+Sources:
+  - https://easylist.to/easylist/easylist.txt
+Retrieved: 2026-12-12T04:43:31Z
+License: GPL-3.0 (filter list used as a data asset)
+----- upstream header -----
+! Pectin composite source: https://easylist.to/easylist/easylist.txt
+[Adblock Plus 2.0]
+! Version: 202612120435
+! Title: EasyList
+! Last modified: 12 Dec 2026 04:35 UTC
+! Expires: 4 days (update frequency)
+! Commit: 2e7a2a4eb0d75f5f9f1ee70d7c19b918dc44deb8
+! *** easylist:template_header.txt ***
+! 
+! Please report any unblocked adverts or problems
+! in the forums (https://forums.lanik.us/)
+! or via e-mail (easylist@protonmail.com).
+! 
+! Homepage: https://easylist.to/
+! Licence: https://easylist.to/pages/licence.html
+! GitHub issues: https://github.com/easylist/easylist/issues
+! GitHub pull requests: https://github.com/easylist/easylist/pulls
+! 
+! -----------------------General advert blocking filters-----------------------!
+! *** easylist:easylist/easylist_general_block.txt ***
+&rb=&uuid=$third-party
+&subaffid=%$subdocument,third-party
+-ad-manager/$~stylesheet
+-ad-sidebar.$image
+-ad.jpg.pagespeed.$image
+-ads-manager/$domain=~wordpress.org
+-ads/assets/$script,domain=~web-ads.org
+-assets/ads.$~script
+-banner-ads-$~script
+-contrib-ads.$~stylesheet

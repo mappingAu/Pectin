@@ -1,0 +1,70 @@
+# Pectin
+
+A built-from-scratch Android browser shell: **Kotlin + Jetpack Compose + Material 3
+Expressive**, no WebView-based UI chrome, no "demo that loads a page".
+
+Pectin aims to be a browser a normal person can use as their daily driver: real tabs,
+a smart address bar, bookmarks/history, downloads, a real content blocker, force-dark,
+a full settings surface, and a stable WebView lifecycle.
+
+## Status
+
+Early development. See [docs/FEATURES.md](docs/FEATURES.md) for the honest, per-feature
+progress table (it is the source of truth). Round 1 delivers the build skeleton, the
+Expressive theme + shape-morph shell, the architecture/decision docs, and the filter
+asset pipeline.
+
+## Build
+
+```bash
+export ANDROID_HOME=$HOME/Android/Sdk
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Requirements:
+
+- A full JDK 17+ (JRE-only fails: tested with Fedora `java-25-openjdk-devel`)
+- Android SDK with platform 37.2 (`compileSdk = 37`, `compileSdkMinor = 2`) and build-tools 37
+- Gradle 9.9.4 (the wrapper downloads it)
+- Network access for the first dependency resolution. `settings.gradle.kts` lists
+  Aliyun mirrors first for China networks, with Google Maven / Maven Central as
+  fallbacks.
+
+## Modules
+
+```
+:app                  app shell, Compose UI, navigation, manual DI
+:core:designsystem    MaterialExpressiveTheme, tokens, motion, shared components
+:core:adblock         filter asset manifest (+ engine in later rounds)
+```
+
+Target module graph (see `docs/ARCHITECTURE.md`) adds `:core:browser`,
+`:core:data`, `:core:common` as features land.
+
+## Docs
+
+| Doc | What it covers |
+| --- | --- |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | module graph, data flow, WebView lifecycle |
+| [DECISIONS.md](docs/DECISIONS.md) | ADRs: filter engine, force dark, tab memory, downloads, settings, incognito |
+| [FEATURES.md](docs/FEATURES.md) | P0/P1/P2 matrix with acceptance checks |
+| [ACTIVITIES.md](docs/ACTIVITIES.md) | Activity inventory and result contracts |
+| [TESTPLAN.md](docs/TESTPLAN.md) | manual test checklist + performance budgets |
+
+## Filter assets
+
+```bash
+./scripts/fetch-filters.sh           # download + verify against committed manifest
+./scripts/fetch-filters.sh --update  # intentionally refresh (review diff first)
+./scripts/fetch-filters.sh --verify  # offline integrity check
+```
+
+Assets live in `core/adblock/src/main/assets/filters/`, with sha256 manifest, provenance,
+and upstream license headers. Rule text is used as a data asset only; Pectin does not
+link upstream GPL source code.
+
+## License
+
+Project code: Apache-2.0 (LICENSE to be added). Bundled filter lists retain their
+upstream licenses; see `core/adblock/src/main/assets/filters/licenses/`.

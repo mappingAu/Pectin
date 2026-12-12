@@ -1,0 +1,24 @@
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+app/release/
+
+# Tooling / scratch
+.tooling/
+.run/
+.android-sdk/
+.android-avd/
+.android-user/
+.home/
+dist/*.apk
+!dist/.gitkeep
+
+# OS / editor
+.DS_Store
+*.swp

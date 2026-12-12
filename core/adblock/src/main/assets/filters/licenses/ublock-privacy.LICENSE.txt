@@ -1,0 +1,35 @@
+Sources:
+  - https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssets@master/filters/privacy.txt
+Retrieved: 2026-12-12T04:43:31Z
+License: GPL-3.0 (filter list used as a data asset)
+----- upstream header -----
+! Pectin composite source: https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssets@master/filters/privacy.txt
+! Title: uBlock filters – Privacy
+! Last modified: %timestamp%
+! Expires: 7 days
+! Description: |
+!   Some of these filters make use of the `important` filter option,`
+!   which purpose is to guarantee that a filter won't be overriden by
+!   exception filters.
+! License: https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE
+! Homepage: https://github.com/uBlockOrigin/uAssets
+!
+! GitHub issues: https://github.com/uBlockOrigin/uAssets/issues
+! GitHub pull requests: https://github.com/uBlockOrigin/uAssets/pulls
+
+! Redirect to neutered Google Analytics
+||google-analytics.com/analytics.js$script,xhr,redirect=google-analytics_analytics.js:5
+
+! Redirect to neutered Google Analytics Experiments
+||google-analytics.com/cx/api.js$script,redirect=google-analytics.com/cx/api.js:5
+
+! https://www.reddit.com/r/uBlockOrigin/comments/xif3tf/
+||googletagmanager.com/gtag/js$script,xhr,redirect=googletagmanager_gtm.js:5
+! https://github.com/uBlockOrigin/uAssets/issues/29730
+||googletagmanager.com/gtag/js?id=$removeparam=gtm
+||googletagmanager.com/gtag/js?id=$removeparam=cx
+
+! https://github.com/gorhill/uBlock/issues/1411
+! https://www.reddit.com/r/firefox/comments/3pwcey/firefox_extension_download_manager_s3_asks_for/
+! https://www.reddit.com/r/chrome/comments/473ves/help_how_to_remove_qipru_redirect_when_searching/
+||lnkr.us^$doc
