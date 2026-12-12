@@ -30,7 +30,6 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -83,6 +82,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -533,8 +533,6 @@ private fun ShortcutButtonGroup(
                 label = "shortcut-corner",
             )
             Surface(
-                onClick = actions[index],
-                interactionSource = source,
                 modifier = Modifier
                     .weight(weight)
                     .height(48.dp),
@@ -543,7 +541,14 @@ private fun ShortcutButtonGroup(
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
             ) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(corner))
+                        .clickable(
+                            interactionSource = source,
+                            indication = ripple(),
+                            onClick = actions[index],
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(

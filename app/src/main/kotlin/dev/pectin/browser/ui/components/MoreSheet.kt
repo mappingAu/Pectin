@@ -3,7 +3,6 @@ package dev.pectin.browser.ui.components
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -34,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -155,8 +155,6 @@ private fun MoreActionCard(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        onClick = action.onClick,
-        interactionSource = interactionSource,
         modifier = modifier,
         shape = RoundedCornerShape(corner),
         color = action.containerColor,
@@ -165,6 +163,12 @@ private fun MoreActionCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .clip(RoundedCornerShape(corner))
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = ripple(),
+                    onClick = action.onClick,
+                )
                 .padding(14.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {

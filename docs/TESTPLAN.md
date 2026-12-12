@@ -318,6 +318,15 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R21-6 | 快捷三钮文字居中 | Box fillMaxSize + Center | ✅ `r21-shortcut-centering.png` |
 | R21-7 | Ripple 不超出圆角 | Surface 点击层裁剪 | ✅ 代码/按压保持 |
 
+## 1v. 第 22 轮 Ripple 验收（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R22-1 | 快捷三钮 ripple | 可见、圆角裁剪 | ✅ `r22-ripple-visible.png` |
+| R22-2 | More 卡片 ripple | 可见、圆角裁剪 | ✅ 代码 |
+| R22-3 | bump/形状 | 24→16dp 联动 | ✅ |
+| R22-4 | 构建/单测 | assemble/lint/tests | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

@@ -708,6 +708,17 @@
   - 底栏恢复 icon-only Back/Forward/Home/More；NTP 快捷入口使用标准 ButtonGroup。
 - **验证**：0.18.0 真机截图。
 
+---
+
+## ADR-039 显式 ripple indication 与圆角裁剪
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **问题**：上一版用 `Surface(onClick)` 实现圆角裁剪，但其内部指示层在深色卡片上几乎不可见，效果等同隐藏 ripple。
+- **裁决**：改为非点击 `Surface` + 内容层 `Modifier.clip(shape).clickable(interactionSource, indication = ripple())`；
+  ripple 由显式 Material3 `ripple()` 绘制，clip 跟随 24dp→16dp 的 spring 圆角变化。快捷三钮与 More 卡片共用此方案。
+- **验证**：`r22-ripple-visible.png`；按压时按钮保持 bump/让位。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。
