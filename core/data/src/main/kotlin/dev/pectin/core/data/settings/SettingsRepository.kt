@@ -37,6 +37,10 @@ class SettingsRepository private constructor(
         dataStore.updateData { current -> current.copy(restoreTabs = enabled) }
     }
 
+    suspend fun setAdBlockEnabled(enabled: Boolean) {
+        dataStore.updateData { current -> current.copy(adBlockEnabled = enabled) }
+    }
+
     suspend fun setCustomUserAgent(value: String) {
         dataStore.updateData { current -> current.copy(customUserAgent = value) }
     }

@@ -43,9 +43,11 @@ data class BrowserSettings(
     /** Empty means Pectin's real-device default user agent. */
     val customUserAgent: String = "",
     val quickDialSites: List<QuickDialSite> = DefaultQuickDialSites,
+    /** Offline EasyList/uBlock host + cosmetic filtering. */
+    val adBlockEnabled: Boolean = true,
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 4
+        const val CURRENT_SCHEMA: Int = 5
     }
 }
 

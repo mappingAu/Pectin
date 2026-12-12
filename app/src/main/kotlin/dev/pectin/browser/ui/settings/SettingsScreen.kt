@@ -44,11 +44,13 @@ fun SettingsScreen(
     restoreLastPage: Boolean,
     restoreTabs: Boolean,
     customUserAgent: String,
+    adBlockEnabled: Boolean,
     onQuickDialEnabledChange: (Boolean) -> Unit,
     onFloatingToolbarChange: (Boolean) -> Unit,
     onRestoreLastPageChange: (Boolean) -> Unit,
     onRestoreTabsChange: (Boolean) -> Unit,
     onCustomUserAgentChange: (String) -> Unit,
+    onAdBlockEnabledChange: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     var uaDraft by rememberSaveable(customUserAgent) { mutableStateOf(customUserAgent) }
@@ -88,6 +90,12 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp),
+            )
+            SettingsToggleRow(
+                title = t("Block ads and trackers"),
+                subtitle = t("Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking."),
+                checked = adBlockEnabled,
+                onCheckedChange = onAdBlockEnabledChange,
             )
             SettingsToggleRow(
                 title = t("Quick dial"),

@@ -79,6 +79,10 @@ fun PectinApp(
         }
     }
 
+    LaunchedEffect(settings.adBlockEnabled) {
+        app.browserEngine.setAdBlockEnabled(settings.adBlockEnabled)
+    }
+
     LaunchedEffect(settings.customUserAgent) {
         app.browserEngine.setCustomUserAgent(settings.customUserAgent)
     }

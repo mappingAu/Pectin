@@ -18,6 +18,11 @@ class PectinWebViewClient(
         request: WebResourceRequest,
     ): Boolean = engine.shouldOverrideUrlLoading(view, request.url.toString())
 
+    override fun shouldInterceptRequest(
+        view: WebView,
+        request: WebResourceRequest,
+    ): WebResourceResponse? = engine.interceptRequest(request)
+
     override fun onPageStarted(
         view: WebView,
         url: String,

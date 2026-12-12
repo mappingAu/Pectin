@@ -49,9 +49,13 @@ progress table (it is the source of truth).
   Russian and Urdu (with per-app locale config), direct custom UA editing, editable Quick dial with
   favicons, centered shortcut labels, and a fully static new-tab page without entrance/press/scroll
   animations or scrim.
+- **Round 16**: embedded EasyList/uBlock host + cosmetic filtering through
+  `shouldInterceptRequest` and an injected style element; Settings toggle defaults on. Scoped `$` options,
+  path regexes and scriptlets are intentionally not evaluated yet to avoid over-blocking.
 - **Round 15**: signed release build, package `org.pectin.wvbrowser`, version 0.12.0. PKCS12 keystore,
   RSA 4096, 20,000-day validity. See [docs/RELEASE.md](docs/RELEASE.md).
-- Next: WebChromeClient callbacks, blob/long-press downloads, blocker engine and dark mode; P1 follows.
+- **Release 0.13.0**: package `org.pectin.wvbrowser`, signed with the 20,000-day PKCS12 key.
+- Next: WebChromeClient callbacks, blob/long-press downloads, force-dark and P1; blocker engine started in Round 16.
 
 ## Build
 

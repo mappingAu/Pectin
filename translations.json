@@ -82,7 +82,9 @@
     "Paused": "已暂停",
     "Completed": "已完成",
     "Failed": "失败",
-    "Canceled": "已取消"
+    "Canceled": "已取消",
+    "Block ads and trackers": "拦截广告和跟踪器",
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "使用内置 EasyList 与 uBlock Origin 规则进行网络请求和页面元素拦截。"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -167,7 +169,9 @@
     "Paused": "पॉज़ किया गया",
     "Completed": "पूर्ण",
     "Failed": "विफल",
-    "Canceled": "रद्द किया गया"
+    "Canceled": "रद्द किया गया",
+    "Block ads and trackers": "विज्ञापन और ट्रैकर ब्लॉक करें",
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "नेटवर्क और कॉस्मेटिक ब्लॉकिंग के लिए बंडल किए गए EasyList और uBlock Origin नियमों का उपयोग करें।"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -252,7 +256,9 @@
     "Paused": "En pausa",
     "Completed": "Completado",
     "Failed": "Fallido",
-    "Canceled": "Cancelado"
+    "Canceled": "Cancelado",
+    "Block ads and trackers": "Bloquear anuncios y rastreadores",
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "Usa las reglas incluidas de EasyList y uBlock Origin para el bloqueo de red y cosmético."
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -337,7 +343,9 @@
     "Paused": "En pause",
     "Completed": "Terminé",
     "Failed": "Échec",
-    "Canceled": "Annulé"
+    "Canceled": "Annulé",
+    "Block ads and trackers": "Bloquer les publicités et les traqueurs",
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "Utilisez les règles EasyList et uBlock Origin intégrées pour le blocage réseau et cosmétique."
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -422,7 +430,9 @@
     "Paused": "متوقف مؤقتًا",
     "Completed": "مكتمل",
     "Failed": "فشل",
-    "Canceled": "ملغى"
+    "Canceled": "ملغى",
+    "Block ads and trackers": "حظر الإعلانات والمتتبعات",
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "استخدم قواعد EasyList وuBlock Origin المضمّنة لحظر الشبكة وعناصر الصفحة."
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -507,7 +517,9 @@
     "Paused": "বিরতিতে",
     "Completed": "সম্পন্ন",
     "Failed": "ব্যর্থ",
-    "Canceled": "বাতিল হয়েছে"
+    "Canceled": "বাতিল হয়েছে",
+    "Block ads and trackers": "বিজ্ঞাপন ও ট্র্যাকার ব্লক করুন",
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "নেটওয়ার্ক ও কসমেটিক ব্লকিংয়ের জন্য বান্ডল করা EasyList ও uBlock Origin নিয়ম ব্যবহার করুন।"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -592,7 +604,9 @@
     "Paused": "Pausado",
     "Completed": "Concluído",
     "Failed": "Falhou",
-    "Canceled": "Cancelado"
+    "Canceled": "Cancelado",
+    "Block ads and trackers": "Bloquear anúncios e rastreadores",
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "Use as regras incluídas do EasyList e uBlock Origin para bloqueio de rede e cosmético."
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -677,7 +691,9 @@
     "Paused": "На паузе",
     "Completed": "Завершено",
     "Failed": "Ошибка",
-    "Canceled": "Отменено"
+    "Canceled": "Отменено",
+    "Block ads and trackers": "Блокировать рекламу и трекеры",
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "Использовать встроенные правила EasyList и uBlock Origin для сетевой и косметической блокировки."
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -762,6 +778,8 @@
     "Paused": "موقوف",
     "Completed": "مکمل",
     "Failed": "ناکام",
-    "Canceled": "منسوخ"
+    "Canceled": "منسوخ",
+    "Block ads and trackers": "اشتہارات اور ٹریکرز بلاک کریں",
+    "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking.": "نیٹ ورک اور کاسمیٹک بلاکنگ کے لیے شامل EasyList اور uBlock Origin قواعد استعمال کریں۔"
   }
 }

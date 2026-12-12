@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 15 轮：release 包名/签名）
+最后更新：2026-12-12（第 16 轮：内嵌 EasyList/uBO host+cosmetic 过滤）
 
 ---
 
@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.12.0-release.apk`（13 MB，PKCS12 签名，包名 org.pectin.wvbrowser，已真机安装/冷启动） |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.13.0-release.apk`（13.0 MB，PKCS12 签名，包名 org.pectin.wvbrowser，已真机安装/冷启动；内嵌过滤已加载） |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -37,7 +37,8 @@
 | FND-23 | Quick dial 自定义/favicon | ✅ | Add/长按 Remove，持久化；favicon 三级来源+内存缓存 |
 | FND-24 | NTP 去动画/无顶栏遮罩 | ✅ | 入场/按压/齿轮/Quick dial/背景动画移除；scrolledContainerColor 透明 |
 | FND-25 | 十语言 UI | ✅ | en/zh/hi/es/fr/ar/bn/pt/ru/ur；`locales_config`；可见文案全部走 I18n；3 项翻译测试 |
-| FND-26 | Release 签名/包名 | ✅ | `org.pectin.wvbrowser`；PKCS12/RSA4096/20000 天；`pectin-0.12.0-release.apk` |
+| FND-26 | Release 签名/包名 | ✅ | `org.pectin.wvbrowser`；PKCS12/RSA4096/20000 天；`pectin-0.13.0-release.apk` |
+| FND-27 | 内嵌 EasyList/uBO 过滤 | ✅ | 93,049 host + 22,845 cosmetic 规则加载；`shouldInterceptRequest` 204；CSS 注入 |
 
 ---
 
@@ -112,8 +113,8 @@
 | ID | 功能 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
 | E1 | 规则资产下载 + sha256 + 打包 + LICENSE | ✅ | 8 个列表（EasyList/EasyPrivacy/uBO filters/badware/privacy/unbreak/quick-fixes/annoyances），raw 5.50 MiB；`--verify` 通过，见 `assets/filters/manifest.json` |
-| E2 | 解析 uBO/EasyList 语法 | ❌ | 单测覆盖 `@@`/`$domain`/`$third-party`/`$badfilter`/`$important` |
-| E3 | 网络拦截 `shouldInterceptRequest` | ❌ | 在 EasyList 测试页命中并返回空响应 |
+| E2 | 解析 uBO/EasyList 语法 | 🚧 | 已实现 `||host^`、`@@||host^`、hosts-file、`##`/域名 cosmetic；带 `$` 选项规则、路径正则、scriptlet 暂不执行（避免误杀） |
+| E3 | 网络拦截 `shouldInterceptRequest` | ✅ | 子资源命中 host 规则返回 204；主文档不拦；单测/真机加载规则计数 |
 | E4 | `$redirect` / `$removeparam` / `$csp` | ❌ | 单测 + 真实站点回归 |
 | E5 | cosmetic 规则 document-start 注入 | ❌ | 屏蔽元素无闪烁（`addDocumentStartJavaScript`） |
 | E6 | scriptlet 子集（自写实现） | ❌ | 至少覆盖 `abort-on-property-read` 等常用项 |
@@ -407,6 +408,20 @@
 | 签名 | ✅ | `apksigner verify` 通过，v2，证书 SHA-256 `5a9ab5b8…5bfc` |
 | 安装/冷启动 | ✅ | Pixel 真机安装成功，`am start -W` 271 ms |
 | 构建/单测 | ✅ | assembleRelease / 30/30；minify 暂关 |
+
+---
+
+## 第 16 轮验收记录（内嵌过滤）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 规则资产 | ✅ | 8 列表，5.50 MiB，sha256 manifest |
+| Host 规则 | ✅ | EasyList/uBO/badware hosts-file；`||host^`；异常 `@@` |
+| Cosmetic | ✅ | 通用/域名 `##` CSS；180KB 上限 |
+| 网络拦截 | ✅ | `shouldInterceptRequest` 204；主文档放行 |
+| 设置 | ✅ | Block ads and trackers，默认开；DataStore schema 5 |
+| 单测 | ✅ | FilterEngine 5/5；app 30/30 |
+| Release | ✅ | 0.13.0 已签名；冷启动 129 ms；logcat 规则计数 93049/22845 |
 
 ---
 

@@ -34,6 +34,7 @@ class SettingsActivity : ComponentActivity() {
                     restoreLastPage = settings.restoreLastPage,
                     restoreTabs = settings.restoreTabs,
                     customUserAgent = settings.customUserAgent,
+                    adBlockEnabled = settings.adBlockEnabled,
                     onQuickDialEnabledChange = { enabled ->
                         scope.launch { app.settingsRepository.setQuickDialEnabled(enabled) }
                     },
@@ -48,6 +49,9 @@ class SettingsActivity : ComponentActivity() {
                     },
                     onCustomUserAgentChange = { value ->
                         scope.launch { app.settingsRepository.setCustomUserAgent(value) }
+                    },
+                    onAdBlockEnabledChange = { enabled ->
+                        scope.launch { app.settingsRepository.setAdBlockEnabled(enabled) }
                     },
                     onBack = { finish() },
                 )

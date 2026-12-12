@@ -598,6 +598,29 @@
   `package: org.pectin.wvbrowser versionCode=20 versionName=0.12.0`；证书 4096-bit，有效期 20000 天；
   `am start` 冷启动 271 ms。
 
+---
+
+## ADR-033 内嵌 EasyList/uBO 过滤子集与安全边界
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **裁决**：
+  - `FilterEngine` 解析随包 5.50 MiB 的 EasyList/EasyPrivacy/uBO 列表，仅执行：
+    - `||host^` host/子域拦截与 `@@||host^` host 白名单；
+    - hosts-file（`0.0.0.0`/`127.0.0.1`）；
+    - `##selector` 与 `domain##selector` cosmetic CSS。
+  - **跳过带 `$` options 的 host 规则**。因为没有实现 `$third-party`、`$domain=`、`$popup` 等作用域，
+    把 scoped 规则当全局 host 规则会过度封禁整站；宁可漏杀，不误杀。
+  - 跳过路径正则/`*`、procedural cosmetic、scriptlet、HTML filter。
+  - `shouldInterceptRequest` 对非主文档的命中返回 204 空响应；主文档永不拦。
+  - 页面完成后注入 `<style id="pectin-adblock">`，通用+域名 CSS，最多 180 KB。
+  - 过滤在 `Application` 的 IO 协程加载；加载完成前请求不拦。UI 有默认开启的
+    “Block ads and trackers” 开关（DataStore schema 5）。
+- **验证**：FilterEngineTest 5/5；真机 release logcat 显示 **93049 host / 22845 cosmetic** 规则；
+  release 冷启动 129 ms。过滤规则来自已校验 sha256 的包内资产，不联网下载。
+- **代价**：不是完整 uBO 语义；路径型广告和 scoped 规则会漏。后续若需要提高覆盖率，按 ADR-004
+  重新评估 adblock-rust 或实现 options 求值。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

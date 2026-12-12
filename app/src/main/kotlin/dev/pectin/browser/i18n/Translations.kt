@@ -87,6 +87,8 @@ internal object Translations {
             "Completed" to "已完成",
             "Failed" to "失败",
             "Canceled" to "已取消",
+            "Block ads and trackers" to "拦截广告和跟踪器",
+            "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking." to "使用内置 EasyList 与 uBlock Origin 规则进行网络请求和页面元素拦截。",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -172,6 +174,8 @@ internal object Translations {
             "Completed" to "पूर्ण",
             "Failed" to "विफल",
             "Canceled" to "रद्द किया गया",
+            "Block ads and trackers" to "विज्ञापन और ट्रैकर ब्लॉक करें",
+            "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking." to "नेटवर्क और कॉस्मेटिक ब्लॉकिंग के लिए बंडल किए गए EasyList और uBlock Origin नियमों का उपयोग करें।",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -257,6 +261,8 @@ internal object Translations {
             "Completed" to "Completado",
             "Failed" to "Fallido",
             "Canceled" to "Cancelado",
+            "Block ads and trackers" to "Bloquear anuncios y rastreadores",
+            "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking." to "Usa las reglas incluidas de EasyList y uBlock Origin para el bloqueo de red y cosmético.",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -342,6 +348,8 @@ internal object Translations {
             "Completed" to "Terminé",
             "Failed" to "Échec",
             "Canceled" to "Annulé",
+            "Block ads and trackers" to "Bloquer les publicités et les traqueurs",
+            "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking." to "Utilisez les règles EasyList et uBlock Origin intégrées pour le blocage réseau et cosmétique.",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -427,6 +435,8 @@ internal object Translations {
             "Completed" to "مكتمل",
             "Failed" to "فشل",
             "Canceled" to "ملغى",
+            "Block ads and trackers" to "حظر الإعلانات والمتتبعات",
+            "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking." to "استخدم قواعد EasyList وuBlock Origin المضمّنة لحظر الشبكة وعناصر الصفحة.",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -512,6 +522,8 @@ internal object Translations {
             "Completed" to "সম্পন্ন",
             "Failed" to "ব্যর্থ",
             "Canceled" to "বাতিল হয়েছে",
+            "Block ads and trackers" to "বিজ্ঞাপন ও ট্র্যাকার ব্লক করুন",
+            "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking." to "নেটওয়ার্ক ও কসমেটিক ব্লকিংয়ের জন্য বান্ডল করা EasyList ও uBlock Origin নিয়ম ব্যবহার করুন।",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -597,6 +609,8 @@ internal object Translations {
             "Completed" to "Concluído",
             "Failed" to "Falhou",
             "Canceled" to "Cancelado",
+            "Block ads and trackers" to "Bloquear anúncios e rastreadores",
+            "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking." to "Use as regras incluídas do EasyList e uBlock Origin para bloqueio de rede e cosmético.",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -682,6 +696,8 @@ internal object Translations {
             "Completed" to "Завершено",
             "Failed" to "Ошибка",
             "Canceled" to "Отменено",
+            "Block ads and trackers" to "Блокировать рекламу и трекеры",
+            "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking." to "Использовать встроенные правила EasyList и uBlock Origin для сетевой и косметической блокировки.",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -767,6 +783,8 @@ internal object Translations {
             "Completed" to "مکمل",
             "Failed" to "ناکام",
             "Canceled" to "منسوخ",
+            "Block ads and trackers" to "اشتہارات اور ٹریکرز بلاک کریں",
+            "Use bundled EasyList and uBlock Origin rules for network and cosmetic blocking." to "نیٹ ورک اور کاسمیٹک بلاکنگ کے لیے شامل EasyList اور uBlock Origin قواعد استعمال کریں۔",
         ),
     )
 }

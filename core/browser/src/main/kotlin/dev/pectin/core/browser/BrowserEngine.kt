@@ -16,6 +16,8 @@ import android.view.ContextThemeWrapper
 import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebViewClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayInputStream
 import java.net.InetAddress
 import java.util.UUID
 
@@ -45,6 +48,12 @@ class BrowserEngine(context: Context) {
 
     /** App-level download sink; the engine never writes files itself. */
     var onDownloadRequested: ((DownloadRequest) -> Unit)? = null
+
+    @Volatile
+    var requestFilter: RequestFilter? = null
+
+    @Volatile
+    private var adBlockEnabled: Boolean = true
     private var customUserAgent: String? = null
 
     private var activeTabId: String? = null
@@ -337,6 +346,10 @@ class BrowserEngine(context: Context) {
      * device version. Restore the actual Android release and model while
      * keeping the rest of Chromium's client hints-friendly UA intact.
      */
+    fun setAdBlockEnabled(enabled: Boolean) {
+        adBlockEnabled = enabled
+    }
+
     fun setCustomUserAgent(value: String?) {
         customUserAgent = value?.trim()?.takeIf { it.isNotEmpty() }
         records.values.forEach { record ->
@@ -374,6 +387,41 @@ class BrowserEngine(context: Context) {
 
     // ------------------------------------------------------------ callbacks
 
+    internal fun interceptRequest(request: WebResourceRequest): WebResourceResponse? {
+        if (!adBlockEnabled || request.isForMainFrame) return null
+        val filter = requestFilter ?: return null
+        val url = request.url?.toString() ?: return null
+        if (!filter.shouldBlock(url)) return null
+        return WebResourceResponse(
+            "text/plain",
+            "utf-8",
+            204,
+            "No Content",
+            emptyMap(),
+            ByteArrayInputStream(ByteArray(0)),
+        )
+    }
+
+    private fun injectCosmeticFilters(webView: WebView, url: String) {
+        if (!adBlockEnabled) return
+        val css = requestFilter?.cosmeticCss(url).orEmpty()
+        if (css.isBlank()) return
+        val quoted = org.json.JSONObject.quote(css)
+        val script = """
+            (function(){
+              var id='pectin-adblock';
+              var style=document.getElementById(id);
+              if(!style){
+                style=document.createElement('style');
+                style.id=id;
+                (document.head||document.documentElement).appendChild(style);
+              }
+              style.textContent=$quoted;
+            })();
+        """.trimIndent()
+        webView.evaluateJavascript(script, null)
+    }
+
     internal fun onPageStarted(webView: WebView, url: String) {
         val record = recordFor(webView) ?: return
         record.url = url
@@ -391,6 +439,7 @@ class BrowserEngine(context: Context) {
         if (record.error == null) {
             record.title = webView.title.orEmpty()
         }
+        injectCosmeticFilters(webView, record.url)
         record.canGoBack = webView.canGoBack()
         record.canGoForward = webView.canGoForward()
         record.progress = 100

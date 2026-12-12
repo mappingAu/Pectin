@@ -15,6 +15,7 @@ class BrowserSettingsTest {
         assertTrue(BrowserSettings().restoreTabs)
         assertEquals("", BrowserSettings().customUserAgent)
         assertEquals(DefaultQuickDialSites.size, BrowserSettings().quickDialSites.size)
+        assertTrue(BrowserSettings().adBlockEnabled)
         assertEquals(BrowserSettings.CURRENT_SCHEMA, BrowserSettings().schemaVersion)
     }
 
@@ -30,7 +31,7 @@ class BrowserSettingsTest {
             schemaVersion = 1,
             quickDialEnabled = true,
         ).migrated()
-        assertEquals(4, migrated.schemaVersion)
+        assertEquals(5, migrated.schemaVersion)
         assertTrue(migrated.quickDialEnabled)
         assertTrue(migrated.floatingToolbar)
         assertTrue(migrated.restoreLastPage)
