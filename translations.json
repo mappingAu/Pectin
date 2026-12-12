@@ -125,7 +125,11 @@
     "New folder": "新建文件夹",
     "Create": "创建",
     "Folder name": "文件夹名称",
-    "No folder": "无文件夹"
+    "No folder": "无文件夹",
+    "Move to folder": "移动到文件夹",
+    "Delete folder?": "删除文件夹？",
+    "Delete folder": "删除文件夹",
+    "This folder's bookmarks will become unfiled.": "此文件夹中的书签将变为未分类。"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -253,7 +257,11 @@
     "New folder": "नया फ़ोल्डर",
     "Create": "बनाएँ",
     "Folder name": "फ़ोल्डर का नाम",
-    "No folder": "कोई फ़ोल्डर नहीं"
+    "No folder": "कोई फ़ोल्डर नहीं",
+    "Move to folder": "फ़ोल्डर में ले जाएँ",
+    "Delete folder?": "फ़ोल्डर हटाएँ?",
+    "Delete folder": "फ़ोल्डर हटाएँ",
+    "This folder's bookmarks will become unfiled.": "इस फ़ोल्डर के बुकमार्क बिना फ़ोल्डर हो जाएँगे।"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -381,7 +389,11 @@
     "New folder": "Nueva carpeta",
     "Create": "Crear",
     "Folder name": "Nombre de carpeta",
-    "No folder": "Sin carpeta"
+    "No folder": "Sin carpeta",
+    "Move to folder": "Mover a carpeta",
+    "Delete folder?": "¿Eliminar carpeta?",
+    "Delete folder": "Eliminar carpeta",
+    "This folder's bookmarks will become unfiled.": "Los marcadores de esta carpeta quedarán sin carpeta."
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -509,7 +521,11 @@
     "New folder": "Nouveau dossier",
     "Create": "Créer",
     "Folder name": "Nom du dossier",
-    "No folder": "Aucun dossier"
+    "No folder": "Aucun dossier",
+    "Move to folder": "Déplacer vers un dossier",
+    "Delete folder?": "Supprimer le dossier ?",
+    "Delete folder": "Supprimer le dossier",
+    "This folder's bookmarks will become unfiled.": "Les favoris de ce dossier seront sans dossier."
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -637,7 +653,11 @@
     "New folder": "مجلد جديد",
     "Create": "إنشاء",
     "Folder name": "اسم المجلد",
-    "No folder": "بلا مجلد"
+    "No folder": "بلا مجلد",
+    "Move to folder": "نقل إلى مجلد",
+    "Delete folder?": "حذف المجلد؟",
+    "Delete folder": "حذف المجلد",
+    "This folder's bookmarks will become unfiled.": "ستصبح إشارات هذا المجلد بدون مجلد."
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -765,7 +785,11 @@
     "New folder": "নতুন ফোল্ডার",
     "Create": "তৈরি করুন",
     "Folder name": "ফোল্ডারের নাম",
-    "No folder": "কোনো ফোল্ডার নেই"
+    "No folder": "কোনো ফোল্ডার নেই",
+    "Move to folder": "ফোল্ডারে সরান",
+    "Delete folder?": "ফোল্ডার মুছবেন?",
+    "Delete folder": "ফোল্ডার মুছুন",
+    "This folder's bookmarks will become unfiled.": "এই ফোল্ডারের বুকমার্কগুলো ফোল্ডারহীন হয়ে যাবে।"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -893,7 +917,11 @@
     "New folder": "Nova pasta",
     "Create": "Criar",
     "Folder name": "Nome da pasta",
-    "No folder": "Sem pasta"
+    "No folder": "Sem pasta",
+    "Move to folder": "Mover para pasta",
+    "Delete folder?": "Excluir pasta?",
+    "Delete folder": "Excluir pasta",
+    "This folder's bookmarks will become unfiled.": "Os favoritos desta pasta ficarão sem pasta."
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -1021,7 +1049,11 @@
     "New folder": "Новая папка",
     "Create": "Создать",
     "Folder name": "Имя папки",
-    "No folder": "Без папки"
+    "No folder": "Без папки",
+    "Move to folder": "Переместить в папку",
+    "Delete folder?": "Удалить папку?",
+    "Delete folder": "Удалить папку",
+    "This folder's bookmarks will become unfiled.": "Закладки этой папки станут без папки."
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -1149,6 +1181,10 @@
     "New folder": "نیا فولڈر",
     "Create": "بنائیں",
     "Folder name": "فولڈر کا نام",
-    "No folder": "کوئی فولڈر نہیں"
+    "No folder": "کوئی فولڈر نہیں",
+    "Move to folder": "فولڈر میں منتقل کریں",
+    "Delete folder?": "فولڈر حذف کریں؟",
+    "Delete folder": "فولڈر حذف کریں",
+    "This folder's bookmarks will become unfiled.": "اس فولڈر کے بک مارکس بغیر فولڈر ہو جائیں گے۔"
   }
 }

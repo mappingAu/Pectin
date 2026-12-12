@@ -130,6 +130,10 @@ internal object Translations {
             "Create" to "创建",
             "Folder name" to "文件夹名称",
             "No folder" to "无文件夹",
+            "Move to folder" to "移动到文件夹",
+            "Delete folder?" to "删除文件夹？",
+            "Delete folder" to "删除文件夹",
+            "This folder's bookmarks will become unfiled." to "此文件夹中的书签将变为未分类。",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -258,6 +262,10 @@ internal object Translations {
             "Create" to "बनाएँ",
             "Folder name" to "फ़ोल्डर का नाम",
             "No folder" to "कोई फ़ोल्डर नहीं",
+            "Move to folder" to "फ़ोल्डर में ले जाएँ",
+            "Delete folder?" to "फ़ोल्डर हटाएँ?",
+            "Delete folder" to "फ़ोल्डर हटाएँ",
+            "This folder's bookmarks will become unfiled." to "इस फ़ोल्डर के बुकमार्क बिना फ़ोल्डर हो जाएँगे।",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -386,6 +394,10 @@ internal object Translations {
             "Create" to "Crear",
             "Folder name" to "Nombre de carpeta",
             "No folder" to "Sin carpeta",
+            "Move to folder" to "Mover a carpeta",
+            "Delete folder?" to "¿Eliminar carpeta?",
+            "Delete folder" to "Eliminar carpeta",
+            "This folder's bookmarks will become unfiled." to "Los marcadores de esta carpeta quedarán sin carpeta.",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -514,6 +526,10 @@ internal object Translations {
             "Create" to "Créer",
             "Folder name" to "Nom du dossier",
             "No folder" to "Aucun dossier",
+            "Move to folder" to "Déplacer vers un dossier",
+            "Delete folder?" to "Supprimer le dossier ?",
+            "Delete folder" to "Supprimer le dossier",
+            "This folder's bookmarks will become unfiled." to "Les favoris de ce dossier seront sans dossier.",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -642,6 +658,10 @@ internal object Translations {
             "Create" to "إنشاء",
             "Folder name" to "اسم المجلد",
             "No folder" to "بلا مجلد",
+            "Move to folder" to "نقل إلى مجلد",
+            "Delete folder?" to "حذف المجلد؟",
+            "Delete folder" to "حذف المجلد",
+            "This folder's bookmarks will become unfiled." to "ستصبح إشارات هذا المجلد بدون مجلد.",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -770,6 +790,10 @@ internal object Translations {
             "Create" to "তৈরি করুন",
             "Folder name" to "ফোল্ডারের নাম",
             "No folder" to "কোনো ফোল্ডার নেই",
+            "Move to folder" to "ফোল্ডারে সরান",
+            "Delete folder?" to "ফোল্ডার মুছবেন?",
+            "Delete folder" to "ফোল্ডার মুছুন",
+            "This folder's bookmarks will become unfiled." to "এই ফোল্ডারের বুকমার্কগুলো ফোল্ডারহীন হয়ে যাবে।",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -898,6 +922,10 @@ internal object Translations {
             "Create" to "Criar",
             "Folder name" to "Nome da pasta",
             "No folder" to "Sem pasta",
+            "Move to folder" to "Mover para pasta",
+            "Delete folder?" to "Excluir pasta?",
+            "Delete folder" to "Excluir pasta",
+            "This folder's bookmarks will become unfiled." to "Os favoritos desta pasta ficarão sem pasta.",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -1026,6 +1054,10 @@ internal object Translations {
             "Create" to "Создать",
             "Folder name" to "Имя папки",
             "No folder" to "Без папки",
+            "Move to folder" to "Переместить в папку",
+            "Delete folder?" to "Удалить папку?",
+            "Delete folder" to "Удалить папку",
+            "This folder's bookmarks will become unfiled." to "Закладки этой папки станут без папки.",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -1154,6 +1186,10 @@ internal object Translations {
             "Create" to "بنائیں",
             "Folder name" to "فولڈر کا نام",
             "No folder" to "کوئی فولڈر نہیں",
+            "Move to folder" to "فولڈر میں منتقل کریں",
+            "Delete folder?" to "فولڈر حذف کریں؟",
+            "Delete folder" to "فولڈر حذف کریں",
+            "This folder's bookmarks will become unfiled." to "اس فولڈر کے بک مارکس بغیر فولڈر ہو جائیں گے۔",
         ),
     )
 }

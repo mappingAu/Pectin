@@ -3,6 +3,8 @@ package dev.pectin.browser.ui.library
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.List
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
@@ -95,6 +98,8 @@ fun BookmarksScreen(
     var selectedFolderId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showFolderDialog by rememberSaveable { mutableStateOf(false) }
     var folderName by rememberSaveable { mutableStateOf("") }
+    var movingBookmark by remember { mutableStateOf<Bookmark?>(null) }
+    var showDeleteFolderDialog by rememberSaveable { mutableStateOf(false) }
     val filtered = remember(bookmarks, query, selectedFolderId) {
         val needle = query.trim()
         bookmarks.filter { bookmark ->
@@ -179,6 +184,11 @@ fun BookmarksScreen(
                     IconButton(onClick = { exportLauncher.launch("pectin-bookmarks.html") }) {
                         Icon(Icons.Outlined.Share, contentDescription = t("Export bookmarks"))
                     }
+                    if (selectedFolderId != null && selectedFolderId != -1L) {
+                        IconButton(onClick = { showDeleteFolderDialog = true }) {
+                            Icon(Icons.Outlined.Delete, contentDescription = t("Delete folder"))
+                        }
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -256,6 +266,7 @@ fun BookmarksScreen(
                             onDelete = {
                                 scope.launch { repository.removeBookmark(bookmark.id) }
                             },
+                            onMove = { movingBookmark = bookmark },
                         )
                     }
                 }
@@ -289,6 +300,58 @@ fun BookmarksScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showFolderDialog = false }) { Text(t("Cancel")) }
+            },
+        )
+    }
+
+    movingBookmark?.let { bookmark ->
+        AlertDialog(
+            onDismissRequest = { movingBookmark = null },
+            title = { Text(t("Move to folder")) },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    TextButton(
+                        onClick = {
+                            scope.launch { repository.moveBookmark(bookmark.id, null) }
+                            movingBookmark = null
+                        },
+                    ) { Text(t("No folder")) }
+                    folders.forEach { folder ->
+                        TextButton(
+                            onClick = {
+                                scope.launch { repository.moveBookmark(bookmark.id, folder.id) }
+                                movingBookmark = null
+                            },
+                        ) { Text(folder.name) }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { movingBookmark = null }) { Text(t("Cancel")) }
+            },
+        )
+    }
+
+    if (showDeleteFolderDialog) {
+        val folderId = selectedFolderId
+        AlertDialog(
+            onDismissRequest = { showDeleteFolderDialog = false },
+            title = { Text(t("Delete folder?")) },
+            text = { Text(t("This folder's bookmarks will become unfiled.")) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (folderId != null) {
+                            scope.launch { repository.deleteFolder(folderId) }
+                        }
+                        selectedFolderId = null
+                        showDeleteFolderDialog = false
+                    },
+                ) { Text(t("Delete")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteFolderDialog = false }) { Text(t("Cancel")) }
             },
         )
     }
@@ -464,6 +527,7 @@ private fun LibraryRow(
     subtitle: String,
     onClick: () -> Unit,
     onDelete: () -> Unit,
+    onMove: (() -> Unit)? = null,
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -489,6 +553,11 @@ private fun LibraryRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+            if (onMove != null) {
+                IconButton(onClick = onMove) {
+                    Icon(Icons.Outlined.List, contentDescription = t("Move to folder"))
+                }
             }
             IconButton(onClick = onDelete) {
                 Icon(Icons.Outlined.Delete, contentDescription = t("Delete"))

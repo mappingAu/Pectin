@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.28.0-release.apk`（13 MB，org.pectin.wvbrowser，P1 书签文件夹） |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.29.0-release.apk`（13 MB，org.pectin.wvbrowser，书签文件夹管理） |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -67,7 +67,7 @@
 | FND-55 | 快捷手势 | ✅ | 底栏左右滑动切换标签；72dp 阈值；Settings 开关 |
 | FND-56 | 每站点设置 | 🚧 | 按 host 持久化 Desktop site；其他覆盖待做 |
 | FND-57 | 同步接口占位 | ✅ | SyncService/Noop + Settings Sync 页 Not configured |
-| FND-58 | 书签文件夹 | 🚧 | 新建/过滤/添加时归类；移动/删除文件夹 UI 待补 |
+| FND-58 | 书签文件夹 | ✅ | 新建/过滤/添加归类/移动/删除文件夹 |
 | FND-42 | More bump | ✅ | 按压权重 1.18/0.91 + 圆角 spring |
 | FND-43 | More 颜色交换 | ✅ | New tab ↔ Bookmarks container 交换 |
 
@@ -635,6 +635,17 @@
 | DB v2 | ✅ | folders 表 + folder_id；旧书签未分类 |
 | 新建/过滤 | ✅ | Bookmarks 页面 |
 | 添加时归类 | ✅ | Folder 下拉 |
+| 构建/单测 | ✅ | assemble/lint/tests |
+
+---
+
+## 第 33 轮验收记录（书签文件夹管理）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 移动书签 | ✅ | Move to folder 弹窗 |
+| 删除文件夹 | ✅ | 选中文件夹 TopBar |
+| 迁移语义 | ✅ | 删除后书签变为 Unfiled |
 | 构建/单测 | ✅ | assemble/lint/tests |
 
 ---

@@ -415,6 +415,14 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R32-3 | 添加归类 | Folder 下拉 | ✅ |
 | R32-4 | 构建/单测 | assemble/lint/tests | ✅ |
 
+## 2g. 第 33 轮书签文件夹管理（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R33-1 | 移动书签 | 选择文件夹 | ✅ |
+| R33-2 | 删除文件夹 | 书签回 Unfiled | ✅ |
+| R33-3 | 构建/单测 | assemble/lint/tests | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
