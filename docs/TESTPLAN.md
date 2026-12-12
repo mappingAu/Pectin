@@ -166,7 +166,7 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | # | 检查 | 期望 | 结果 |
 | --- | --- | --- | --- |
 | R8-1 | `prefers-color-scheme` | 暗色 UI 下网页仍收到 light | ✅ `r8-color-scheme.png` |
-| R8-2 | 冷启动图标 | splash 显示新 9 瓣图标 | ✅ `r8-splash-new.png` |
+| R8-2 | 冷启动图标（两处） | launcher splash 与 Pectin 自有加载页都显示新 9 瓣 | ✅ `r8-splash-new.png` / `r8-inapp-splash.png` |
 | R8-3 | 构建/单测 | assemble/lint/27 项 | ✅ |
 
 ## 2. P0 浏览验收（随实现启用）

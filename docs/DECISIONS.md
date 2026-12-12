@@ -435,8 +435,10 @@
     `android:windowSplashScreenAnimatedIcon` 显式指向新资源；不再依赖系统缓存的 launcher icon。
 - **代价**：网页内容始终按 light 渲染，即使应用 UI 是暗色；这是本产品当前明确选择。若未来提供
   “Web 内容跟随系统”开关，应把该 context 配置与暗色算法做成可配置项。
+  此外，**Pectin 自己的加载页**也使用同一个 `ic_splash_mark` 矢量，不再用
+  `MorphingMark(expanded=true)` 画出的圆形旧标记；系统 splash 与 Pectin splash 现在共享同一图标。
 - **验证**：暗色 UI 下打开本地 `scheme.html`，`prefers dark: false` 且页面为白底黑字；冷启动
-  splash 显示新 9 瓣图标（`r8-color-scheme.png` / `r8-splash-new.png`）。
+  splash 与 Pectin 加载页均显示新 9 瓣图标（`r8-color-scheme.png` / `r8-inapp-splash.png`）。
 
 ## 后续待决（不阻塞当前轮次）
 

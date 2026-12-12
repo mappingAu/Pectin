@@ -1,6 +1,7 @@
 package dev.pectin.browser.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,11 +27,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.pectin.browser.PectinApplication
+import dev.pectin.browser.R
 import dev.pectin.browser.ui.browser.BrowserScreen
 import dev.pectin.browser.ui.browser.BrowserViewModel
 import dev.pectin.browser.ui.components.TabsSheet
@@ -41,7 +45,6 @@ import dev.pectin.browser.ui.library.LibraryRoute
 import dev.pectin.browser.ui.newtab.NewTabScreen
 import dev.pectin.browser.ui.settings.SettingsScreen
 import dev.pectin.core.data.settings.BrowserSettings
-import dev.pectin.core.designsystem.component.MorphingMark
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -257,10 +260,11 @@ private fun PectinSplash() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            MorphingMark(
-                expanded = true,
-                onToggle = {},
-                size = 88.dp,
+            Image(
+                painter = painterResource(R.drawable.ic_splash_mark),
+                contentDescription = "Pectin",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(96.dp),
             )
             Spacer(Modifier.height(20.dp))
             Text(
