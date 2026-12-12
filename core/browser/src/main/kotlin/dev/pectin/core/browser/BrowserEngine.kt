@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.pm.ApplicationInfo
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -14,6 +15,8 @@ import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,6 +36,20 @@ import java.util.UUID
  */
 class BrowserEngine(context: Context) {
     private val appContext: Context = context.applicationContext
+
+    /**
+     * WebView receives a light-only configuration context. The app's Compose UI
+     * can remain dark, but pages must not be told that the OS is dark through
+     * `prefers-color-scheme`; Pectin deliberately keeps web content in its own
+     * light scheme.
+     */
+    private val webViewContext: Context by lazy {
+        val configuration = Configuration(appContext.resources.configuration).apply {
+            uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                Configuration.UI_MODE_NIGHT_NO
+        }
+        appContext.createConfigurationContext(configuration)
+    }
     private val records = LinkedHashMap<String, TabRecord>()
     private val webViewToTab = HashMap<WebView, String>()
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -254,7 +271,7 @@ class BrowserEngine(context: Context) {
 
     private fun ensureWebView(record: TabRecord): WebView? {
         record.webView?.let { return it }
-        val webView = WebView(appContext)
+        val webView = WebView(webViewContext)
         configure(webView)
         webView.webViewClient = PectinWebViewClient(this)
         webView.webChromeClient = PectinWebChromeClient(this)
@@ -289,6 +306,9 @@ class BrowserEngine(context: Context) {
             safeBrowsingEnabled = true
             textZoom = 100
             userAgentString = userAgentString + " Pectin/0.4"
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(webView.settings, false)
         }
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)

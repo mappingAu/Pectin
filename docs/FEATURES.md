@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 7 轮：内建下载服务）
+最后更新：2026-12-12（第 8 轮：Web 固定 light scheme + 冷启动新图标）
 
 ---
 
@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.7.0-debug.apk`（17.6 MB，含下载服务/暗色加载/悬浮底栏/书签历史）；`sha256=733527f5…8cb7c6` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.7.1-debug.apk`（17.6 MB，含 light web scheme/新 splash/下载/书签历史）；`sha256=9343e648…d244f3` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -27,6 +27,8 @@
 | FND-13 | Netscape HTML 导入导出 | ✅ | `BookmarkHtmlCodec` 3 项单测；真机导出 `pectin-bookmarks.html` 后导入 2 条成功 |
 | FND-14 | Settings 壳 + 持久化开关 | ✅ | Quick dial / Floating toolbar 两个开关；DataStore schema 2 迁移；关闭 Quick dial 首页零占位 |
 | FND-15 | 内建下载服务 | ✅ | `DownloadService` + DownloadRepository/Store + DownloadsScreen；WebView DownloadListener 入队；MediaStore 落地 |
+| FND-16 | Web 内容固定 light color-scheme | ✅ | WebView 使用 light-only ConfigurationContext；`prefers-color-scheme: dark` 为 false；应用 UI 仍可暗色 |
+| FND-17 | 显式冷启动 splash 图标 | ✅ | 新增 `ic_splash_mark.xml` + v31/v31-night theme；系统 splash 不再走缓存旧图标 |
 
 ---
 
@@ -162,7 +164,7 @@
 
 | ID | 功能 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
-| I1 | WebView 全局配置（UA/JS/DOM Storage/混合内容/安全浏览/Cookie/字体/缩放/媒体策略） | 🚧 | JS/DOM/DB/混合内容/安全浏览/Cookie/UA/缩放/媒体手势已配；强制暗色/字体缩放设置后接 |
+| I1 | WebView 全局配置（UA/JS/DOM Storage/混合内容/安全浏览/Cookie/字体/缩放/媒体策略） | 🚧 | JS/DOM/DB/混合内容/安全浏览/Cookie/UA/缩放/媒体手势已配；Web 内容固定 light；强制暗色/字体缩放设置后接 |
 | I2 | WebChromeClient 全回调 | 🚧 | 进度/标题/window.open 已接；权限/全屏/文件选择/JS 弹窗/图标待接 |
 | I3 | 深链 intent-filter + launchMode/taskAffinity | ✅ | `singleTask` + `onNewIntent`；真机 VIEW 深链打开新 tab（`r4-example.png`） |
 | I4 | 系统分享接收（独立入口） | ❌ | `ACTION_SEND` 不影响原任务栈 |
@@ -280,6 +282,20 @@
 | 真机 | ✅ | 23117RK66C / Android 17；MediaStore `Download/Pectin` |
 
 > 未完成：D2 blob、D5 长按菜单、D6 并发压测、D7 重试/取消/服务重启、D11 404 端到端。
+
+---
+
+## 第 8 轮验收记录（两个小修复）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 不向网页报告暗色 | ✅ | 暗色 UI 下 `scheme.html` 显示 `prefers dark: false`、白底黑字：`r8-color-scheme.png` |
+| 冷启动图标 | ✅ | 显式 `ic_splash_mark`；冷启动截图为新 9 瓣图标：`r8-splash-new.png` |
+| 构建/静态检查 | ✅ | assembleDebug ✅ / lintDebug ✅ / 27/27 |
+| APK | ✅ | `dist/pectin-0.7.1-debug.apk`，sha 见 `dist/SHA256SUMS` |
+
+> 说明：网页内容固定 light 是当前产品选择；首页 launcher 图标若仍显示旧缓存，需要系统清缓存/重装，
+> 但冷启动 splash 已不再依赖旧图标资源。
 
 ---
 

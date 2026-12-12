@@ -416,6 +416,28 @@
 - **验证**：本地 HTTP 服务经 `adb reverse`；Content-Disposition 1.5 MB、8 MB 慢速暂停/恢复（206）、
   UTF-8 文件名、data URL、完成 Open、MediaStore `Download/Pectin` 文件；通知 `id=2101` 持续显示。
 
+---
+
+## ADR-025 Web 内容固定 light color-scheme；冷启动使用独立 splash 资源
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **问题**：应用 UI 跟随系统暗色时，WebView 会把 `uiMode=NIGHT_YES` 透露给页面，使
+  `prefers-color-scheme: dark` 命中；同时部分站点自动压暗。冷启动系统 splash 仍可能使用缓存的旧
+  启动图标。
+- **裁决**：
+  - 创建 WebView 时传入一个只把 `uiMode` 覆盖为 `UI_MODE_NIGHT_NO` 的
+    `createConfigurationContext`，应用 Compose 主题仍跟随系统；页面媒体查询得到 light。
+  - 在支持 `WebViewFeature.ALGORITHMIC_DARKENING` 的 WebView 上显式
+    `WebSettingsCompat.setAlgorithmicDarkeningAllowed(false)`，避免 WebView 自行压暗。
+  - 新增 `res/drawable/ic_splash_mark.xml`（9 瓣径向渐变，无字母）并新增
+    `values-v31/themes.xml` / `values-night-v31/themes.xml`，把
+    `android:windowSplashScreenAnimatedIcon` 显式指向新资源；不再依赖系统缓存的 launcher icon。
+- **代价**：网页内容始终按 light 渲染，即使应用 UI 是暗色；这是本产品当前明确选择。若未来提供
+  “Web 内容跟随系统”开关，应把该 context 配置与暗色算法做成可配置项。
+- **验证**：暗色 UI 下打开本地 `scheme.html`，`prefers dark: false` 且页面为白底黑字；冷启动
+  splash 显示新 9 瓣图标（`r8-color-scheme.png` / `r8-splash-new.png`）。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

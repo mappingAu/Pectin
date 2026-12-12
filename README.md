@@ -31,6 +31,8 @@ progress table (it is the source of truth).
 - **Round 7**: built-in download service — WebView DownloadListener, Content-Disposition names, RFC 5987,
   foreground notification, pause/resume with HTTP Range, MediaStore `Download/Pectin`, data URLs and an
   in-app Downloads screen. Blob downloads and long-press menus remain.
+- **Round 8**: web content is pinned to a light `prefers-color-scheme` without changing the dark app UI;
+  cold-start splash now uses an explicit new nine-lobe resource instead of the cached launcher icon.
 - Next: WebChromeClient callbacks, blob/long-press downloads, blocker engine and dark mode; P1 follows.
 
 ## Build
