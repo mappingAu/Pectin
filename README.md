@@ -49,6 +49,7 @@ progress table (it is the source of truth).
   Russian and Urdu (with per-app locale config), direct custom UA editing, editable Quick dial with
   favicons, centered shortcut labels, and a fully static new-tab page without entrance/press/scroll
   animations or scrim.
+- **1.0.0**: final release — P0 browsing core + P1 feature set, signed `org.pectin.wvbrowser`.
 - **Round 36**: camera/mic site and Android runtime permission flow.
 - **Round 35**: P1 per-site adblock override; P1 feature list complete.
 - **Round 34**: P1 tab groups with multi-select, named colored groups and persistence.

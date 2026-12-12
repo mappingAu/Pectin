@@ -911,6 +911,19 @@
   - 多请求时先 deny 旧请求；onDispose 统一 deny。
 - **验证**：0.32.0 build/lint/test（真机 getUserMedia 手测待补）。
 
+---
+
+## ADR-054 路径子串规则与 1.0.0 发布
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - 广告引擎在 host/hosts/cosmetic 之外增加安全的**路径子串规则**：只接受以 `/` 开头、长度 8–96、
+    不含 `$ * | ^ #` 的规则；`@@/path` 作为例外，优先于 host 拦截。
+  - EasyList 中 `$` options、scriptlet、`$redirect/$csp` 仍不执行，避免误杀；作为 1.0 的已知边界。
+  - 最终版本 `1.0.0` / versionCode 42，package `org.pectin.wvbrowser`，签名沿用 PKCS12 证书。
+- **验证**：assembleRelease/assembleDebug/lint/test；真机安装；`aapt` versionName=1.0.0。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

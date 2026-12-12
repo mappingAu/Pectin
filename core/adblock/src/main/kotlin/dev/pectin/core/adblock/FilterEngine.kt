@@ -25,15 +25,20 @@ import java.util.concurrent.atomic.AtomicBoolean
 class FilterRules internal constructor(
     private val blockedHosts: Set<String>,
     private val exceptionHosts: Set<String>,
+    private val blockedSubstrings: Set<String>,
+    private val exceptionSubstrings: Set<String>,
     private val genericSelectors: List<String>,
     private val domainSelectors: Map<String, List<String>>,
     val networkRuleCount: Int,
     val cosmeticRuleCount: Int,
 ) {
     fun shouldBlock(url: String): Boolean {
-        val host = hostOf(url) ?: return false
-        if (matches(exceptionHosts, host)) return false
-        return matches(blockedHosts, host)
+        val host = hostOf(url)
+        if (host != null && matches(exceptionHosts, host)) return false
+        val lower = url.lowercase()
+        if (exceptionSubstrings.any { lower.contains(it) }) return false
+        if (host != null && matches(blockedHosts, host)) return true
+        return blockedSubstrings.any { lower.contains(it) }
     }
 
     fun cosmeticCss(url: String): String {
@@ -82,7 +87,16 @@ class FilterRules internal constructor(
 
     internal companion object {
         const val MAX_CSS_CHARS = 180_000
-        val EMPTY = FilterRules(emptySet(), emptySet(), emptyList(), emptyMap(), 0, 0)
+        val EMPTY = FilterRules(
+            emptySet(),
+            emptySet(),
+            emptySet(),
+            emptySet(),
+            emptyList(),
+            emptyMap(),
+            0,
+            0,
+        )
     }
 }
 
@@ -118,6 +132,8 @@ class FilterEngine {
 internal class FilterAccumulator {
     private val blockedHosts = HashSet<String>(32_768)
     private val exceptionHosts = HashSet<String>(2_048)
+    private val blockedSubstrings = HashSet<String>(8_192)
+    private val exceptionSubstrings = HashSet<String>(512)
     private val genericSelectors = ArrayList<String>(1_024)
     private val domainSelectors = HashMap<String, MutableList<String>>(1_024)
     private var networkRules = 0
@@ -136,11 +152,18 @@ internal class FilterAccumulator {
             return
         }
         if (line.startsWith("@@")) {
-            addHostRule(line.removePrefix("@@"), exceptionHosts)
+            val rule = line.removePrefix("@@")
+            addHostRule(rule, exceptionHosts)
+            addPathRule(rule, exceptionSubstrings)
             return
         }
         if (line.startsWith("||")) {
             addHostRule(line, blockedHosts)
+            addHostedPathRule(line)
+            return
+        }
+        if (line.startsWith("/")) {
+            addPathRule(line, blockedSubstrings)
             return
         }
         // Common hosts-file form shipped by badware lists.
@@ -151,6 +174,21 @@ internal class FilterAccumulator {
                 networkRules++
             }
         }
+    }
+
+    private fun addPathRule(rule: String, target: MutableSet<String>) {
+        if (rule.length !in 8..96) return
+        if (rule.contains('$') || rule.contains('*') || rule.contains('|') ||
+            rule.contains('^') || rule.contains('#') || rule.contains(' ')
+        ) return
+        if (!rule.startsWith('/')) return
+        if (target.size < 8_000) target.add(rule.lowercase())
+    }
+
+    private fun addHostedPathRule(rule: String) {
+        if (rule.contains('$') || rule.contains('*')) return
+        val match = PATH_RULE.matchEntire(rule) ?: return
+        addPathRule(match.groupValues[1], blockedSubstrings)
     }
 
     private fun addHostRule(rule: String, target: MutableSet<String>) {
@@ -198,6 +236,8 @@ internal class FilterAccumulator {
     fun build(): FilterRules = FilterRules(
         blockedHosts = blockedHosts,
         exceptionHosts = exceptionHosts,
+        blockedSubstrings = blockedSubstrings,
+        exceptionSubstrings = exceptionSubstrings,
         genericSelectors = genericSelectors,
         domainSelectors = domainSelectors,
         networkRuleCount = networkRules,
@@ -206,6 +246,7 @@ internal class FilterAccumulator {
 
     private companion object {
         val HOST_RULE = Regex("""^\|\|([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)\^\s*$""", RegexOption.IGNORE_CASE)
+        val PATH_RULE = Regex("""^\|\|[^/]+(/[^\s]+)$""", RegexOption.IGNORE_CASE)
         const val MAX_GENERIC_SELECTORS = 4_000
         const val MAX_DOMAIN_SELECTORS = 80
     }

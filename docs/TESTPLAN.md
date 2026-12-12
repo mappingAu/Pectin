@@ -450,6 +450,17 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R36-3 | grant | 全部授予才 grant | ✅ |
 | R36-4 | 构建/单测 | assemble/lint/tests | ✅ |
 
+## 1.0.0 最终验收（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| FINAL-1 | 版本 | 1.0.0 / 42 | ✅ aapt |
+| FINAL-2 | 包名 | org.pectin.wvbrowser | ✅ |
+| FINAL-3 | Release | assembleRelease | ✅ |
+| FINAL-4 | Debug/Lint/测试 | 全通过 | ✅ |
+| FINAL-5 | 真机安装/启动 | 成功 | ✅ |
+| FINAL-6 | 已知边界 | 文档化 | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

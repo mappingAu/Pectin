@@ -65,6 +65,15 @@ class FilterEngineTest {
     }
 
     @Test
+    fun pathRulesBlockAndExceptionWins() {
+        val r = rules("/ads/banner", "@@/safe/ads/", "||example.com/tracker/")
+        assertTrue(r.shouldBlock("https://cdn.example.net/ads/banner.js"))
+        assertFalse(r.shouldBlock("https://cdn.example.net/safe/ads/banner.js"))
+        assertTrue(r.shouldBlock("https://example.com/tracker/pixel"))
+        assertFalse(r.shouldBlock("https://example.com/content"))
+    }
+
+    @Test
     fun ignoresCommentsAndHostsFileEntries() {
         val r = rules("! comment", "[Adblock Plus 2.0]", "0.0.0.0 bad.example")
         assertTrue(r.shouldBlock("https://bad.example/x"))

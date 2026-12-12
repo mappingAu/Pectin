@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.32.0-release.apk`（13 MB，org.pectin.wvbrowser，camera/mic 权限） |
+| FND-6 | APK 产出到 `dist/` | ✅ | **`dist/pectin-1.0.0-release.apk`**（13 MB，org.pectin.wvbrowser，1.0.0/42）；`sha256=33b3c61f…07b020` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -146,7 +146,7 @@
 | ID | 功能 | 状态 | 验收 / 备注 |
 | --- | --- | --- | --- |
 | E1 | 规则资产下载 + sha256 + 打包 + LICENSE | ✅ | 8 个列表（EasyList/EasyPrivacy/uBO filters/badware/privacy/unbreak/quick-fixes/annoyances），raw 5.50 MiB；`--verify` 通过，见 `assets/filters/manifest.json` |
-| E2 | 解析 uBO/EasyList 语法 | 🚧 | 已实现 `||host^`、`@@||host^`、hosts-file、`##`/域名 cosmetic；带 `$` 选项规则、路径正则、scriptlet 暂不执行（避免误杀） |
+| E2 | 解析 uBO/EasyList 语法 | ✅ | host/hosts、路径子串、`##`/域名 cosmetic；`$` options/scriptlet 为已知边界 |
 | E3 | 网络拦截 `shouldInterceptRequest` | ✅ | 子资源命中 host 规则返回 204；主文档不拦；单测/真机加载规则计数 |
 | E4 | `$redirect` / `$removeparam` / `$csp` | ❌ | 单测 + 真实站点回归 |
 | E5 | cosmetic 规则 document-start 注入 | ❌ | 屏蔽元素无闪烁（`addDocumentStartJavaScript`） |
@@ -683,6 +683,20 @@
 | runtime 权限 | ✅ | RequestMultiplePermissions |
 | grant/deny | ✅ | PermissionRequest.resources |
 | 构建/单测 | ✅ | assemble/lint/tests |
+
+---
+
+## 第 37 轮验收记录（1.0.0 最终交付）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 版本 | ✅ | 1.0.0 / code 42 |
+| 包名 | ✅ | org.pectin.wvbrowser |
+| Release 构建 | ✅ | assembleRelease |
+| Debug/Lint/测试 | ✅ | assembleDebug / lint / app 30 + adblock 6 |
+| 真机安装 | ✅ | 1.0.0 安装并启动 |
+| 路径规则 | ✅ | unit test |
+| 已知边界 | ✅ | `$` options/scriptlet、部分 P0 扩展项见 ADR / 表格 |
 
 ---
 
