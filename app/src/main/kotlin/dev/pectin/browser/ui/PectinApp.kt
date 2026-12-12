@@ -22,6 +22,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import dev.pectin.core.browser.ReaderContent
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -29,6 +36,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.Surface
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -90,6 +100,7 @@ fun PectinApp(
     var fullscreenView by remember { mutableStateOf<View?>(null) }
     var fullscreenCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
     val jsDialogs = remember { mutableStateListOf<JsDialogRequest>() }
+    var readerContent by remember { mutableStateOf<ReaderContent?>(null) }
 
     // AOSP Settings-style navigation: destinations are real Activities, so the
     // system owns the cross-activity predictive-back animation. This activity
@@ -305,6 +316,14 @@ fun PectinApp(
                     }
                     showMore = false
                 },
+                onReader = {
+                    active?.let { current ->
+                        app.browserEngine.extractReader(current.id) { content ->
+                            readerContent = content
+                        }
+                    }
+                    showMore = false
+                },
             )
         }
     }
@@ -421,6 +440,57 @@ fun PectinApp(
                 }
             },
         )
+    }
+
+    readerContent?.let { reader ->
+        BackHandler(enabled = true) { readerContent = null }
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.surface,
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                TopAppBar(
+                    title = { Text(t("Reader mode")) },
+                    navigationIcon = {
+                        IconButton(onClick = { readerContent = null }) {
+                            Icon(Icons.Outlined.Close, contentDescription = t("Close"))
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                    ),
+                )
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        start = 22.dp,
+                        end = 22.dp,
+                        top = 8.dp,
+                        bottom = 32.dp,
+                    ),
+                ) {
+                    item {
+                        Text(
+                            text = reader.title.ifBlank { t("Reader mode") },
+                            style = MaterialTheme.typography.headlineMediumEmphasized,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            text = reader.url,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.height(20.dp))
+                        Text(
+                            text = reader.text,
+                            style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 28.sp),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+        }
     }
 
     fullscreenView?.let { view ->

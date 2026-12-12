@@ -777,6 +777,20 @@
   - 仅当前标签有页面时执行；NTP 下点击关闭 sheet。
 - **验证**：0.22.0 构建/lint/单测；真机 More 面板显示工具行。
 
+---
+
+## ADR-044 P1 阅读模式
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - More → Reader mode 通过 `evaluateJavascript` 提取 article/main/body，移除 script/style/nav/header/
+    footer/aside/form/button/iframe，按块级闭合标签插换行，生成 title/text/url。
+  - 提取结果进入 Compose 全屏阅读界面：TopAppBar、标题、URL、正文 22dp 边距/28sp 行高；
+    返回键关闭。
+  - 无文章正文（<40 字符）时不打开阅读模式。
+- **验证**：example.com 真机进入阅读模式；`r25-reader-mode.png`。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

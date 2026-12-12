@@ -389,6 +389,23 @@ class BrowserEngine(context: Context) {
         }
     }
 
+    fun extractReader(tabId: String, onResult: (ReaderContent?) -> Unit) {
+        val record = records[tabId] ?: return onResult(null)
+        val webView = ensureWebView(record) ?: return onResult(null)
+        webView.evaluateJavascript(READER_SCRIPT) { raw ->
+            val content = runCatching {
+                val json = org.json.JSONTokener(raw).nextValue() as? String ?: return@runCatching null
+                val obj = org.json.JSONObject(json)
+                ReaderContent(
+                    title = obj.optString("title"),
+                    text = obj.optString("text"),
+                    url = obj.optString("url"),
+                ).takeIf { it.text.isNotBlank() }
+            }.getOrNull()
+            onResult(content)
+        }
+    }
+
     fun setDesktopMode(tabId: String, enabled: Boolean) {
         val record = records[tabId] ?: return
         val webView = ensureWebView(record) ?: return
@@ -739,6 +756,30 @@ class BrowserEngine(context: Context) {
 
     private companion object {
         const val MAX_RETAINED_WEBVIEWS = 6
+        val READER_SCRIPT = """
+            (function(){
+              var article = document.querySelector('article') || document.querySelector('main') || document.body;
+              if(!article) return null;
+              var h1 = document.querySelector('h1');
+              var title = (h1 && h1.innerText) || document.title || '';
+              var clone = article.cloneNode(true);
+              var drop = ['script','style','noscript','nav','header','footer','aside','form','button','iframe','svg'];
+              for (var i=0;i<drop.length;i++) {
+                var nodes = clone.querySelectorAll(drop[i]);
+                for (var j=0;j<nodes.length;j++) nodes[j].remove();
+              }
+              var html = clone.innerHTML.replace(
+                /<(br|\/p|\/div|\/section|\/article|\/h[1-6]|\/li|\/blockquote|\/pre)[^>]*>/gi,
+                '\n'
+              );
+              var tmp = document.createElement('div');
+              tmp.innerHTML = html;
+              var text = (tmp.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+              if (text.length < 40) return null;
+              return JSON.stringify({title:String(title).trim(), text:text.slice(0,120000), url:location.href});
+            })();
+        """.trimIndent()
+
         const val DESKTOP_USER_AGENT =
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 " +
                 "(KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"

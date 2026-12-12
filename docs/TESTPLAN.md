@@ -362,6 +362,15 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R26-2 | Print | 系统打印/保存 PDF | ✅ 代码 |
 | R26-3 | 构建/单测 | assemble/lint/tests | ✅ |
 
+## 2a. 第 27 轮 P1 阅读模式（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R27-1 | 提取正文 | 标题/URL/正文 | ✅ example.com |
+| R27-2 | 显示 | 全屏阅读排版 | ✅ `r25-reader-mode.png` |
+| R27-3 | 返回 | 关闭阅读模式 | ✅ |
+| R27-4 | 构建/单测 | assemble/lint/tests | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

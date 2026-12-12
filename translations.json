@@ -110,7 +110,8 @@
     "Close": "关闭",
     "Desktop site": "桌面版网站",
     "Share link": "分享链接",
-    "Print / Save as PDF": "打印 / 保存为 PDF"
+    "Print / Save as PDF": "打印 / 保存为 PDF",
+    "Reader mode": "阅读模式"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -223,7 +224,8 @@
     "Close": "बंद करें",
     "Desktop site": "डेस्कटॉप साइट",
     "Share link": "लिंक साझा करें",
-    "Print / Save as PDF": "प्रिंट करें / PDF में सहेजें"
+    "Print / Save as PDF": "प्रिंट करें / PDF में सहेजें",
+    "Reader mode": "रीडर मोड"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -336,7 +338,8 @@
     "Close": "Cerrar",
     "Desktop site": "Sitio de escritorio",
     "Share link": "Compartir enlace",
-    "Print / Save as PDF": "Imprimir / Guardar como PDF"
+    "Print / Save as PDF": "Imprimir / Guardar como PDF",
+    "Reader mode": "Modo lectura"
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -449,7 +452,8 @@
     "Close": "Fermer",
     "Desktop site": "Site pour ordinateur",
     "Share link": "Partager le lien",
-    "Print / Save as PDF": "Imprimer / Enregistrer en PDF"
+    "Print / Save as PDF": "Imprimer / Enregistrer en PDF",
+    "Reader mode": "Mode lecture"
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -562,7 +566,8 @@
     "Close": "إغلاق",
     "Desktop site": "موقع سطح المكتب",
     "Share link": "مشاركة الرابط",
-    "Print / Save as PDF": "طباعة / حفظ كملف PDF"
+    "Print / Save as PDF": "طباعة / حفظ كملف PDF",
+    "Reader mode": "وضع القارئ"
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -675,7 +680,8 @@
     "Close": "বন্ধ করুন",
     "Desktop site": "ডেস্কটপ সাইট",
     "Share link": "লিংক শেয়ার করুন",
-    "Print / Save as PDF": "প্রিন্ট / PDF হিসেবে সংরক্ষণ করুন"
+    "Print / Save as PDF": "প্রিন্ট / PDF হিসেবে সংরক্ষণ করুন",
+    "Reader mode": "রিডার মোড"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -788,7 +794,8 @@
     "Close": "Fechar",
     "Desktop site": "Site para computador",
     "Share link": "Compartilhar link",
-    "Print / Save as PDF": "Imprimir / Salvar como PDF"
+    "Print / Save as PDF": "Imprimir / Salvar como PDF",
+    "Reader mode": "Modo de leitura"
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -901,7 +908,8 @@
     "Close": "Закрыть",
     "Desktop site": "Версия для ПК",
     "Share link": "Поделиться ссылкой",
-    "Print / Save as PDF": "Печать / Сохранить в PDF"
+    "Print / Save as PDF": "Печать / Сохранить в PDF",
+    "Reader mode": "Режим чтения"
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -1014,6 +1022,7 @@
     "Close": "بند کریں",
     "Desktop site": "ڈیسک ٹاپ سائٹ",
     "Share link": "لنک شیئر کریں",
-    "Print / Save as PDF": "پرنٹ کریں / PDF میں محفوظ کریں"
+    "Print / Save as PDF": "پرنٹ کریں / PDF میں محفوظ کریں",
+    "Reader mode": "ریڈر موڈ"
   }
 }

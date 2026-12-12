@@ -79,6 +79,7 @@ fun MoreSheetContent(
     onSettings: () -> Unit,
     onShare: () -> Unit,
     onPrint: () -> Unit,
+    onReader: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val actions = listOf(
@@ -188,6 +189,11 @@ fun MoreSheetContent(
                     color = colors.outlineVariant,
                 )
                 MoreUtilityRow(label = t("Print / Save as PDF"), onClick = onPrint)
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 16.dp),
+                    color = colors.outlineVariant,
+                )
+                MoreUtilityRow(label = t("Reader mode"), onClick = onReader)
             }
         }
     }

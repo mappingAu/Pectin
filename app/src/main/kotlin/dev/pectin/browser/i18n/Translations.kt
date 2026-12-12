@@ -115,6 +115,7 @@ internal object Translations {
             "Desktop site" to "桌面版网站",
             "Share link" to "分享链接",
             "Print / Save as PDF" to "打印 / 保存为 PDF",
+            "Reader mode" to "阅读模式",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -228,6 +229,7 @@ internal object Translations {
             "Desktop site" to "डेस्कटॉप साइट",
             "Share link" to "लिंक साझा करें",
             "Print / Save as PDF" to "प्रिंट करें / PDF में सहेजें",
+            "Reader mode" to "रीडर मोड",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -341,6 +343,7 @@ internal object Translations {
             "Desktop site" to "Sitio de escritorio",
             "Share link" to "Compartir enlace",
             "Print / Save as PDF" to "Imprimir / Guardar como PDF",
+            "Reader mode" to "Modo lectura",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -454,6 +457,7 @@ internal object Translations {
             "Desktop site" to "Site pour ordinateur",
             "Share link" to "Partager le lien",
             "Print / Save as PDF" to "Imprimer / Enregistrer en PDF",
+            "Reader mode" to "Mode lecture",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -567,6 +571,7 @@ internal object Translations {
             "Desktop site" to "موقع سطح المكتب",
             "Share link" to "مشاركة الرابط",
             "Print / Save as PDF" to "طباعة / حفظ كملف PDF",
+            "Reader mode" to "وضع القارئ",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -680,6 +685,7 @@ internal object Translations {
             "Desktop site" to "ডেস্কটপ সাইট",
             "Share link" to "লিংক শেয়ার করুন",
             "Print / Save as PDF" to "প্রিন্ট / PDF হিসেবে সংরক্ষণ করুন",
+            "Reader mode" to "রিডার মোড",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -793,6 +799,7 @@ internal object Translations {
             "Desktop site" to "Site para computador",
             "Share link" to "Compartilhar link",
             "Print / Save as PDF" to "Imprimir / Salvar como PDF",
+            "Reader mode" to "Modo de leitura",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -906,6 +913,7 @@ internal object Translations {
             "Desktop site" to "Версия для ПК",
             "Share link" to "Поделиться ссылкой",
             "Print / Save as PDF" to "Печать / Сохранить в PDF",
+            "Reader mode" to "Режим чтения",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -1019,6 +1027,7 @@ internal object Translations {
             "Desktop site" to "ڈیسک ٹاپ سائٹ",
             "Share link" to "لنک شیئر کریں",
             "Print / Save as PDF" to "پرنٹ کریں / PDF میں محفوظ کریں",
+            "Reader mode" to "ریڈر موڈ",
         ),
     )
 }
