@@ -21,6 +21,10 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.Image
 import android.net.Uri
 import android.graphics.BitmapFactory
+import androidx.compose.ui.graphics.asAndroidBitmap
+import java.io.FileOutputStream
+import java.io.File
+import android.content.Context
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
@@ -101,6 +105,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
@@ -483,38 +488,58 @@ private fun ExpressiveSearchField(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ShortcutButtonGroup(
     onBookmarks: () -> Unit,
     onHistory: () -> Unit,
     onDownloads: () -> Unit,
 ) {
-    Row(
+    val bookmarksLabel = t("Bookmarks")
+    val historyLabel = t("History")
+    val downloadsLabel = t("Downloads")
+    ButtonGroup(
+        overflowIndicator = { state -> ButtonGroupDefaults.OverflowIndicator(state) },
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ShortcutButton(t("Bookmarks"), onBookmarks, Modifier.weight(1f))
-        ShortcutButton(t("History"), onHistory, Modifier.weight(1f))
-        ShortcutButton(t("Downloads"), onDownloads, Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun ShortcutButton(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    FilledTonalButton(
-        onClick = onClick,
-        modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 8.dp),
-    ) {
-        Text(
-            text = label,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            modifier = Modifier.fillMaxWidth(),
+        clickableItem(
+            onClick = onBookmarks,
+            label = "",
+            icon = {
+                Text(
+                    text = bookmarksLabel,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            weight = 1f,
+        )
+        clickableItem(
+            onClick = onHistory,
+            label = "",
+            icon = {
+                Text(
+                    text = historyLabel,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            weight = 1f,
+        )
+        clickableItem(
+            onClick = onDownloads,
+            label = "",
+            icon = {
+                Text(
+                    text = downloadsLabel,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            weight = 1f,
         )
     }
 }
@@ -772,12 +797,19 @@ private fun normalizeQuickDialUrl(raw: String): String? {
 
 @Composable
 private fun rememberFavicon(url: String): ImageBitmap? {
+    val context = LocalContext.current.applicationContext
     val host = remember(url) { runCatching { Uri.parse(url).host }.getOrNull() }
     val state = produceState<ImageBitmap?>(initialValue = host?.let { faviconCache[it] }, host) {
         if (host == null || faviconCache.containsKey(host) || faviconMisses.contains(host)) {
             return@produceState
         }
-        val bitmap = withContext(Dispatchers.IO) { loadFavicon(host) }
+        val cached = withContext(Dispatchers.IO) { readFaviconFromDisk(context, host) }
+        if (cached != null) {
+            faviconCache[host] = cached
+            value = cached
+            return@produceState
+        }
+        val bitmap = withContext(Dispatchers.IO) { loadFavicon(context, host) }
         if (bitmap != null) {
             faviconCache[host] = bitmap
             value = bitmap
@@ -788,10 +820,35 @@ private fun rememberFavicon(url: String): ImageBitmap? {
     return state.value
 }
 
+private fun faviconFile(context: Context, host: String): File {
+    val safe = host.replace(Regex("[^a-z0-9.-]"), "_")
+    return File(File(context.filesDir, "favicons"), "$safe.png")
+}
+
+private fun readFaviconFromDisk(context: Context, host: String): ImageBitmap? {
+    val file = faviconFile(context, host)
+    if (!file.isFile) return null
+    return runCatching { BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap() }.getOrNull()
+}
+
+private fun writeFaviconToDisk(context: Context, host: String, bitmap: ImageBitmap) {
+    val file = faviconFile(context, host)
+    val dir = file.parentFile ?: return
+    if (!dir.exists() && !dir.mkdirs()) return
+    val temp = File(dir, "${file.name}.tmp")
+    runCatching {
+        FileOutputStream(temp).use { out ->
+            bitmap.asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+        }
+        if (file.exists()) file.delete()
+        temp.renameTo(file)
+    }.onFailure { temp.delete() }
+}
+
 private val faviconCache = ConcurrentHashMap<String, ImageBitmap>()
 private val faviconMisses = ConcurrentHashMap.newKeySet<String>()
 
-private fun loadFavicon(host: String): ImageBitmap? {
+private fun loadFavicon(context: Context, host: String): ImageBitmap? {
     val candidates = listOf(
         "https://$host/favicon.ico",
         "https://www.google.com/s2/favicons?sz=128&domain=$host",
@@ -809,7 +866,11 @@ private fun loadFavicon(host: String): ImageBitmap? {
             val bitmap = connection.inputStream.use { stream ->
                 BitmapFactory.decodeStream(stream)
             }
-            if (bitmap != null) return bitmap.asImageBitmap()
+            if (bitmap != null) {
+                val image = bitmap.asImageBitmap()
+                writeFaviconToDisk(context, host, image)
+                return image
+            }
         } catch (_: Exception) {
             // Try the next favicon source.
         } finally {

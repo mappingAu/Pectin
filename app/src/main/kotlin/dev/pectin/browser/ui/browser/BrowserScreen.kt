@@ -69,6 +69,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -389,6 +390,12 @@ private fun BrowserErrorPage(
         PageErrorType.Unknown -> t("This page couldn't be loaded") to
             if (error.code != 0) t("Error %d: %s", error.code, error.description) else t("Unknown error.")
     }
+    val errorCode = when {
+        error.type == PageErrorType.Http && error.code > 0 -> "HTTP ${error.code}"
+        error.description.startsWith("net::") -> error.description.removePrefix("net::")
+        error.code != 0 -> "ERR_${error.code}"
+        else -> "ERR_UNKNOWN"
+    }
     val shape = MaterialShapes.Cookie9Sided.toShape()
 
     Surface(
@@ -426,6 +433,12 @@ private fun BrowserErrorPage(
                 text = title,
                 style = MaterialTheme.typography.headlineSmallEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = errorCode,
+                style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(10.dp))
             Text(

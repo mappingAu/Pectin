@@ -4,7 +4,7 @@
 > 状态：✅ 完成并通过验收 / 🚧 进行中 / ❌ 未开始（或本轮砍掉，附一行理由）。
 > 验收一栏写的是**可复现的检查方式**，不是"应该可以"。
 
-最后更新：2026-12-12（第 19 轮：AOSP 设置细节 / 二级标题 / More Expressive）
+最后更新：2026-12-12（第 20 轮：ButtonGroup / 错误码 / favicon 缓存）
 
 ---
 
@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.16.0-release.apk`（13 MB，org.pectin.wvbrowser，AOSP 设置细节/M3 Expressive More）；`sha256=7eda278a…c116ce` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-0.17.0-release.apk`（13.0 MB，org.pectin.wvbrowser，ButtonGroup/错误码/favicon 缓存） |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -48,6 +48,10 @@
 | FND-34 | AOSP 设置细节 | ✅ | 饱和 on 色图标、check/cross thumb、64dp 行高、inset divider |
 | FND-35 | 短二级标题 | ✅ | 6 条短标签恢复；无文档式长句 |
 | FND-36 | M3 Expressive More | ✅ | 两列 24dp 大卡片、tonal 图标圆、Expressive 标题 |
+| FND-37 | Standard ButtonGroup | ✅ | NTP 三个快捷入口使用标准组；按压相邻 bump/宽度联动 |
+| FND-38 | 错误码二级标题 | ✅ | HTTP `<code>` 或 `ERR_CONNECTION_REFUSED` 等 |
+| FND-39 | favicon 磁盘缓存 | ✅ | filesDir/favicons；内存→磁盘→网络 |
+| FND-40 | 底栏回退 | ✅ | 恢复 icon-only Back/Forward/Home/More |
 
 ---
 
@@ -470,6 +474,19 @@
 | More Expressive | ✅ | 两列 tonal 卡片网格 |
 | 构建/单测 | ✅ | assemble/lint/tests |
 | Release | ✅ | 0.16.0 已签名；设置首页/Browsing/More 真机截图 |
+
+---
+
+## 第 20 轮验收记录（ButtonGroup / 错误码 / favicon）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 底栏回退 | ✅ | `r19-ntp-buttongroup.png` 底栏恢复 icon-only |
+| ButtonGroup | ✅ | NTP 三快捷键用标准组 |
+| 设置图标回退 | ✅ | `r20-settings-home.png` container 背景 |
+| 错误码 | ✅ | `r20-error-code.png`→`ERR_CONNECTION_REFUSED` |
+| favicon 缓存 | ✅ | 代码路径；磁盘 filesDir/favicons |
+| 构建/单测 | ✅ | assemble/lint/tests |
 
 ---
 

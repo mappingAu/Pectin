@@ -673,6 +673,24 @@
     主/次/三级 container 配色；不再是普通 ListItem 列表。
 - **验证**：0.16.0 真机截图（设置首页、Browsing 子页、More 面板）；构建/lint/测试通过。
 
+---
+
+## ADR-037 回退底栏实验；恢复 ButtonGroup；错误码；favicon 磁盘缓存
+
+- **日期**：2026-12-12
+- **状态**：Accepted
+- **裁决**：
+  - 回退底栏 ButtonGroup 实验，恢复 0.16 的 icon-only 底栏（Back/Forward/Home/More）；不再在 FloatingToolbar 内塞标准 ButtonGroup。
+  - 设置首页图标恢复 `primary/tertiary/secondary/surfaceContainerHighest` 的 container 背景与对应 on 色；
+    launcher 图标资源未改（动态 launcher 图标仍是平台限制）。
+  - 在 NTP 的三个快捷入口使用 Material3 **standard ButtonGroup**：label 置空、icon slot 内放居中 Text，
+    保留标准组的宽度/形状联动（按压时相邻按钮 bump）。
+  - 错误页增加错误码二级标题：HTTP 错误显示 `HTTP <code>`；WebView 网络错误显示
+    `ERR_CONNECTION_REFUSED` 等去 `net::` 前缀的浏览器错误码；未知显示 `ERR_UNKNOWN`。
+  - favicon 增加 `filesDir/favicons/<host>.png` 磁盘缓存：内存 → 磁盘 → 网络；网络成功落盘，
+    下次启动不再重复 fetch。
+- **验证**：0.17.0 真机截图；错误码 `ERR_CONNECTION_REFUSED`；快捷 ButtonGroup；构建/lint/测试。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

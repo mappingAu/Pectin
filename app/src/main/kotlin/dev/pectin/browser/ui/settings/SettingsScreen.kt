@@ -98,8 +98,8 @@ fun SettingsHomeScreen(
                 SettingsGroup {
                     SettingsNavRow(
                         icon = Icons.Outlined.Home,
-                        iconContainer = MaterialTheme.colorScheme.primary,
-                        iconColor = MaterialTheme.colorScheme.onPrimary,
+                        iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                        iconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         title = t("Browsing"),
                         summary = t("Home page and tabs"),
                         onClick = { onOpenSection(SettingsSection.Browsing) },
@@ -107,8 +107,8 @@ fun SettingsHomeScreen(
                     SettingsDivider()
                     SettingsNavRow(
                         icon = Icons.Outlined.Settings,
-                        iconContainer = MaterialTheme.colorScheme.tertiary,
-                        iconColor = MaterialTheme.colorScheme.onTertiary,
+                        iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
+                        iconColor = MaterialTheme.colorScheme.onTertiaryContainer,
                         title = t("Appearance"),
                         summary = t("Force dark"),
                         onClick = { onOpenSection(SettingsSection.Appearance) },
@@ -116,8 +116,8 @@ fun SettingsHomeScreen(
                     SettingsDivider()
                     SettingsNavRow(
                         icon = Icons.Outlined.Lock,
-                        iconContainer = MaterialTheme.colorScheme.secondary,
-                        iconColor = MaterialTheme.colorScheme.onSecondary,
+                        iconContainer = MaterialTheme.colorScheme.secondaryContainer,
+                        iconColor = MaterialTheme.colorScheme.onSecondaryContainer,
                         title = t("Privacy"),
                         summary = t("Ad blocking"),
                         onClick = { onOpenSection(SettingsSection.Privacy) },
@@ -125,8 +125,8 @@ fun SettingsHomeScreen(
                     SettingsDivider()
                     SettingsNavRow(
                         icon = Icons.Outlined.Settings,
-                        iconContainer = MaterialTheme.colorScheme.primary,
-                        iconColor = MaterialTheme.colorScheme.onPrimary,
+                        iconContainer = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         title = t("Advanced"),
                         summary = t("User agent"),
                         onClick = { onOpenSection(SettingsSection.Advanced) },

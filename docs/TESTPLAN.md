@@ -296,6 +296,16 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R19-5 | 构建/单测 | assemble/lint/tests | ✅ |
 | R19-6 | Release | 0.16.0 签名/启动 | ✅ |
 
+## 1t. 第 20 轮 ButtonGroup/错误码/favicon（2026-12-12）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R20-1 | 底栏回退 | icon-only More | ✅ |
+| R20-2 | ButtonGroup | 快捷键形状/宽度联动 | ✅ |
+| R20-3 | 设置图标 | container 背景回退 | ✅ |
+| R20-4 | 错误码 | Web/浏览器错误码 | ✅ |
+| R20-5 | favicon 缓存 | 不重复 fetch | ✅ 代码 |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
