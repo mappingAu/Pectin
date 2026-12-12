@@ -497,12 +497,16 @@
   - 删除 NTP 背景的 Animatable/碰撞/Morph/重力代码，回到纯静态背板；MotionLevel 不再影响背景。
   - 用 **`PredictiveBackHandler`** 统一接管内部返回：设置页 → 关闭设置；书签/历史/下载 → 关闭
     库页面；浏览器页 → `WebView.goBack()` 或回新标签页；NTP → 交给系统退出（保留系统预测动画）。
-  - 手势进度驱动当前页面的 `graphicsLayer`（缩放 96.5%、透明度 78%、右移 24dp），让用户在
-    提交前看到返回反馈；取消时进度归零。
+  - **AOSP 风格转场**：基础页（NTP/Browser）在 overlay 打开时仍保持组合，作为返回目标；
+    手势进度 p 驱动 overlay 右移 `120dp * p`、缩到 `1 - 0.06p`、透明度 `1 - 0.08p`，并
+    从 0 到 28dp 圆角；基础页同时从 94% 放大到 100%，其上盖一层 `0.22p` 黑色 scrim。
+    这模拟 Android 14 的预测性返回：被返回页面逐渐露出、当前页缩小右移。
+  - 浏览器页（无 overlay）自身应用 `120dp` 右移 + 6% 缩小；NTP 交给系统退出。
   - TabsSheet 与 Add bookmark 对话框不注册预测处理器，由 Material 组件/对话框自行处理返回。
-- **代价**：内部页面是 Compose 单 Activity，无法获得系统级页面转场；用缩放/淡出进度作为替代。
-- **验证**：设置页与书签页边缘返回手势均关闭当前页回到 NTP（`r13-predictive-back.png`）；
-  静态背板两帧差分 bbox 为 null（`r13-static_a/b.png`）。
+- **代价**：内部页面是 Compose 单 Activity，无法获得系统级页面转场；用 overlay/base 缩放右移模拟。
+- **验证**：设置页边缘预测手势的中间帧显示 Settings 右移缩小、NTP 从左侧/底部露出
+  （`r14-aosp_mid.png`）；松手提交后回到 NTP（`r14-aosp_final.png`）。静态背板两帧差分 bbox
+  为 null（`r13-static_a/b.png`）。
 
 ## 后续待决（不阻塞当前轮次）
 

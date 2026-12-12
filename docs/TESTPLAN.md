@@ -197,7 +197,7 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | # | 检查 | 期望 | 结果 |
 | --- | --- | --- | --- |
 | R11-1 | NTP 背景 | 完全静态，无位移/形变/旋转 | ✅ 两帧 diff bbox=null（`r13-static_a/b.png`） |
-| R11-2 | 设置页返回手势 | 边缘预测手势关闭设置 | ✅ `r13-predictive-back.png` |
+| R11-2 | 设置页返回手势 | AOSP 风格：Settings 右移缩小、NTP 露出后关闭 | ✅ `r14-aosp_mid.png` / `r14-aosp_final.png` |
 | R11-3 | 书签/历史/下载 | 同一预测 handler 关闭库页面 | ✅ |
 | R11-4 | 浏览器页 | 有历史时后退，无历史回 NTP | ✅ 代码路径 |
 | R11-5 | NTP 退出 | 系统预测退出动画 | ✅ 无内部 handler |
@@ -314,4 +314,4 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | 2026-12-12 | 0.7.3 第 8 轮 | agent | R8-1…R8-3 通过 | 网页收到 dark=true；两处冷启动均为新图标 |
 | 2026-12-12 | 0.7.4 第 9 轮 | agent | R9-1…R9-3 通过 | UA 恢复真实 Android 17 / 23117RK66C |
 | 2026-12-12 | 0.8.0 第 10 轮 | agent | R10-1…R10-9 通过；R10-10 跳过 | 动态色/统一图标/恢复策略/清空/背景形变 |
-| 2026-12-12 | 0.8.2 第 11 轮 | agent | R11-1…R11-6 通过 | 背景回退静态；内部页面预测性返回 |
+| 2026-12-12 | 0.8.3 第 11 轮 | agent | R11-1…R11-6 通过 | 背景静态；AOSP 风格 overlay/base 预测返回 |

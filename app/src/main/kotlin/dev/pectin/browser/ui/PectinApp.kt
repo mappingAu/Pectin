@@ -3,6 +3,7 @@ package dev.pectin.browser.ui
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -112,71 +115,8 @@ fun PectinApp(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                val p = backProgress
-                scaleX = 1f - p * 0.035f
-                scaleY = 1f - p * 0.035f
-                alpha = 1f - p * 0.22f
-                translationX = p * 24.dp.toPx()
-            },
-    ) {
-    if (showSettings) {
-        SettingsScreen(
-            quickDialEnabled = settings.quickDialEnabled,
-            floatingToolbar = settings.floatingToolbar,
-            restoreLastPage = settings.restoreLastPage,
-            restoreTabs = settings.restoreTabs,
-            onQuickDialEnabledChange = { enabled ->
-                scope.launch { app.settingsRepository.setQuickDialEnabled(enabled) }
-            },
-            onFloatingToolbarChange = { enabled ->
-                scope.launch { app.settingsRepository.setFloatingToolbar(enabled) }
-            },
-            onRestoreLastPageChange = { enabled ->
-                scope.launch { app.settingsRepository.setRestoreLastPage(enabled) }
-            },
-            onRestoreTabsChange = { enabled ->
-                scope.launch { app.settingsRepository.setRestoreTabs(enabled) }
-            },
-            onBack = { showSettings = false },
-        )
-    } else when (libraryRoute) {
-        LibraryRoute.Bookmarks -> {
-            BookmarksScreen(
-                repository = app.libraryRepository,
-                bookmarks = bookmarks,
-                onBack = { libraryRoute = null },
-                onOpen = { url ->
-                    libraryRoute = null
-                    viewModel.navigate(url)
-                },
-            )
-        }
-
-        LibraryRoute.History -> {
-            HistoryScreen(
-                repository = app.libraryRepository,
-                history = history,
-                onBack = { libraryRoute = null },
-                onOpen = { url ->
-                    libraryRoute = null
-                    viewModel.navigate(url)
-                },
-            )
-        }
-
-        LibraryRoute.Downloads -> {
-            DownloadsScreen(
-                repository = app.downloadRepository,
-                items = downloads,
-                onBack = { libraryRoute = null },
-            )
-        }
-
-        null -> if (active == null || !active.hasPage) {
+    val baseContent: @Composable () -> Unit = {
+        if (active == null || !active.hasPage) {
             NewTabScreen(
                 quickDialEnabled = settings.quickDialEnabled,
                 tabCount = tabCount,
@@ -216,6 +156,119 @@ fun PectinApp(
             )
         }
     }
+
+    val overlayContent: (@Composable () -> Unit)? = when {
+        showSettings -> {
+            {
+                SettingsScreen(
+                    quickDialEnabled = settings.quickDialEnabled,
+                    floatingToolbar = settings.floatingToolbar,
+                    restoreLastPage = settings.restoreLastPage,
+                    restoreTabs = settings.restoreTabs,
+                    onQuickDialEnabledChange = { enabled ->
+                        scope.launch { app.settingsRepository.setQuickDialEnabled(enabled) }
+                    },
+                    onFloatingToolbarChange = { enabled ->
+                        scope.launch { app.settingsRepository.setFloatingToolbar(enabled) }
+                    },
+                    onRestoreLastPageChange = { enabled ->
+                        scope.launch { app.settingsRepository.setRestoreLastPage(enabled) }
+                    },
+                    onRestoreTabsChange = { enabled ->
+                        scope.launch { app.settingsRepository.setRestoreTabs(enabled) }
+                    },
+                    onBack = { showSettings = false },
+                )
+            }
+        }
+
+        libraryRoute == LibraryRoute.Bookmarks -> {
+            {
+                BookmarksScreen(
+                    repository = app.libraryRepository,
+                    bookmarks = bookmarks,
+                    onBack = { libraryRoute = null },
+                    onOpen = { url ->
+                        libraryRoute = null
+                        viewModel.navigate(url)
+                    },
+                )
+            }
+        }
+
+        libraryRoute == LibraryRoute.History -> {
+            {
+                HistoryScreen(
+                    repository = app.libraryRepository,
+                    history = history,
+                    onBack = { libraryRoute = null },
+                    onOpen = { url ->
+                        libraryRoute = null
+                        viewModel.navigate(url)
+                    },
+                )
+            }
+        }
+
+        libraryRoute == LibraryRoute.Downloads -> {
+            {
+                DownloadsScreen(
+                    repository = app.downloadRepository,
+                    items = downloads,
+                    onBack = { libraryRoute = null },
+                )
+            }
+        }
+
+        else -> null
+    }
+
+    // AOSP-style predictive back: the overlay slides right and scales down
+    // while the underlying page grows from 94% to full size. NTP itself leaves
+    // back handling to the system so the Activity exit animation stays native.
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    val p = backProgress
+                    if (overlayContent == null) {
+                        scaleX = 1f - p * 0.06f
+                        scaleY = 1f - p * 0.06f
+                        translationX = p * 120.dp.toPx()
+                        alpha = 1f - p * 0.10f
+                    } else {
+                        val s = 0.94f + p * 0.06f
+                        scaleX = s
+                        scaleY = s
+                    }
+                },
+        ) {
+            baseContent()
+        }
+
+        if (overlayContent != null) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.22f * backProgress)),
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        val p = backProgress
+                        translationX = p * 120.dp.toPx()
+                        val s = 1f - p * 0.06f
+                        scaleX = s
+                        scaleY = s
+                        alpha = 1f - p * 0.08f
+                    }
+                    .clip(RoundedCornerShape((backProgress * 28f).dp)),
+            ) {
+                overlayContent()
+            }
+        }
     }
 
     if (showTabs && libraryRoute == null && !showSettings) {

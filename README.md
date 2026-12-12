@@ -40,8 +40,9 @@ progress table (it is the source of truth).
   splash, Pectin splash and the new-tab mark; configurable page/tab restore; one-tap Close all; progress
   track on the address capsule's outer edge; morphing NTP backdrop.
 - **Round 11 (final)**: reverted the new-tab backdrop to the static version (no motion), and added
-  predictive back progress for Settings, Bookmarks, History, Downloads and the browser page; Activity
-  exit keeps the system predictive animation.
+  AOSP-style predictive back for Settings, Bookmarks, History, Downloads and the browser page: the
+  overlay slides/scales away while the underlying page scales up and is revealed. Activity exit keeps
+  the system predictive animation.
 - Next: WebChromeClient callbacks, blob/long-press downloads, blocker engine and dark mode; P1 follows.
 
 ## Build
