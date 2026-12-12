@@ -110,6 +110,19 @@ class BrowserEngine(context: Context) {
         }
     }
 
+    fun selectNextTab() = selectRelativeTab(1)
+
+    fun selectPreviousTab() = selectRelativeTab(-1)
+
+    private fun selectRelativeTab(delta: Int) {
+        if (records.size < 2) return
+        val ordered = records.keys.toList()
+        val current = ordered.indexOf(activeTabId)
+        if (current < 0) return
+        val next = (current + delta + ordered.size) % ordered.size
+        selectTab(ordered[next])
+    }
+
     fun closeTab(tabId: String) {
         val record = records[tabId] ?: return
         destroyWebView(record)

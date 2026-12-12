@@ -118,6 +118,8 @@ internal object Translations {
             "Reader mode" to "阅读模式",
             "Tab bar" to "标签栏",
             "Show open tabs below the address bar" to "在地址栏下方显示打开的标签页",
+            "Swipe to switch tabs" to "滑动切换标签页",
+            "Swipe the bottom toolbar left or right" to "左右滑动底部工具栏",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -234,6 +236,8 @@ internal object Translations {
             "Reader mode" to "रीडर मोड",
             "Tab bar" to "टैब बार",
             "Show open tabs below the address bar" to "पता बार के नीचे खुले टैब दिखाएँ",
+            "Swipe to switch tabs" to "टैब बदलने के लिए स्वाइप करें",
+            "Swipe the bottom toolbar left or right" to "नीचे के टूलबार को बाएँ या दाएँ स्वाइप करें",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -350,6 +354,8 @@ internal object Translations {
             "Reader mode" to "Modo lectura",
             "Tab bar" to "Barra de pestañas",
             "Show open tabs below the address bar" to "Mostrar pestañas abiertas debajo de la barra de direcciones",
+            "Swipe to switch tabs" to "Deslizar para cambiar de pestaña",
+            "Swipe the bottom toolbar left or right" to "Desliza la barra inferior a izquierda o derecha",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -466,6 +472,8 @@ internal object Translations {
             "Reader mode" to "Mode lecture",
             "Tab bar" to "Barre d’onglets",
             "Show open tabs below the address bar" to "Afficher les onglets ouverts sous la barre d’adresse",
+            "Swipe to switch tabs" to "Balayer pour changer d’onglet",
+            "Swipe the bottom toolbar left or right" to "Balayez la barre inférieure vers la gauche ou la droite",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -582,6 +590,8 @@ internal object Translations {
             "Reader mode" to "وضع القارئ",
             "Tab bar" to "شريط علامات التبويب",
             "Show open tabs below the address bar" to "إظهار علامات التبويب المفتوحة أسفل شريط العنوان",
+            "Swipe to switch tabs" to "اسحب لتبديل علامات التبويب",
+            "Swipe the bottom toolbar left or right" to "اسحب شريط الأدوات السفلي لليسار أو لليمين",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -698,6 +708,8 @@ internal object Translations {
             "Reader mode" to "রিডার মোড",
             "Tab bar" to "ট্যাব বার",
             "Show open tabs below the address bar" to "ঠিকানা বারের নিচে খোলা ট্যাব দেখান",
+            "Swipe to switch tabs" to "ট্যাব বদলাতে স্বাইপ করুন",
+            "Swipe the bottom toolbar left or right" to "নিচের টুলবার বাঁয়ে বা ডানে স্বাইপ করুন",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -814,6 +826,8 @@ internal object Translations {
             "Reader mode" to "Modo de leitura",
             "Tab bar" to "Barra de abas",
             "Show open tabs below the address bar" to "Mostrar abas abertas abaixo da barra de endereço",
+            "Swipe to switch tabs" to "Deslizar para trocar de aba",
+            "Swipe the bottom toolbar left or right" to "Deslize a barra inferior para a esquerda ou direita",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -930,6 +944,8 @@ internal object Translations {
             "Reader mode" to "Режим чтения",
             "Tab bar" to "Панель вкладок",
             "Show open tabs below the address bar" to "Показывать открытые вкладки под адресной строкой",
+            "Swipe to switch tabs" to "Смахивайте для смены вкладок",
+            "Swipe the bottom toolbar left or right" to "Смахивайте нижнюю панель влево или вправо",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -1046,6 +1062,8 @@ internal object Translations {
             "Reader mode" to "ریڈر موڈ",
             "Tab bar" to "ٹیب بار",
             "Show open tabs below the address bar" to "ایڈریس بار کے نیچے کھلے ٹیبز دکھائیں",
+            "Swipe to switch tabs" to "ٹیبز بدلنے کے لیے سوائپ کریں",
+            "Swipe the bottom toolbar left or right" to "نیچے کا ٹول بار بائیں یا دائیں سوائپ کریں",
         ),
     )
 }

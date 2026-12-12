@@ -49,9 +49,11 @@ data class BrowserSettings(
     val forceDarkEnabled: Boolean = false,
     /** Show the horizontal tab strip under the address bar. */
     val tabBarEnabled: Boolean = true,
+    /** Swipe the bottom toolbar left/right to switch tabs. */
+    val swipeTabsEnabled: Boolean = true,
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 7
+        const val CURRENT_SCHEMA: Int = 8
     }
 }
 

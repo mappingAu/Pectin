@@ -380,6 +380,15 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R28-3 | 设置 | 可关闭标签条 | ✅ |
 | R28-4 | 构建/单测 | assemble/lint/tests | ✅ |
 
+## 2c. 第 29 轮 P1 快捷手势（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R29-1 | 左滑 | 下一标签 | ✅ 代码 |
+| R29-2 | 右滑 | 上一标签 | ✅ 代码 |
+| R29-3 | Settings | 可关闭手势 | ✅ |
+| R29-4 | 构建/单测 | assemble/lint/tests | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

@@ -18,6 +18,7 @@ class BrowserSettingsTest {
         assertTrue(BrowserSettings().adBlockEnabled)
         assertFalse(BrowserSettings().forceDarkEnabled)
         assertTrue(BrowserSettings().tabBarEnabled)
+        assertTrue(BrowserSettings().swipeTabsEnabled)
         assertEquals(BrowserSettings.CURRENT_SCHEMA, BrowserSettings().schemaVersion)
     }
 
@@ -33,7 +34,7 @@ class BrowserSettingsTest {
             schemaVersion = 1,
             quickDialEnabled = true,
         ).migrated()
-        assertEquals(7, migrated.schemaVersion)
+        assertEquals(8, migrated.schemaVersion)
         assertTrue(migrated.quickDialEnabled)
         assertTrue(migrated.floatingToolbar)
         assertTrue(migrated.restoreLastPage)

@@ -49,6 +49,7 @@ progress table (it is the source of truth).
   Russian and Urdu (with per-app locale config), direct custom UA editing, editable Quick dial with
   favicons, centered shortcut labels, and a fully static new-tab page without entrance/press/scroll
   animations or scrim.
+- **Round 29**: P1 quick gesture — swipe the bottom toolbar to switch tabs.
 - **Round 28**: P1 top tab bar with select/close and a Settings toggle.
 - **Round 27**: P1 reader mode with extracted article text.
 - **Round 26**: P1 share-link and print/save-PDF actions in More.

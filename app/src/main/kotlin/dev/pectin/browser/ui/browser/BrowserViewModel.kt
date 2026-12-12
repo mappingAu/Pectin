@@ -117,6 +117,10 @@ class BrowserViewModel(
         }
     }
 
+    fun selectNextTab() = engine.selectNextTab()
+
+    fun selectPreviousTab() = engine.selectPreviousTab()
+
     fun openExternalUrl(url: String) {
         if (!_restored.value) {
             pendingExternalUrl = url

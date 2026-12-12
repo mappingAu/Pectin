@@ -65,6 +65,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import kotlin.math.abs
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -99,6 +103,9 @@ fun BrowserScreen(
     showTabBar: Boolean,
     onSelectTab: (String) -> Unit,
     onCloseTab: (String) -> Unit,
+    swipeTabsEnabled: Boolean,
+    onPreviousTab: () -> Unit,
+    onNextTab: () -> Unit,
     onNavigate: (String) -> Unit,
     onBack: () -> Unit,
     onForward: () -> Unit,
@@ -203,6 +210,9 @@ fun BrowserScreen(
                     onHome = onHome,
                     onMore = onMore,
                     onTabs = onTabs,
+                    swipeTabsEnabled = swipeTabsEnabled,
+                    onPreviousTab = onPreviousTab,
+                    onNextTab = onNextTab,
                 )
             }
         },
@@ -242,6 +252,9 @@ fun BrowserScreen(
                     onHome = onHome,
                     onMore = onMore,
                     onTabs = onTabs,
+                    swipeTabsEnabled = swipeTabsEnabled,
+                    onPreviousTab = onPreviousTab,
+                    onNextTab = onNextTab,
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }
@@ -364,10 +377,32 @@ private fun BrowserBottomToolbar(
     onHome: () -> Unit,
     onMore: () -> Unit,
     onTabs: () -> Unit,
+    swipeTabsEnabled: Boolean,
+    onPreviousTab: () -> Unit,
+    onNextTab: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val density = LocalDensity.current
+    val swipeModifier = if (swipeTabsEnabled) {
+        Modifier.pointerInput(tab.id) {
+            var total = 0f
+            val threshold = with(density) { 72.dp.toPx() }
+            detectHorizontalDragGestures(
+                onDragStart = { total = 0f },
+                onHorizontalDrag = { _, dragAmount -> total += dragAmount },
+                onDragEnd = {
+                    if (abs(total) > threshold) {
+                        if (total > 0) onPreviousTab() else onNextTab()
+                    }
+                },
+            )
+        }
+    } else {
+        Modifier
+    }
     Box(
         modifier = modifier
+            .then(swipeModifier)
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 10.dp),

@@ -804,6 +804,19 @@
   - NTP 不显示标签条；标签条使用 `BrowserTabState.displayTitle`，超长省略。
 - **验证**：0.24.0 构建/lint/单测；标签条代码路径。
 
+---
+
+## ADR-046 P1 快捷手势：底栏左右滑动切换标签
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - `BrowserEngine.selectNextTab/selectPreviousTab` 环形切换标签。
+  - BrowserBottomToolbar 外层 `pointerInput` + `detectHorizontalDragGestures`，阈值 72dp；
+    右滑上一标签，左滑下一标签。
+  - Settings → Browsing 增加 **Swipe to switch tabs** 开关，DataStore schema 8。
+- **验证**：0.25.0 构建/lint/单测。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

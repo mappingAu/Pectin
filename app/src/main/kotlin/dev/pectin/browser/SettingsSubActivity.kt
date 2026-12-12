@@ -37,6 +37,7 @@ class SettingsSubActivity : ComponentActivity() {
                         restoreLastPage = settings.restoreLastPage,
                         restoreTabs = settings.restoreTabs,
                         tabBarEnabled = settings.tabBarEnabled,
+                        swipeTabsEnabled = settings.swipeTabsEnabled,
                         onQuickDialEnabledChange = { enabled ->
                             scope.launch { app.settingsRepository.setQuickDialEnabled(enabled) }
                         },
@@ -51,6 +52,9 @@ class SettingsSubActivity : ComponentActivity() {
                         },
                         onTabBarEnabledChange = { enabled ->
                             scope.launch { app.settingsRepository.setTabBarEnabled(enabled) }
+                        },
+                        onSwipeTabsEnabledChange = { enabled ->
+                            scope.launch { app.settingsRepository.setSwipeTabsEnabled(enabled) }
                         },
                         onBack = { finish() },
                     )
