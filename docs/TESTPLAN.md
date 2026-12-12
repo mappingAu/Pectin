@@ -354,6 +354,14 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R25-3 | 上一个/下一个 | findNext | ✅ |
 | R25-4 | 桌面版 | UA/viewport/reload | ✅ 代码 |
 
+## 1z. 第 26 轮 P1 分享/打印（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R26-1 | Share | 系统分享 chooser | ✅ 代码 |
+| R26-2 | Print | 系统打印/保存 PDF | ✅ 代码 |
+| R26-3 | 构建/单测 | assemble/lint/tests | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

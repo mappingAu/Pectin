@@ -2,7 +2,7 @@
 
 - **Application ID / 安装包名**: `org.pectin.wvbrowser`
 - **源码 namespace**: `dev.pectin.browser`（Kotlin 源码包名；不影响安装包名、签名或系统识别）
-- **versionName / versionCode**: `0.21.0` / `30`
+- **versionName / versionCode**: `0.22.0` / `31`
 - **Keystore**: `keystore/pectin-release.p12`
 - **Store type**: `PKCS12`
 - **Alias**: `pectin`

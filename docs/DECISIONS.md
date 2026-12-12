@@ -764,6 +764,19 @@
 - **验证**：真机 example.com 查找 `domain` 高亮，结果 2 项；`r24-find-in-page.png`。
 - **剩余 P1**：分享/PDF/打印、阅读模式、每站点设置、标签栏布局、标签组、手势、书签文件夹、同步占位。
 
+---
+
+## ADR-043 P1 分享链接与打印/PDF
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - More 面板底部新增 **Share link** 与 **Print / Save as PDF** 工具行，内容可滚动。
+  - Share 使用 `ACTION_SEND` + `EXTRA_TEXT` 当前 URL，走系统 chooser。
+  - Print 使用 `PrintManager.print` + `WebView.createPrintDocumentAdapter`，系统打印面板可保存 PDF。
+  - 仅当前标签有页面时执行；NTP 下点击关闭 sheet。
+- **验证**：0.22.0 构建/lint/单测；真机 More 面板显示工具行。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

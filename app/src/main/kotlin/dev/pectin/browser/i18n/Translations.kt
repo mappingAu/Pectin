@@ -113,6 +113,8 @@ internal object Translations {
             "Next match" to "下一个匹配",
             "Close" to "关闭",
             "Desktop site" to "桌面版网站",
+            "Share link" to "分享链接",
+            "Print / Save as PDF" to "打印 / 保存为 PDF",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -224,6 +226,8 @@ internal object Translations {
             "Next match" to "अगला मेल",
             "Close" to "बंद करें",
             "Desktop site" to "डेस्कटॉप साइट",
+            "Share link" to "लिंक साझा करें",
+            "Print / Save as PDF" to "प्रिंट करें / PDF में सहेजें",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -335,6 +339,8 @@ internal object Translations {
             "Next match" to "Coincidencia siguiente",
             "Close" to "Cerrar",
             "Desktop site" to "Sitio de escritorio",
+            "Share link" to "Compartir enlace",
+            "Print / Save as PDF" to "Imprimir / Guardar como PDF",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -446,6 +452,8 @@ internal object Translations {
             "Next match" to "Correspondance suivante",
             "Close" to "Fermer",
             "Desktop site" to "Site pour ordinateur",
+            "Share link" to "Partager le lien",
+            "Print / Save as PDF" to "Imprimer / Enregistrer en PDF",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -557,6 +565,8 @@ internal object Translations {
             "Next match" to "التطابق التالي",
             "Close" to "إغلاق",
             "Desktop site" to "موقع سطح المكتب",
+            "Share link" to "مشاركة الرابط",
+            "Print / Save as PDF" to "طباعة / حفظ كملف PDF",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -668,6 +678,8 @@ internal object Translations {
             "Next match" to "পরবর্তী মিল",
             "Close" to "বন্ধ করুন",
             "Desktop site" to "ডেস্কটপ সাইট",
+            "Share link" to "লিংক শেয়ার করুন",
+            "Print / Save as PDF" to "প্রিন্ট / PDF হিসেবে সংরক্ষণ করুন",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -779,6 +791,8 @@ internal object Translations {
             "Next match" to "Próxima correspondência",
             "Close" to "Fechar",
             "Desktop site" to "Site para computador",
+            "Share link" to "Compartilhar link",
+            "Print / Save as PDF" to "Imprimir / Salvar como PDF",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -890,6 +904,8 @@ internal object Translations {
             "Next match" to "Следующее совпадение",
             "Close" to "Закрыть",
             "Desktop site" to "Версия для ПК",
+            "Share link" to "Поделиться ссылкой",
+            "Print / Save as PDF" to "Печать / Сохранить в PDF",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -1001,6 +1017,8 @@ internal object Translations {
             "Next match" to "اگلا میچ",
             "Close" to "بند کریں",
             "Desktop site" to "ڈیسک ٹاپ سائٹ",
+            "Share link" to "لنک شیئر کریں",
+            "Print / Save as PDF" to "پرنٹ کریں / PDF میں محفوظ کریں",
         ),
     )
 }

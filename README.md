@@ -49,6 +49,7 @@ progress table (it is the source of truth).
   Russian and Urdu (with per-app locale config), direct custom UA editing, editable Quick dial with
   favicons, centered shortcut labels, and a fully static new-tab page without entrance/press/scroll
   animations or scrim.
+- **Round 26**: P1 share-link and print/save-PDF actions in More.
 - **Round 25**: P1 start — in-page find and desktop-site mode.
 - **Round 24**: JS alert/confirm/prompt Compose dialogs with queue/results.
 - **Round 23**: WebChromeClient file chooser and fullscreen custom-view handling.

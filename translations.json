@@ -108,7 +108,9 @@
     "Previous match": "上一个匹配",
     "Next match": "下一个匹配",
     "Close": "关闭",
-    "Desktop site": "桌面版网站"
+    "Desktop site": "桌面版网站",
+    "Share link": "分享链接",
+    "Print / Save as PDF": "打印 / 保存为 PDF"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -219,7 +221,9 @@
     "Previous match": "पिछला मेल",
     "Next match": "अगला मेल",
     "Close": "बंद करें",
-    "Desktop site": "डेस्कटॉप साइट"
+    "Desktop site": "डेस्कटॉप साइट",
+    "Share link": "लिंक साझा करें",
+    "Print / Save as PDF": "प्रिंट करें / PDF में सहेजें"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -330,7 +334,9 @@
     "Previous match": "Coincidencia anterior",
     "Next match": "Coincidencia siguiente",
     "Close": "Cerrar",
-    "Desktop site": "Sitio de escritorio"
+    "Desktop site": "Sitio de escritorio",
+    "Share link": "Compartir enlace",
+    "Print / Save as PDF": "Imprimir / Guardar como PDF"
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -441,7 +447,9 @@
     "Previous match": "Correspondance précédente",
     "Next match": "Correspondance suivante",
     "Close": "Fermer",
-    "Desktop site": "Site pour ordinateur"
+    "Desktop site": "Site pour ordinateur",
+    "Share link": "Partager le lien",
+    "Print / Save as PDF": "Imprimer / Enregistrer en PDF"
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -552,7 +560,9 @@
     "Previous match": "التطابق السابق",
     "Next match": "التطابق التالي",
     "Close": "إغلاق",
-    "Desktop site": "موقع سطح المكتب"
+    "Desktop site": "موقع سطح المكتب",
+    "Share link": "مشاركة الرابط",
+    "Print / Save as PDF": "طباعة / حفظ كملف PDF"
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -663,7 +673,9 @@
     "Previous match": "পূর্ববর্তী মিল",
     "Next match": "পরবর্তী মিল",
     "Close": "বন্ধ করুন",
-    "Desktop site": "ডেস্কটপ সাইট"
+    "Desktop site": "ডেস্কটপ সাইট",
+    "Share link": "লিংক শেয়ার করুন",
+    "Print / Save as PDF": "প্রিন্ট / PDF হিসেবে সংরক্ষণ করুন"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -774,7 +786,9 @@
     "Previous match": "Correspondência anterior",
     "Next match": "Próxima correspondência",
     "Close": "Fechar",
-    "Desktop site": "Site para computador"
+    "Desktop site": "Site para computador",
+    "Share link": "Compartilhar link",
+    "Print / Save as PDF": "Imprimir / Salvar como PDF"
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -885,7 +899,9 @@
     "Previous match": "Предыдущее совпадение",
     "Next match": "Следующее совпадение",
     "Close": "Закрыть",
-    "Desktop site": "Версия для ПК"
+    "Desktop site": "Версия для ПК",
+    "Share link": "Поделиться ссылкой",
+    "Print / Save as PDF": "Печать / Сохранить в PDF"
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -996,6 +1012,8 @@
     "Previous match": "پچھلا میچ",
     "Next match": "اگلا میچ",
     "Close": "بند کریں",
-    "Desktop site": "ڈیسک ٹاپ سائٹ"
+    "Desktop site": "ڈیسک ٹاپ سائٹ",
+    "Share link": "لنک شیئر کریں",
+    "Print / Save as PDF": "پرنٹ کریں / PDF میں محفوظ کریں"
   }
 }

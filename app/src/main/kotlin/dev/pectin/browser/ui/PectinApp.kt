@@ -1,6 +1,8 @@
 package dev.pectin.browser.ui
 
 import android.app.Activity
+import android.print.PrintAttributes
+import android.print.PrintManager
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.viewinterop.AndroidView
 import android.widget.FrameLayout
@@ -80,6 +82,7 @@ fun PectinApp(
     var showTabs by rememberSaveable { mutableStateOf(false) }
     var showMore by rememberSaveable { mutableStateOf(false) }
     var desktopMode by rememberSaveable { mutableStateOf(false) }
+    val shareTitle = t("Share link")
     var bookmarkUrl by rememberSaveable { mutableStateOf<String?>(null) }
     var bookmarkTitle by rememberSaveable { mutableStateOf("") }
     val bookmarks by app.libraryRepository.bookmarks.collectAsStateWithLifecycle()
@@ -280,6 +283,26 @@ fun PectinApp(
                 },
                 onSettings = {
                     context.startActivity(Intent(context, SettingsActivity::class.java))
+                    showMore = false
+                },
+                onShare = {
+                    val url = active?.url?.takeIf { it.isNotBlank() }
+                    if (url != null) {
+                        val send = Intent(Intent.ACTION_SEND)
+                            .setType("text/plain")
+                            .putExtra(Intent.EXTRA_TEXT, url)
+                        context.startActivity(Intent.createChooser(send, shareTitle))
+                    }
+                    showMore = false
+                },
+                onPrint = {
+                    val current = active
+                    val webView = current?.let { app.browserEngine.obtainWebView(it.id) }
+                    if (webView != null) {
+                        val printManager = context.getSystemService(PrintManager::class.java)
+                        val adapter = webView.createPrintDocumentAdapter("Pectin")
+                        printManager.print("Pectin", adapter, PrintAttributes.Builder().build())
+                    }
                     showMore = false
                 },
             )
