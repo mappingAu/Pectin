@@ -54,8 +54,8 @@ data class BrowserSettings(
     val adBlockEnabled: Boolean = true,
     /** Ask WebView to algorithmically darken light-only pages. */
     val forceDarkEnabled: Boolean = false,
-    /** Show the horizontal tab strip under the address bar. */
-    val tabBarEnabled: Boolean = true,
+    /** Optional horizontal tab strip under the address bar (off by default). */
+    val tabBarEnabled: Boolean = false,
     /** Swipe the bottom toolbar left/right to switch tabs. */
     val swipeTabsEnabled: Boolean = true,
     /** Per-host overrides, keyed by normalized host. */
@@ -66,7 +66,7 @@ data class BrowserSettings(
     val dntEnabled: Boolean = true,
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 11
+        const val CURRENT_SCHEMA: Int = 12
     }
 }
 
@@ -76,6 +76,12 @@ data class BrowserSettings(
  */
 internal fun BrowserSettings.migrated(): BrowserSettings = when {
     schemaVersion == BrowserSettings.CURRENT_SCHEMA -> this
+    schemaVersion < 12 -> copy(
+        schemaVersion = BrowserSettings.CURRENT_SCHEMA,
+        // The top tab strip used to be on by default. It is now opt-in so the
+        // address bar/page gets the full width until the user enables it.
+        tabBarEnabled = false,
+    )
     schemaVersion < BrowserSettings.CURRENT_SCHEMA -> copy(schemaVersion = BrowserSettings.CURRENT_SCHEMA)
     else -> throw IllegalStateException("Settings schema $schemaVersion is newer than this build")
 }

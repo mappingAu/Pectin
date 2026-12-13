@@ -9,45 +9,57 @@ import java.util.concurrent.atomic.AtomicBoolean
  * A deliberately compact EasyList/uBlock network+cosmetic evaluator.
  *
  * Supported network rules:
- *  - `||host^` (and with `$` options) blocks the host and its subdomains
+ *  - `||host^` blocks the host and its subdomains
  *  - `@@||host^` whitelists the host and its subdomains
+ *  - `||host/path` blocks a path only on that host/subdomains
  *  - hosts-file lines (`0.0.0.0 host`, `127.0.0.1 host`)
  *
  * Supported cosmetic rules:
- *  - `##selector` generic element hiding
  *  - `example.com##selector` domain-scoped element hiding
  *
- * Deliberately not evaluated yet: path regexes, `$type`/`$third-party` options,
- * procedural cosmetic filters, scriptlets and HTML filters. This is the
- * embedded network/cosmetic subset; it runs entirely offline and never
- * downloads rules at runtime.
+ * Deliberately skipped: unscoped path rules, generic `##selector`, `$` options,
+ * procedural cosmetics, scriptlets and HTML filters. These broad rules are a
+ * major source of false positives; the embedded subset runs offline.
  */
 class FilterRules internal constructor(
     private val blockedHosts: Set<String>,
     private val exceptionHosts: Set<String>,
-    private val blockedSubstrings: Set<String>,
-    private val exceptionSubstrings: Set<String>,
-    private val genericSelectors: List<String>,
+    private val blockedHostPaths: Map<String, List<String>>,
+    private val exceptionHostPaths: Map<String, List<String>>,
     private val domainSelectors: Map<String, List<String>>,
     val networkRuleCount: Int,
     val cosmeticRuleCount: Int,
 ) {
     fun shouldBlock(url: String): Boolean {
-        val host = hostOf(url)
-        if (host != null && matches(exceptionHosts, host)) return false
+        val host = hostOf(url) ?: return false
+        if (matches(exceptionHosts, host)) return false
+        if (matches(blockedHosts, host)) return true
         val lower = url.lowercase()
-        if (exceptionSubstrings.any { lower.contains(it) }) return false
-        if (host != null && matches(blockedHosts, host)) return true
-        return blockedSubstrings.any { lower.contains(it) }
+        if (matchesHostPaths(exceptionHostPaths, host, lower)) return false
+        return matchesHostPaths(blockedHostPaths, host, lower)
+    }
+
+    private fun matchesHostPaths(
+        rules: Map<String, List<String>>,
+        host: String,
+        url: String,
+    ): Boolean {
+        var candidate = host
+        while (true) {
+            val paths = rules[candidate]
+            if (paths != null && paths.any { url.contains(it) }) return true
+            val dot = candidate.indexOf('.')
+            if (dot < 0) return false
+            candidate = candidate.substring(dot + 1)
+        }
     }
 
     fun cosmeticCss(url: String): String {
         val host = hostOf(url) ?: return ""
         val out = StringBuilder(2048)
-        for (selector in genericSelectors) {
-            out.append(selector).append("{display:none!important}\n")
-            if (out.length >= MAX_CSS_CHARS) break
-        }
+        // Generic cosmetic selectors are intentionally not applied: EasyList's
+        // global selectors can hide legitimate app UI (dialogs/overlays) on
+        // unrelated sites. Only domain-scoped selectors are safe to apply.
         var candidate = host
         while (true) {
             val selectors = domainSelectors[candidate]
@@ -90,9 +102,8 @@ class FilterRules internal constructor(
         val EMPTY = FilterRules(
             emptySet(),
             emptySet(),
-            emptySet(),
-            emptySet(),
-            emptyList(),
+            emptyMap(),
+            emptyMap(),
             emptyMap(),
             0,
             0,
@@ -132,9 +143,8 @@ class FilterEngine {
 internal class FilterAccumulator {
     private val blockedHosts = HashSet<String>(32_768)
     private val exceptionHosts = HashSet<String>(2_048)
-    private val blockedSubstrings = HashSet<String>(8_192)
-    private val exceptionSubstrings = HashSet<String>(512)
-    private val genericSelectors = ArrayList<String>(1_024)
+    private val blockedHostPaths = HashMap<String, MutableList<String>>(512)
+    private val exceptionHostPaths = HashMap<String, MutableList<String>>(128)
     private val domainSelectors = HashMap<String, MutableList<String>>(1_024)
     private var networkRules = 0
     private var cosmeticRules = 0
@@ -154,16 +164,12 @@ internal class FilterAccumulator {
         if (line.startsWith("@@")) {
             val rule = line.removePrefix("@@")
             addHostRule(rule, exceptionHosts)
-            addPathRule(rule, exceptionSubstrings)
+            addHostedPathRule(rule, exceptionHostPaths)
             return
         }
         if (line.startsWith("||")) {
             addHostRule(line, blockedHosts)
-            addHostedPathRule(line)
-            return
-        }
-        if (line.startsWith("/")) {
-            addPathRule(line, blockedSubstrings)
+            addHostedPathRule(line, blockedHostPaths)
             return
         }
         // Common hosts-file form shipped by badware lists.
@@ -176,19 +182,23 @@ internal class FilterAccumulator {
         }
     }
 
-    private fun addPathRule(rule: String, target: MutableSet<String>) {
-        if (rule.length !in 8..96) return
-        if (rule.contains('$') || rule.contains('*') || rule.contains('|') ||
-            rule.contains('^') || rule.contains('#') || rule.contains(' ')
-        ) return
-        if (!rule.startsWith('/')) return
-        if (target.size < 8_000) target.add(rule.lowercase())
-    }
-
-    private fun addHostedPathRule(rule: String) {
+    private fun addHostedPathRule(
+        rule: String,
+        target: MutableMap<String, MutableList<String>>,
+    ) {
         if (rule.contains('$') || rule.contains('*')) return
         val match = PATH_RULE.matchEntire(rule) ?: return
-        addPathRule(match.groupValues[1], blockedSubstrings)
+        val host = match.groupValues[1].lowercase()
+        val path = match.groupValues[2].lowercase()
+        if (host.isBlank() || !host.contains('.') || path.length !in 8..96) return
+        if (path.contains('|') || path.contains('^') || path.contains('#') ||
+            path.contains(' ')
+        ) return
+        val paths = target.getOrPut(host) { ArrayList(8) }
+        if (paths.size < MAX_HOST_PATHS) {
+            paths.add(path)
+            networkRules++
+        }
     }
 
     private fun addHostRule(rule: String, target: MutableSet<String>) {
@@ -215,13 +225,9 @@ internal class FilterAccumulator {
         ) {
             return
         }
-        if (domainPart.isEmpty()) {
-            if (genericSelectors.size < MAX_GENERIC_SELECTORS) {
-                genericSelectors.add(selector)
-                cosmeticRules++
-            }
-            return
-        }
+        // Generic cosmetic rules are skipped; applying 4k global selectors
+        // breaks legitimate site UI. Domain-scoped hiding is retained.
+        if (domainPart.isEmpty()) return
         domainPart.split(',').forEach { domain ->
             val clean = domain.trim().lowercase().removePrefix("~")
             if (clean.isBlank() || clean.contains('*') || domain.startsWith('~')) return@forEach
@@ -236,9 +242,8 @@ internal class FilterAccumulator {
     fun build(): FilterRules = FilterRules(
         blockedHosts = blockedHosts,
         exceptionHosts = exceptionHosts,
-        blockedSubstrings = blockedSubstrings,
-        exceptionSubstrings = exceptionSubstrings,
-        genericSelectors = genericSelectors,
+        blockedHostPaths = blockedHostPaths,
+        exceptionHostPaths = exceptionHostPaths,
         domainSelectors = domainSelectors,
         networkRuleCount = networkRules,
         cosmeticRuleCount = cosmeticRules,
@@ -246,8 +251,8 @@ internal class FilterAccumulator {
 
     private companion object {
         val HOST_RULE = Regex("""^\|\|([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)\^\s*$""", RegexOption.IGNORE_CASE)
-        val PATH_RULE = Regex("""^\|\|[^/]+(/[^\s]+)$""", RegexOption.IGNORE_CASE)
-        const val MAX_GENERIC_SELECTORS = 4_000
+        val PATH_RULE = Regex("""^\|\|([a-z0-9.-]+)(/[^\s]+)$""", RegexOption.IGNORE_CASE)
+        const val MAX_HOST_PATHS = 40
         const val MAX_DOMAIN_SELECTORS = 80
     }
 }

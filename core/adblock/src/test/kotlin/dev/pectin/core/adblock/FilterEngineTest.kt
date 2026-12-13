@@ -30,13 +30,12 @@ class FilterEngineTest {
     }
 
     @Test
-    fun cosmeticRulesAreScopedAndCapped() {
+    fun cosmeticRulesAreDomainScopedOnly() {
         val r = rules("##.generic-ad", "news.example##.promo", "##+js(nowebrtc)")
         val css = r.cosmeticCss("https://news.example/story")
-        assertTrue(css.contains(".generic-ad"))
+        assertFalse(css.contains(".generic-ad"))
         assertTrue(css.contains(".promo"))
         assertFalse(css.contains("+js"))
-        assertTrue(r.cosmeticCss("https://other.example").contains(".generic-ad"))
         assertFalse(r.cosmeticCss("https://other.example").contains(".promo"))
     }
 
@@ -65,11 +64,16 @@ class FilterEngineTest {
     }
 
     @Test
-    fun pathRulesBlockAndExceptionWins() {
-        val r = rules("/ads/banner", "@@/safe/ads/", "||example.com/tracker/")
-        assertTrue(r.shouldBlock("https://cdn.example.net/ads/banner.js"))
-        assertFalse(r.shouldBlock("https://cdn.example.net/safe/ads/banner.js"))
+    fun pathRulesAreHostScopedAndExceptionsWin() {
+        val r = rules(
+            "/ads/banner",
+            "||example.com/tracker/",
+            "@@||example.com/safe/tracker/",
+        )
+        assertFalse(r.shouldBlock("https://cdn.example.net/ads/banner.js"))
         assertTrue(r.shouldBlock("https://example.com/tracker/pixel"))
+        assertFalse(r.shouldBlock("https://other.example/tracker/pixel"))
+        assertFalse(r.shouldBlock("https://example.com/safe/tracker/pixel"))
         assertFalse(r.shouldBlock("https://example.com/content"))
     }
 

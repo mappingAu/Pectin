@@ -491,6 +491,16 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R39-3 | Clear site data | 清理后恢复 | ✅ |
 | R39-4 | 构建/单测 | assemble/lint/tests | ✅ |
 
+## 2m. 第 40 轮广告过滤误杀 / 标签栏（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R40-1 | 标签栏默认 | 关闭（schema 12） | ✅ unit |
+| R40-2 | 全局路径 | 不参与匹配 | ✅ unit |
+| R40-3 | 通用 cosmetic | 不注入 | ✅ unit |
+| R40-4 | scoped path | 仅对应 host | ✅ unit |
+| R40-5 | mcjs 页面 | 弹窗正常 | 🚧 设备锁屏，未完成视觉确认 |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

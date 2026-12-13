@@ -17,7 +17,7 @@ class BrowserSettingsTest {
         assertEquals(DefaultQuickDialSites.size, BrowserSettings().quickDialSites.size)
         assertTrue(BrowserSettings().adBlockEnabled)
         assertFalse(BrowserSettings().forceDarkEnabled)
-        assertTrue(BrowserSettings().tabBarEnabled)
+        assertFalse(BrowserSettings().tabBarEnabled)
         assertTrue(BrowserSettings().swipeTabsEnabled)
         assertTrue(BrowserSettings().siteSettings.isEmpty())
         assertTrue(BrowserSettings().gpcEnabled)
@@ -37,7 +37,7 @@ class BrowserSettingsTest {
             schemaVersion = 1,
             quickDialEnabled = true,
         ).migrated()
-        assertEquals(11, migrated.schemaVersion)
+        assertEquals(12, migrated.schemaVersion)
         assertTrue(migrated.quickDialEnabled)
         assertTrue(migrated.floatingToolbar)
         assertTrue(migrated.restoreLastPage)

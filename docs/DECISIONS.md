@@ -971,6 +971,23 @@
   WebView cache/history；版本 1.1.1 / code 44。
 - **验证**：清理后 GitHub 仓库正常载入；截图 `gh_afterclear` 记录于设备，未入库。
 
+---
+
+## ADR-058 广告过滤误杀收窄与标签栏默认关闭
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **背景**：`mcjs-r2.pages.dev` 的镜像选择弹窗在 Pectin 中布局损坏；1.0 起新增的
+  全局路径子串规则与 EasyList 通用 cosmetic 规则是最可能来源。
+- **裁决**：
+  - **删除全局路径子串规则**：`/foo` 不再参与匹配；只保留 `||host/path` 并按 host/subdomain 限定。
+  - **禁用通用 `##selector`**：只应用 `example.com##selector` 这类域名限定规则；避免 4k 通用选择器
+    在无关站点隐藏弹窗/覆盖层。
+  - 保留 `||host^`、`@@||host^`、hosts-file 与 scoped path。
+  - 顶部标签栏改为可选，默认关闭；schema 12 迁移将旧数据 `tabBarEnabled` 置 false。
+- **验证**：adblock 单测（host/path scoped、generic cosmetic ignored）、data schema 12、build/lint；
+  mcjs 页面最终视觉确认因设备锁屏暂未完成。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。
