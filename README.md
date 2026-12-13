@@ -1,18 +1,60 @@
 # Pectin
 
-An Android browser built with **Kotlin + Jetpack Compose + Material 3 Expressive**.
+**A lightweight Android browser built on the system WebView, with a Material 3
+Expressive interface designed for everyday users.**
 
-Real tabs, smart address bar, bookmarks/history, downloads, an embedded EasyList/uBO content
-blocker, force-dark, reader mode, per-site settings, ten-language UI, GPC/DNT privacy signals and a
-stable WebView lifecycle.
+Pectin is not a Chromium fork and does not bundle a browser engine. It uses the WebView already
+installed on the device, adds a real tabbed browsing layer, and keeps the app itself small and
+focused.
+
+**Warning: Part of the code for this project was written by AI (Vibe coding).**
+
+## Why Pectin
+
+### A WebView browser
+
+Pectin is built around Android's WebView:
+
+- real tabs, with each tab owning its own WebView
+- address bar with URL/search classification
+- bookmarks, history, downloads and session restore
+- embedded EasyList/uBO filtering, done locally
+- find in page, desktop site, reader mode, print/PDF and share
+- per-site settings and a clear site-data reset path
+
+Because the rendering engine is the system WebView, Pectin stays a normal app: no root, no
+privileged APIs, no custom Chromium build. Security and engine updates arrive with the system
+WebView.
+
+### Material 3 Expressive design
+
+The entire browser chrome is Jetpack Compose with **Material 3 Expressive**:
+
+- `MaterialExpressiveTheme` and expressive motion
+- dynamic Material You color
+- expressive typography and shape
+- floating toolbar, shape-shifting shortcuts, and spring-based transitions
+- AOSP-style grouped settings built from Material 3 list components
+
+The result is a browser that feels native to a modern Android device rather than a skinned
+WebView shell.
+
+### Built for C-end users: light, small, low-power
+
+Pectin is aimed at people who want a fast daily browser without a heavy installation:
+
+- **Lightweight**: no bundled Chromium, no separate rendering process shipped in the APK
+- **Small footprint**: the release APK is roughly 13 MB, including bundled filter lists
+- **Low background cost**: no analytics, no background sync, and the download foreground service
+  runs only while a download is active
+- **Local filtering**: ad blocking is evaluated on-device against bundled lists
+- **Practical features**: dark pages, reader mode, tab groups, gestures, privacy signals and a
+  ten-language UI are included without turning the app into a platform
 
 ## Status
 
-Pectin 1.2.2 — real WebView browsing core plus the planned P1 feature set. See
-[docs/FEATURES.md](docs/FEATURES.md) for the honest, per-feature progress table (it is the source of
-truth) and [docs/RELEASE.md](docs/RELEASE.md) for signing and versioning.
-
-**Warning: Part of the code for this project was written by AI (Vibe coding).**
+Current release: **1.2.2**. See [docs/FEATURES.md](docs/FEATURES.md) for the per-feature
+source of truth and [docs/RELEASE.md](docs/RELEASE.md) for signing and versioning.
 
 ## Screenshots
 
