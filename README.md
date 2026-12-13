@@ -8,7 +8,7 @@ stable WebView lifecycle.
 
 ## Status
 
-Pectin 1.1.4 — real WebView browsing core plus the planned P1 feature set. See
+Pectin 1.1.5 — real WebView browsing core plus the planned P1 feature set. See
 [docs/FEATURES.md](docs/FEATURES.md) for the honest, per-feature progress table (it is the source of
 truth) and [docs/RELEASE.md](docs/RELEASE.md) for signing and versioning.
 
@@ -16,11 +16,9 @@ truth) and [docs/RELEASE.md](docs/RELEASE.md) for signing and versioning.
 
 ## Screenshots
 
-| New tab | Browsing |
+| New tab | Settings |
 | --- | --- |
-| <img src="artifacts/r13-static_a.png" width="280" alt="Pectin new tab page"> | <img src="artifacts/r41-webview-vh-fixed.png" width="280" alt="Pectin browsing a page with a dialog"> |
-| **Settings** | **Download notification** |
-| <img src="artifacts/r38-privacy-settings.png" width="280" alt="Pectin privacy settings"> | <img src="artifacts/r42-download-notification.png" width="280" alt="Pectin download complete notification"> |
+| <img src="artifacts/r13-static_a.png" width="280" alt="Pectin new tab page"> | <img src="artifacts/r38-privacy-settings.png" width="280" alt="Pectin privacy settings"> |
 
 Captured on a physical Android 17 device.
 

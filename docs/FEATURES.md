@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-1.1.4-release.apk`（13 MB，org.pectin.wvbrowser，通知修复）；`sha256=307d9f9d…a88e20` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-1.1.5-release.apk`（13 MB，org.pectin.wvbrowser，标准通知）；`sha256=57984077…b5e1c2` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -76,6 +76,7 @@
 | FND-64 | 广告过滤收窄 | ✅ | 禁用全局路径/通用 cosmetic；仅 scoped path + 域名 cosmetic |
 | FND-65 | Compose WebView vh 修复 | ✅ | AndroidView 根改 FrameLayout；MCJS 弹窗正常 |
 | FND-66 | 下载通知 | ✅ | POST_NOTIFICATIONS 请求 + 完成通知；真机验证 |
+| FND-67 | 标准通知 channel | ✅ | downloads_v2 / IMPORTANCE_DEFAULT；旧 channel 删除 |
 | FND-42 | More bump | ✅ | 按压权重 1.18/0.91 + 圆角 spring |
 | FND-43 | More 颜色交换 | ✅ | New tab ↔ Bookmarks container 交换 |
 
@@ -764,6 +765,18 @@
 | 通知权限提示 | ✅ | 真机系统权限页 |
 | 下载完成通知 | ✅ | `artifacts/r42-download-notification.png` |
 | README 截图 | ✅ | 新标签/浏览/设置/通知 |
+| 构建/单测 | ✅ | assemble/lint/tests |
+
+---
+
+## 第 43 轮验收记录（标准通知 / README 截图精简）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 新 channel | ✅ | downloads_v2 importance=3 |
+| 旧 channel | ✅ | deleted |
+| 通知级别 | ✅ | id 2102 importance=3 |
+| README 截图 | ✅ | 仅 New tab / Settings |
 | 构建/单测 | ✅ | assemble/lint/tests |
 
 ---

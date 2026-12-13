@@ -1026,6 +1026,21 @@
 - **验证**：真机 1.1.4 授权通知后下载 test.bin，通知栏显示
   `Pectin · Download complete · test.bin`；截图 `artifacts/r42-download-notification.png`。
 
+---
+
+## ADR-061 下载通知使用标准 channel
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **问题**：1.1.4 使用 `IMPORTANCE_LOW`，通知栏归类为“静音”，不是标准通知。
+- **修复**：
+  - 新 channel `downloads_v2`，`IMPORTANCE_DEFAULT`（系统默认声音/展示级别）。
+  - 启动服务时删除旧 `downloads` channel，避免旧静音设置继续生效。
+  - 进度与完成通知均使用新 channel。
+  - README 删除 Browsing / Download notification 两张截图，只保留 New tab / Settings。
+- **验证**：真机 1.1.5 下载 test.bin；`dumpsys notification` 显示
+  `downloads_v2 mImportance=3`，旧 `downloads` 为 `mDeleted=true`；通知 id=2102 importance=3。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

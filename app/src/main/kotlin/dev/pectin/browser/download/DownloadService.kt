@@ -466,14 +466,17 @@ class DownloadService : Service() {
     }
 
     private fun createChannel() {
+        // v2: the old channel was IMPORTANCE_LOW ("Silent"). Recreate as a
+        // normal/default notification channel so progress and completion
+        // alerts are visible in the standard notification section.
+        notificationManager.deleteNotificationChannel("downloads")
         val channel = NotificationChannel(
             CHANNEL_ID,
             "Downloads",
-            NotificationManager.IMPORTANCE_LOW,
+            NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Progress for files downloaded by Pectin"
+            description = "Progress and completion alerts for files downloaded by Pectin"
             setShowBadge(false)
-            setSound(null, null)
         }
         notificationManager.createNotificationChannel(channel)
     }
@@ -496,7 +499,7 @@ class DownloadService : Service() {
         private const val EXTRA_MIME_TYPE = "mime_type"
         private const val EXTRA_CONTENT_LENGTH = "content_length"
         private const val EXTRA_ID = "download_id"
-        private const val CHANNEL_ID = "downloads"
+        private const val CHANNEL_ID = "downloads_v2"
         private const val NOTIFICATION_ID = 2101
         private const val COMPLETED_NOTIFICATION_ID = 2102
         private const val MAX_CONCURRENT = 3

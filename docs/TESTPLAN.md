@@ -520,6 +520,15 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R42-3 | 通知内容 | 文件名 test.bin | ✅ |
 | R42-4 | README 截图 | 可渲染 | ✅ |
 
+## 2p. 第 43 轮标准下载通知（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R43-1 | channel | downloads_v2 / DEFAULT | ✅ importance=3 |
+| R43-2 | 旧 channel | 删除 | ✅ mDeleted=true |
+| R43-3 | 通知 | id 2102 importance=3 | ✅ |
+| R43-4 | README | 无 Browsing/Download notification 图 | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
