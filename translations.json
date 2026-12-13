@@ -149,7 +149,16 @@
     "Sign out of sites and reset local storage.": "退出所有站点并重置本地存储。",
     "Clear cookies and site data?": "清除 Cookie 和站点数据？",
     "Stop": "停止",
-    "Download complete": "下载完成"
+    "Download complete": "下载完成",
+    "Search engine": "搜索引擎",
+    "Suggestions": "搜索建议",
+    "Built-in": "内建",
+    "Web page": "网页",
+    "Local file": "本地文件",
+    "New tab URL": "新标签页网址",
+    "Not set": "未设置",
+    "Off": "关闭",
+    "https://example.com": "https://example.com"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",

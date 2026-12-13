@@ -605,7 +605,7 @@ class BrowserEngine(context: Context) {
         val real = default
             .replace("Android 10; K", "Android $version; $model")
             .replace(Regex("""Android 10\b"""), "Android $version")
-        return "$real Pectin/0.17"
+        return "$real Pectin/1.2.0"
     }
 
     internal fun handleFileChooser(

@@ -37,7 +37,7 @@ class BrowserSettingsTest {
             schemaVersion = 1,
             quickDialEnabled = true,
         ).migrated()
-        assertEquals(12, migrated.schemaVersion)
+        assertEquals(13, migrated.schemaVersion)
         assertTrue(migrated.quickDialEnabled)
         assertTrue(migrated.floatingToolbar)
         assertTrue(migrated.restoreLastPage)

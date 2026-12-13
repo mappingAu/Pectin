@@ -8,6 +8,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.pectin.browser.PectinApplication
 import dev.pectin.core.browser.BrowserEngine
 import dev.pectin.core.browser.BrowserSessionTab
+import dev.pectin.core.browser.UrlClassifier
+import dev.pectin.core.data.settings.SearchEngines
 import dev.pectin.core.data.library.LibraryRepository
 import dev.pectin.core.data.session.SessionRepository
 import dev.pectin.core.data.settings.SettingsRepository
@@ -31,6 +33,7 @@ class BrowserViewModel(
 ) : ViewModel() {
     private val recordedHistory = HashMap<String, String>()
     private var lastActivePageIndex = 0
+    private var searchTemplate = UrlClassifier.DEFAULT_SEARCH_TEMPLATE
 
     val uiState: StateFlow<dev.pectin.core.browser.BrowserUiState> = engine.state
 
@@ -44,6 +47,7 @@ class BrowserViewModel(
             val settings = settingsRepository.settings.first()
             engine.setCustomUserAgent(settings.customUserAgent)
             engine.setPrivacySignals(settings.gpcEnabled, settings.dntEnabled)
+            searchTemplate = SearchEngines.byId(settings.searchEngineId).searchTemplate
             engine.siteDesktopModeProvider = { host ->
                 settings.siteSettings[host]?.desktopMode == true
             }
@@ -64,7 +68,10 @@ class BrowserViewModel(
                     activeIndex = 0,
                 )
 
-                else -> engine.ensureInitialTab()
+                else -> {
+                    val target = newTabTarget(settings)
+                    if (target != null) engine.newTab(url = target) else engine.ensureInitialTab()
+                }
             }
             _restored.value = true
             pendingExternalUrl?.let { url ->
@@ -73,6 +80,9 @@ class BrowserViewModel(
             }
             observeSession()
             observeHistory()
+            settingsRepository.settings.collect {
+                searchTemplate = SearchEngines.byId(it.searchEngineId).searchTemplate
+            }
         }
     }
 
@@ -120,9 +130,16 @@ class BrowserViewModel(
         if (active == null) {
             engine.newTab(url = input)
         } else {
-            engine.navigate(active.id, input)
+            engine.navigate(active.id, input, searchTemplate)
         }
     }
+
+    private fun newTabTarget(settings: dev.pectin.core.data.settings.BrowserSettings): String? =
+        when (settings.newTabMode) {
+            "web" -> settings.newTabUrl.trim().takeIf { it.isNotEmpty() }
+            "file" -> settings.newTabFileUri.trim().takeIf { it.isNotEmpty() }
+            else -> null
+        }
 
     fun selectNextTab() = engine.selectNextTab()
 
@@ -141,15 +158,34 @@ class BrowserViewModel(
         }
     }
 
-    fun newTab() = engine.newTab()
+    fun newTab() {
+        viewModelScope.launch {
+            val settings = settingsRepository.settings.first()
+            val target = newTabTarget(settings)
+            if (target != null) engine.newTab(url = target) else engine.newTab()
+        }
+    }
 
     fun selectTab(tabId: String) = engine.selectTab(tabId)
 
     fun closeTab(tabId: String) = engine.closeTab(tabId)
 
-    fun closeAllTabs() = engine.closeAllTabs()
+    fun closeAllTabs() {
+        viewModelScope.launch {
+            engine.closeAllTabs()
+            val target = newTabTarget(settingsRepository.settings.first())
+            if (target != null) {
+                engine.state.value.activeTabId?.let { engine.navigate(it, target) }
+            }
+        }
+    }
 
-    fun showHome() = engine.showHome()
+    fun showHome() {
+        viewModelScope.launch {
+            val target = newTabTarget(settingsRepository.settings.first())
+            if (target != null) engine.newTab(url = target) else engine.showHome()
+        }
+    }
 
     fun goBack() = engine.goBack()
 

@@ -39,6 +39,11 @@ class SettingsSubActivity : ComponentActivity() {
                         restoreTabs = settings.restoreTabs,
                         tabBarEnabled = settings.tabBarEnabled,
                         swipeTabsEnabled = settings.swipeTabsEnabled,
+                        searchEngineId = settings.searchEngineId,
+                        suggestionProviderId = settings.suggestionProviderId,
+                        newTabMode = settings.newTabMode,
+                        newTabUrl = settings.newTabUrl,
+                        newTabFileUri = settings.newTabFileUri,
                         onQuickDialEnabledChange = { enabled ->
                             scope.launch { app.settingsRepository.setQuickDialEnabled(enabled) }
                         },
@@ -56,6 +61,21 @@ class SettingsSubActivity : ComponentActivity() {
                         },
                         onSwipeTabsEnabledChange = { enabled ->
                             scope.launch { app.settingsRepository.setSwipeTabsEnabled(enabled) }
+                        },
+                        onSearchEngineChange = { id ->
+                            scope.launch { app.settingsRepository.setSearchEngineId(id) }
+                        },
+                        onSuggestionProviderChange = { id ->
+                            scope.launch { app.settingsRepository.setSuggestionProviderId(id) }
+                        },
+                        onNewTabModeChange = { mode ->
+                            scope.launch { app.settingsRepository.setNewTabMode(mode) }
+                        },
+                        onNewTabUrlChange = { url ->
+                            scope.launch { app.settingsRepository.setNewTabUrl(url) }
+                        },
+                        onNewTabFileChange = { uri ->
+                            scope.launch { app.settingsRepository.setNewTabFileUri(uri) }
                         },
                         onBack = { finish() },
                     )

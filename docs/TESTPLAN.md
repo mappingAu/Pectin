@@ -539,6 +539,17 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R44-4 | 打开/删除/取消 | PendingIntent 正确 | ✅ dumpsys |
 | R44-5 | 构建/单测 | 全通过 | ✅ |
 
+## 2r. 第 45 轮 1.2.0 搜索/NTP/UA（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R45-1 | 搜索引擎 | 下拉切换并影响搜索 URL | ✅ 代码/设置 |
+| R45-2 | 建议 | provider 切换，off 关闭 | ✅ 代码 |
+| R45-3 | NTP web | URL 生效 | ✅ 代码 |
+| R45-4 | NTP file | `*/*` 选择并持久化 | ✅ 代码 |
+| R45-5 | UA | Pectin/1.2.0 | ✅ |
+| R45-6 | 构建 | 1.2.0/code50 | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

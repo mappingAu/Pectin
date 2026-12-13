@@ -8,7 +8,7 @@ stable WebView lifecycle.
 
 ## Status
 
-Pectin 1.1.6 — real WebView browsing core plus the planned P1 feature set. See
+Pectin 1.2.0 — real WebView browsing core plus the planned P1 feature set. See
 [docs/FEATURES.md](docs/FEATURES.md) for the honest, per-feature progress table (it is the source of
 truth) and [docs/RELEASE.md](docs/RELEASE.md) for signing and versioning.
 

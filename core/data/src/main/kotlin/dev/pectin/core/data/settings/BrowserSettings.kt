@@ -64,9 +64,19 @@ data class BrowserSettings(
     val gpcEnabled: Boolean = true,
     /** Send Do Not Track signals. */
     val dntEnabled: Boolean = true,
+    /** Search engine used for address bar and new-tab searches. */
+    val searchEngineId: String = "google",
+    /** Suggestion provider, or "off". */
+    val suggestionProviderId: String = "google",
+    /** builtin | web | file */
+    val newTabMode: String = "builtin",
+    /** URL used when newTabMode == "web". */
+    val newTabUrl: String = "",
+    /** Persisted content URI used when newTabMode == "file". */
+    val newTabFileUri: String = "",
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 12
+        const val CURRENT_SCHEMA: Int = 13
     }
 }
 

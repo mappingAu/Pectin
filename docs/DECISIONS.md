@@ -1062,6 +1062,24 @@
   - 完成通知 `id=2211 importance=4 actions=3`，动作“打开”“删除”“取消”
   - 截图/DB 记录；README 截图精简保持不变。
 
+---
+
+## ADR-063 搜索引擎、建议、可配置新标签页与 UA 版本
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - 新增 `SearchEngine` 目录：Google / Bing / DuckDuckGo / Brave / 百度 / Yandex，
+    地址栏与内置新标签页搜索统一使用 `searchEngineId` 的 `%s` 模板。
+  - `suggestionProviderId` 可选上述 provider 或 `off`；地址栏输入时拉取 JSON 建议并显示下拉。
+  - `newTabMode`：`builtin` / `web` / `file`。
+    - web 使用 `newTabUrl`；
+    - file 使用 SAF `OpenDocument`（`*/*`，不限制类型）并持久化 content URI 权限；
+    - 新标签/Home/关闭全部/无恢复启动都会套用该设置。
+  - UA 的 Pectin 字段改为真实应用版本 `Pectin/1.2.0`；下载与 favicon 请求同步。
+  - DataStore schema 13；版本 1.2.0 / code 50。
+- **验证**：设置页可见搜索/建议/新标签页配置；1.2.0 构建/lint/单测；真机安装。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

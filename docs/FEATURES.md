@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-1.1.6-release.apk`（13 MB，org.pectin.wvbrowser，通知操作）；`sha256=c22477db…a050de` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-1.2.0-release.apk`（13 MB，org.pectin.wvbrowser，搜索/建议/NTP/UA）；`sha256=4492e106…2d7151` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -78,6 +78,9 @@
 | FND-66 | 下载通知 | ✅ | POST_NOTIFICATIONS 请求 + 完成通知；真机验证 |
 | FND-67 | 标准通知 channel | ✅ | downloads_v3 / IMPORTANCE_HIGH；旧 channel 删除 |
 | FND-68 | 通知操作按钮 | ✅ | 进度：暂停/停止；完成：打开/删除/取消 |
+| FND-69 | 搜索引擎/建议 | ✅ | 6 引擎 + 建议 provider / off |
+| FND-70 | 可配置新标签页 | ✅ | 内建 / 网页 / 本地文件（SAF */*） |
+| FND-71 | UA 版本 | ✅ | Pectin/1.2.0 |
 | FND-42 | More bump | ✅ | 按压权重 1.18/0.91 + 圆角 spring |
 | FND-43 | More 颜色交换 | ✅ | New tab ↔ Bookmarks container 交换 |
 
@@ -790,6 +793,19 @@
 | 暂停/停止 | ✅ | PendingIntent foregroundService |
 | 完成通知 | ✅ | id 2211，actions=3 |
 | 打开/删除/取消 | ✅ | Activity / receiver / receiver |
+| 构建/单测 | ✅ | assemble/lint/tests |
+
+---
+
+## 第 45 轮验收记录（1.2.0 搜索/NTP/UA）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 搜索引擎设置 | ✅ | Browsing 首页行 |
+| 建议 provider | ✅ | Google/Bing/DDG/Brave/百度/Yandex/Off |
+| 新标签页模式 | ✅ | 内建 / 网页 / 本地文件 |
+| 本地文件 | ✅ | SAF OpenDocument `*/*` + persist |
+| UA | ✅ | `Pectin/1.2.0` |
 | 构建/单测 | ✅ | assemble/lint/tests |
 
 ---

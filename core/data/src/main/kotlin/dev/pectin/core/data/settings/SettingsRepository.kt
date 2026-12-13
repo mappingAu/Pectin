@@ -73,6 +73,26 @@ class SettingsRepository private constructor(
         dataStore.updateData { current -> current.copy(forceDarkEnabled = enabled) }
     }
 
+    suspend fun setSearchEngineId(id: String) {
+        dataStore.updateData { current -> current.copy(searchEngineId = id) }
+    }
+
+    suspend fun setSuggestionProviderId(id: String) {
+        dataStore.updateData { current -> current.copy(suggestionProviderId = id) }
+    }
+
+    suspend fun setNewTabMode(mode: String) {
+        dataStore.updateData { current -> current.copy(newTabMode = mode) }
+    }
+
+    suspend fun setNewTabUrl(url: String) {
+        dataStore.updateData { current -> current.copy(newTabUrl = url) }
+    }
+
+    suspend fun setNewTabFileUri(uri: String) {
+        dataStore.updateData { current -> current.copy(newTabFileUri = uri) }
+    }
+
     suspend fun setAdBlockEnabled(enabled: Boolean) {
         dataStore.updateData { current -> current.copy(adBlockEnabled = enabled) }
     }

@@ -21,6 +21,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
@@ -63,7 +67,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import dev.pectin.core.data.settings.SearchEngines
 import dev.pectin.browser.i18n.t
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -294,15 +300,176 @@ fun BrowsingSettingsScreen(
     restoreTabs: Boolean,
     tabBarEnabled: Boolean,
     swipeTabsEnabled: Boolean,
+    searchEngineId: String,
+    suggestionProviderId: String,
+    newTabMode: String,
+    newTabUrl: String,
+    newTabFileUri: String,
     onQuickDialEnabledChange: (Boolean) -> Unit,
     onFloatingToolbarChange: (Boolean) -> Unit,
     onRestoreLastPageChange: (Boolean) -> Unit,
     onRestoreTabsChange: (Boolean) -> Unit,
     onTabBarEnabledChange: (Boolean) -> Unit,
     onSwipeTabsEnabledChange: (Boolean) -> Unit,
+    onSearchEngineChange: (String) -> Unit,
+    onSuggestionProviderChange: (String) -> Unit,
+    onNewTabModeChange: (String) -> Unit,
+    onNewTabUrlChange: (String) -> Unit,
+    onNewTabFileChange: (String) -> Unit,
     onBack: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val engine = SearchEngines.byId(searchEngineId)
+    val suggestion = SearchEngines.suggestionSource(suggestionProviderId)
+    val modeLabel = when (newTabMode) {
+        "web" -> t("Web page")
+        "file" -> t("Local file")
+        else -> t("Built-in")
+    }
+    var engineDialog by rememberSaveable { mutableStateOf(false) }
+    var suggestionDialog by rememberSaveable { mutableStateOf(false) }
+    var modeDialog by rememberSaveable { mutableStateOf(false) }
+    var urlDialog by rememberSaveable { mutableStateOf(false) }
+    var urlDraft by rememberSaveable(newTabUrl) { mutableStateOf(newTabUrl) }
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+            }
+            onNewTabFileChange(uri.toString())
+        }
+    }
+    if (engineDialog) {
+        AlertDialog(
+            onDismissRequest = { engineDialog = false },
+            title = { Text(t("Search engine")) },
+            text = {
+                Column {
+                    SearchEngines.all.forEach { item ->
+                        ListItem(
+                            headlineContent = { Text(item.name) },
+                            modifier = Modifier.clickable {
+                                onSearchEngineChange(item.id)
+                                engineDialog = false
+                            },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        )
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { engineDialog = false }) { Text(t("Cancel")) } },
+        )
+    }
+    if (suggestionDialog) {
+        AlertDialog(
+            onDismissRequest = { suggestionDialog = false },
+            title = { Text(t("Suggestions")) },
+            text = {
+                Column {
+                    (listOf("off" to t("Off")) + SearchEngines.all.map { it.id to it.name }).forEach { (id, label) ->
+                        ListItem(
+                            headlineContent = { Text(label) },
+                            modifier = Modifier.clickable {
+                                onSuggestionProviderChange(id)
+                                suggestionDialog = false
+                            },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        )
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { suggestionDialog = false }) { Text(t("Cancel")) } },
+        )
+    }
+    if (modeDialog) {
+        AlertDialog(
+            onDismissRequest = { modeDialog = false },
+            title = { Text(t("New tab page")) },
+            text = {
+                Column {
+                    listOf("builtin" to t("Built-in"), "web" to t("Web page"), "file" to t("Local file")).forEach { (id, label) ->
+                        ListItem(
+                            headlineContent = { Text(label) },
+                            modifier = Modifier.clickable {
+                                onNewTabModeChange(id)
+                                modeDialog = false
+                            },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        )
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { modeDialog = false }) { Text(t("Cancel")) } },
+        )
+    }
+    if (urlDialog) {
+        AlertDialog(
+            onDismissRequest = { urlDialog = false },
+            title = { Text(t("New tab URL")) },
+            text = {
+                OutlinedTextField(
+                    value = urlDraft,
+                    onValueChange = { urlDraft = it },
+                    singleLine = true,
+                    label = { Text(t("https://example.com")) },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onNewTabUrlChange(urlDraft.trim())
+                        urlDialog = false
+                    },
+                ) { Text(t("Save")) }
+            },
+            dismissButton = { TextButton(onClick = { urlDialog = false }) { Text(t("Cancel")) } },
+        )
+    }
     SettingsSubScaffold(title = t("Browsing"), onBack = onBack) {
+        SettingsGroup {
+            SettingsActionRow(
+                title = t("Search engine"),
+                subtitle = engine.name,
+                onClick = { engineDialog = true },
+            )
+            SettingsDivider()
+            SettingsActionRow(
+                title = t("Suggestions"),
+                subtitle = suggestion?.name ?: t("Off"),
+                onClick = { suggestionDialog = true },
+            )
+            SettingsDivider()
+            SettingsActionRow(
+                title = t("New tab page"),
+                subtitle = modeLabel,
+                onClick = { modeDialog = true },
+            )
+            if (newTabMode == "web") {
+                SettingsDivider()
+                SettingsActionRow(
+                    title = t("New tab URL"),
+                    subtitle = newTabUrl.ifBlank { t("Not set") },
+                    onClick = {
+                        urlDraft = newTabUrl
+                        urlDialog = true
+                    },
+                )
+            }
+            if (newTabMode == "file") {
+                SettingsDivider()
+                SettingsActionRow(
+                    title = t("Local file"),
+                    subtitle = newTabFileUri.substringAfterLast('/').ifBlank { t("Not set") },
+                    onClick = {
+                        filePicker.launch(arrayOf("*/*"))
+                    },
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
         SettingsGroup {
             SettingsToggleRow(
                 title = t("Quick dial"),

@@ -296,6 +296,7 @@ fun PectinApp(
             onSelectTab = viewModel::selectTab,
             onCloseTab = viewModel::closeTab,
             swipeTabsEnabled = settings.swipeTabsEnabled,
+            suggestionProviderId = settings.suggestionProviderId,
             onPreviousTab = viewModel::selectPreviousTab,
             onNextTab = viewModel::selectNextTab,
             onNavigate = viewModel::navigate,

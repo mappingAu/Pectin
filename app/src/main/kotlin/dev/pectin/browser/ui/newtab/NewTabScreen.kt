@@ -881,7 +881,7 @@ private fun loadFavicon(context: Context, host: String): ImageBitmap? {
             connection.connectTimeout = 4_000
             connection.readTimeout = 4_000
             connection.instanceFollowRedirects = true
-            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Pectin/0.9")
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Pectin/1.2.0")
             val bitmap = connection.inputStream.use { stream ->
                 BitmapFactory.decodeStream(stream)
             }

@@ -106,6 +106,7 @@ fun BrowserScreen(
     onSelectTab: (String) -> Unit,
     onCloseTab: (String) -> Unit,
     swipeTabsEnabled: Boolean,
+    suggestionProviderId: String,
     onPreviousTab: () -> Unit,
     onNextTab: () -> Unit,
     onNavigate: (String) -> Unit,
@@ -177,6 +178,7 @@ fun BrowserScreen(
                     isBookmarked = isBookmarked,
                     onBookmarkClick = onBookmarkClick,
                     onFind = { findVisible = !findVisible },
+                    suggestionProviderId = suggestionProviderId,
                 )
                 if (showTabBar && tabs.size > 1) {
                     BrowserTabBar(
@@ -461,11 +463,13 @@ private fun BrowserAddressBar(
     isBookmarked: Boolean,
     onBookmarkClick: () -> Unit,
     onFind: () -> Unit,
+    suggestionProviderId: String,
 ) {
     var input by rememberSaveable(tab.id, stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(tab.url))
     }
     var focused by remember { mutableStateOf(false) }
+    var suggestions by remember { mutableStateOf<List<String>>(emptyList()) }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
@@ -479,6 +483,18 @@ private fun BrowserAddressBar(
             withFrameNanos { }
             input = input.copy(selection = TextRange(0, input.text.length))
         }
+    }
+
+    LaunchedEffect(input.text, focused, suggestionProviderId) {
+        if (!focused || input.text.isBlank() || suggestionProviderId == "off") {
+            suggestions = emptyList()
+            return@LaunchedEffect
+        }
+        kotlinx.coroutines.delay(250)
+        suggestions = dev.pectin.browser.search.SuggestionFetcher.fetch(
+            suggestionProviderId,
+            input.text,
+        )
     }
 
     val submit = {
@@ -616,6 +632,37 @@ private fun BrowserAddressBar(
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.22f),
                 )
+            }
+        }
+        if (focused && suggestions.isNotEmpty()) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    suggestions.forEach { suggestion ->
+                        Text(
+                            text = suggestion,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    input = TextFieldValue(suggestion)
+                                    focused = false
+                                    focusManager.clearFocus(force = true)
+                                    keyboard?.hide()
+                                    onNavigate(suggestion)
+                                }
+                                .padding(horizontal = 18.dp, vertical = 12.dp),
+                        )
+                    }
+                }
             }
         }
     }
