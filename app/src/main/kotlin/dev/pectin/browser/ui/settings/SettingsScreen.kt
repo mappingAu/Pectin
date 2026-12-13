@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -374,8 +375,28 @@ fun PrivacySettingsScreen(
     onAdBlockEnabledChange: (Boolean) -> Unit,
     onGpcEnabledChange: (Boolean) -> Unit,
     onDntEnabledChange: (Boolean) -> Unit,
+    onClearSiteData: () -> Unit,
     onBack: () -> Unit,
 ) {
+    var showClearDataDialog by rememberSaveable { mutableStateOf(false) }
+    if (showClearDataDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDataDialog = false },
+            title = { Text(t("Clear cookies and site data?")) },
+            text = { Text(t("Sign out of sites and reset local storage.")) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onClearSiteData()
+                        showClearDataDialog = false
+                    },
+                ) { Text(t("Clear")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDataDialog = false }) { Text(t("Cancel")) }
+            },
+        )
+    }
     SettingsSubScaffold(title = t("Privacy"), onBack = onBack) {
         SettingsGroup {
             SettingsToggleRow(
@@ -397,6 +418,12 @@ fun PrivacySettingsScreen(
                 subtitle = t("Send DNT privacy signal"),
                 checked = dntEnabled,
                 onCheckedChange = onDntEnabledChange,
+            )
+            SettingsDivider()
+            SettingsActionRow(
+                title = t("Clear cookies and site data"),
+                subtitle = t("Sign out of sites and reset local storage."),
+                onClick = { showClearDataDialog = true },
             )
         }
     }
@@ -515,6 +542,34 @@ private fun SettingsSubScaffold(
             content = content,
         )
     }
+}
+
+@Composable
+private fun SettingsActionRow(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    ListItem(
+        headlineContent = { Text(title, style = MaterialTheme.typography.bodyLarge) },
+        supportingContent = {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+            )
+        },
+        trailingContent = {
+            Icon(
+                Icons.AutoMirrored.Outlined.ArrowForward,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.clickable(onClick = onClick),
+    )
 }
 
 @Composable

@@ -144,7 +144,10 @@
     "Global Privacy Control (GPC)": "全球隐私控制 (GPC)",
     "Send GPC privacy signal": "发送 GPC 隐私信号",
     "Do Not Track (DNT)": "请勿追踪 (DNT)",
-    "Send DNT privacy signal": "发送 DNT 隐私信号"
+    "Send DNT privacy signal": "发送 DNT 隐私信号",
+    "Clear cookies and site data": "清除 Cookie 和站点数据",
+    "Sign out of sites and reset local storage.": "退出所有站点并重置本地存储。",
+    "Clear cookies and site data?": "清除 Cookie 和站点数据？"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -291,7 +294,10 @@
     "Global Privacy Control (GPC)": "ग्लोबल प्राइवेसी कंट्रोल (GPC)",
     "Send GPC privacy signal": "GPC गोपनीयता सिग्नल भेजें",
     "Do Not Track (DNT)": "डू नॉट ट्रैक (DNT)",
-    "Send DNT privacy signal": "DNT गोपनीयता सिग्नल भेजें"
+    "Send DNT privacy signal": "DNT गोपनीयता सिग्नल भेजें",
+    "Clear cookies and site data": "कुकी और साइट डेटा साफ़ करें",
+    "Sign out of sites and reset local storage.": "साइटों से साइन आउट करें और स्थानीय स्टोरेज रीसेट करें।",
+    "Clear cookies and site data?": "कुकी और साइट डेटा साफ़ करें?"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -438,7 +444,10 @@
     "Global Privacy Control (GPC)": "Control Global de Privacidad (GPC)",
     "Send GPC privacy signal": "Enviar señal de privacidad GPC",
     "Do Not Track (DNT)": "No rastrear (DNT)",
-    "Send DNT privacy signal": "Enviar señal de privacidad DNT"
+    "Send DNT privacy signal": "Enviar señal de privacidad DNT",
+    "Clear cookies and site data": "Borrar cookies y datos del sitio",
+    "Sign out of sites and reset local storage.": "Cierra sesión en los sitios y restablece el almacenamiento local.",
+    "Clear cookies and site data?": "¿Borrar cookies y datos del sitio?"
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -585,7 +594,10 @@
     "Global Privacy Control (GPC)": "Contrôle mondial de confidentialité (GPC)",
     "Send GPC privacy signal": "Envoyer le signal GPC",
     "Do Not Track (DNT)": "Ne pas suivre (DNT)",
-    "Send DNT privacy signal": "Envoyer le signal DNT"
+    "Send DNT privacy signal": "Envoyer le signal DNT",
+    "Clear cookies and site data": "Effacer les cookies et données de site",
+    "Sign out of sites and reset local storage.": "Déconnecte des sites et réinitialise le stockage local.",
+    "Clear cookies and site data?": "Effacer les cookies et données de site ?"
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -732,7 +744,10 @@
     "Global Privacy Control (GPC)": "التحكم العالمي بالخصوصية (GPC)",
     "Send GPC privacy signal": "إرسال إشارة GPC",
     "Do Not Track (DNT)": "عدم التتبع (DNT)",
-    "Send DNT privacy signal": "إرسال إشارة DNT"
+    "Send DNT privacy signal": "إرسال إشارة DNT",
+    "Clear cookies and site data": "مسح ملفات تعريف الارتباط وبيانات الموقع",
+    "Sign out of sites and reset local storage.": "تسجيل الخروج من المواقع وإعادة ضبط التخزين المحلي.",
+    "Clear cookies and site data?": "مسح ملفات تعريف الارتباط وبيانات الموقع؟"
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -800,7 +815,7 @@
     "Delete": "মুছুন",
     "Clear all history?": "সব ইতিহাস মুছবেন?",
     "This removes every visit from Pectin. Bookmarks are not affected.": "এটি Pectin থেকে প্রতিটি ভিজিট সরিয়ে দেবে। বুকমার্কগুলি প্রভাবিত হবে না।",
-    "Clear": "সাফ করুন",
+    "Clear": "মুছুন",
     "History cleared": "ইতিহাস সাফ হয়েছে",
     "Bookmarks exported": "বুকমার্ক এক্সপোর্ট হয়েছে",
     "Export failed": "এক্সপোর্ট ব্যর্থ",
@@ -879,7 +894,10 @@
     "Global Privacy Control (GPC)": "গ্লোবাল প্রাইভেসি কন্ট্রোল (GPC)",
     "Send GPC privacy signal": "GPC গোপনীয়তা সংকেত পাঠান",
     "Do Not Track (DNT)": "ডু নট ট্র্যাক (DNT)",
-    "Send DNT privacy signal": "DNT গোপনীয়তা সংকেত পাঠান"
+    "Send DNT privacy signal": "DNT গোপনীয়তা সংকেত পাঠান",
+    "Clear cookies and site data": "কুকি ও সাইট ডেটা মুছুন",
+    "Sign out of sites and reset local storage.": "সাইট থেকে সাইন আউট করুন এবং স্থানীয় স্টোরেজ রিসেট করুন।",
+    "Clear cookies and site data?": "কুকি ও সাইট ডেটা মুছবেন?"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -1026,7 +1044,10 @@
     "Global Privacy Control (GPC)": "Controle Global de Privacidade (GPC)",
     "Send GPC privacy signal": "Enviar sinal de privacidade GPC",
     "Do Not Track (DNT)": "Não Rastrear (DNT)",
-    "Send DNT privacy signal": "Enviar sinal de privacidade DNT"
+    "Send DNT privacy signal": "Enviar sinal de privacidade DNT",
+    "Clear cookies and site data": "Limpar cookies e dados do site",
+    "Sign out of sites and reset local storage.": "Sai dos sites e redefine o armazenamento local.",
+    "Clear cookies and site data?": "Limpar cookies e dados do site?"
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -1173,7 +1194,10 @@
     "Global Privacy Control (GPC)": "Глобальный контроль конфиденциальности (GPC)",
     "Send GPC privacy signal": "Отправлять сигнал GPC",
     "Do Not Track (DNT)": "Не отслеживать (DNT)",
-    "Send DNT privacy signal": "Отправлять сигнал DNT"
+    "Send DNT privacy signal": "Отправлять сигнал DNT",
+    "Clear cookies and site data": "Очистить cookie и данные сайтов",
+    "Sign out of sites and reset local storage.": "Выйти из сайтов и сбросить локальное хранилище.",
+    "Clear cookies and site data?": "Очистить cookie и данные сайтов?"
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -1320,6 +1344,9 @@
     "Global Privacy Control (GPC)": "گلوبل پرائیویسی کنٹرول (GPC)",
     "Send GPC privacy signal": "GPC پرائیویسی سگنل بھیجیں",
     "Do Not Track (DNT)": "ٹریک نہ کریں (DNT)",
-    "Send DNT privacy signal": "DNT پرائیویسی سگنل بھیجیں"
+    "Send DNT privacy signal": "DNT پرائیویسی سگنل بھیجیں",
+    "Clear cookies and site data": "کوکیز اور سائٹ ڈیٹا صاف کریں",
+    "Sign out of sites and reset local storage.": "سائٹس سے سائن آؤٹ کریں اور لوکل اسٹوریج ری سیٹ کریں۔",
+    "Clear cookies and site data?": "کوکیز اور سائٹ ڈیٹا صاف کریں؟"
   }
 }

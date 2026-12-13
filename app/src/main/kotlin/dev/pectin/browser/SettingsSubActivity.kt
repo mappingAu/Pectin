@@ -81,6 +81,7 @@ class SettingsSubActivity : ComponentActivity() {
                         onDntEnabledChange = { enabled ->
                             scope.launch { app.settingsRepository.setDntEnabled(enabled) }
                         },
+                        onClearSiteData = { app.browserEngine.clearSiteData() },
                         onBack = { finish() },
                     )
 

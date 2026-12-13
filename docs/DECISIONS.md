@@ -955,6 +955,22 @@
   - 1.0.0 附件直接使用当时交付的 APK（sha256 `33b3c61f…7b020`），未重新构建覆盖。
 - **验证**：下载两个附件复算 sha256 与 dist 一致；aapt 显示 versionName 1.0.0/1.1.0；apksigner 通过。
 
+---
+
+## ADR-057 GitHub Oops 排查与清除站点数据
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **现象**：旧版本/旧数据下打开任意 GitHub 仓库显示 GitHub 自身 “Oops!!!” 页面。
+- **排查**：
+  - 关闭 GPC/DNT 后仍 Oops。
+  - 关闭广告拦截后 GitHub 正常；但仅记录到 `collector.github.com/github/collect` 被拦。
+  - 卸载并全新安装同一 1.1.0/1.1.1 后，广告拦截默认开启也能正常打开 GitHub。
+  - 结论：旧 WebView 站点状态（GitHub cookies/service worker/本地存储）导致错误页，非规则引擎必然误杀 GitHub。
+- **修复**：Privacy 新增“Clear cookies and site data”，清理 Cookie、WebStorage、form data、HTTP auth、
+  WebView cache/history；版本 1.1.1 / code 44。
+- **验证**：清理后 GitHub 仓库正常载入；截图 `gh_afterclear` 记录于设备，未入库。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

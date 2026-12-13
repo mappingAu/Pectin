@@ -482,6 +482,15 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R38-4 | 关闭 | 无 header / false | ✅ |
 | R38-5 | 版本 | 1.1.0/43 | ✅ |
 
+## 2l. 第 39 轮 GitHub Oops / 清除数据（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R39-1 | 旧数据 GitHub | 复现 Oops | ✅ |
+| R39-2 | 全新安装 | GitHub 正常 | ✅ |
+| R39-3 | Clear site data | 清理后恢复 | ✅ |
+| R39-4 | 构建/单测 | assemble/lint/tests | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

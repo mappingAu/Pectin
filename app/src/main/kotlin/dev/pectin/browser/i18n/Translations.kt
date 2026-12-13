@@ -149,6 +149,9 @@ internal object Translations {
             "Send GPC privacy signal" to "发送 GPC 隐私信号",
             "Do Not Track (DNT)" to "请勿追踪 (DNT)",
             "Send DNT privacy signal" to "发送 DNT 隐私信号",
+            "Clear cookies and site data" to "清除 Cookie 和站点数据",
+            "Sign out of sites and reset local storage." to "退出所有站点并重置本地存储。",
+            "Clear cookies and site data?" to "清除 Cookie 和站点数据？",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -296,6 +299,9 @@ internal object Translations {
             "Send GPC privacy signal" to "GPC गोपनीयता सिग्नल भेजें",
             "Do Not Track (DNT)" to "डू नॉट ट्रैक (DNT)",
             "Send DNT privacy signal" to "DNT गोपनीयता सिग्नल भेजें",
+            "Clear cookies and site data" to "कुकी और साइट डेटा साफ़ करें",
+            "Sign out of sites and reset local storage." to "साइटों से साइन आउट करें और स्थानीय स्टोरेज रीसेट करें।",
+            "Clear cookies and site data?" to "कुकी और साइट डेटा साफ़ करें?",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -443,6 +449,9 @@ internal object Translations {
             "Send GPC privacy signal" to "Enviar señal de privacidad GPC",
             "Do Not Track (DNT)" to "No rastrear (DNT)",
             "Send DNT privacy signal" to "Enviar señal de privacidad DNT",
+            "Clear cookies and site data" to "Borrar cookies y datos del sitio",
+            "Sign out of sites and reset local storage." to "Cierra sesión en los sitios y restablece el almacenamiento local.",
+            "Clear cookies and site data?" to "¿Borrar cookies y datos del sitio?",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -590,6 +599,9 @@ internal object Translations {
             "Send GPC privacy signal" to "Envoyer le signal GPC",
             "Do Not Track (DNT)" to "Ne pas suivre (DNT)",
             "Send DNT privacy signal" to "Envoyer le signal DNT",
+            "Clear cookies and site data" to "Effacer les cookies et données de site",
+            "Sign out of sites and reset local storage." to "Déconnecte des sites et réinitialise le stockage local.",
+            "Clear cookies and site data?" to "Effacer les cookies et données de site ?",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -737,6 +749,9 @@ internal object Translations {
             "Send GPC privacy signal" to "إرسال إشارة GPC",
             "Do Not Track (DNT)" to "عدم التتبع (DNT)",
             "Send DNT privacy signal" to "إرسال إشارة DNT",
+            "Clear cookies and site data" to "مسح ملفات تعريف الارتباط وبيانات الموقع",
+            "Sign out of sites and reset local storage." to "تسجيل الخروج من المواقع وإعادة ضبط التخزين المحلي.",
+            "Clear cookies and site data?" to "مسح ملفات تعريف الارتباط وبيانات الموقع؟",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -804,7 +819,7 @@ internal object Translations {
             "Delete" to "মুছুন",
             "Clear all history?" to "সব ইতিহাস মুছবেন?",
             "This removes every visit from Pectin. Bookmarks are not affected." to "এটি Pectin থেকে প্রতিটি ভিজিট সরিয়ে দেবে। বুকমার্কগুলি প্রভাবিত হবে না।",
-            "Clear" to "সাফ করুন",
+            "Clear" to "মুছুন",
             "History cleared" to "ইতিহাস সাফ হয়েছে",
             "Bookmarks exported" to "বুকমার্ক এক্সপোর্ট হয়েছে",
             "Export failed" to "এক্সপোর্ট ব্যর্থ",
@@ -884,6 +899,9 @@ internal object Translations {
             "Send GPC privacy signal" to "GPC গোপনীয়তা সংকেত পাঠান",
             "Do Not Track (DNT)" to "ডু নট ট্র্যাক (DNT)",
             "Send DNT privacy signal" to "DNT গোপনীয়তা সংকেত পাঠান",
+            "Clear cookies and site data" to "কুকি ও সাইট ডেটা মুছুন",
+            "Sign out of sites and reset local storage." to "সাইট থেকে সাইন আউট করুন এবং স্থানীয় স্টোরেজ রিসেট করুন।",
+            "Clear cookies and site data?" to "কুকি ও সাইট ডেটা মুছবেন?",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -1031,6 +1049,9 @@ internal object Translations {
             "Send GPC privacy signal" to "Enviar sinal de privacidade GPC",
             "Do Not Track (DNT)" to "Não Rastrear (DNT)",
             "Send DNT privacy signal" to "Enviar sinal de privacidade DNT",
+            "Clear cookies and site data" to "Limpar cookies e dados do site",
+            "Sign out of sites and reset local storage." to "Sai dos sites e redefine o armazenamento local.",
+            "Clear cookies and site data?" to "Limpar cookies e dados do site?",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -1178,6 +1199,9 @@ internal object Translations {
             "Send GPC privacy signal" to "Отправлять сигнал GPC",
             "Do Not Track (DNT)" to "Не отслеживать (DNT)",
             "Send DNT privacy signal" to "Отправлять сигнал DNT",
+            "Clear cookies and site data" to "Очистить cookie и данные сайтов",
+            "Sign out of sites and reset local storage." to "Выйти из сайтов и сбросить локальное хранилище.",
+            "Clear cookies and site data?" to "Очистить cookie и данные сайтов?",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -1325,6 +1349,9 @@ internal object Translations {
             "Send GPC privacy signal" to "GPC پرائیویسی سگنل بھیجیں",
             "Do Not Track (DNT)" to "ٹریک نہ کریں (DNT)",
             "Send DNT privacy signal" to "DNT پرائیویسی سگنل بھیجیں",
+            "Clear cookies and site data" to "کوکیز اور سائٹ ڈیٹا صاف کریں",
+            "Sign out of sites and reset local storage." to "سائٹس سے سائن آؤٹ کریں اور لوکل اسٹوریج ری سیٹ کریں۔",
+            "Clear cookies and site data?" to "کوکیز اور سائٹ ڈیٹا صاف کریں؟",
         ),
     )
 }

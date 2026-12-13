@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-1.1.0-release.apk`（13 MB，org.pectin.wvbrowser，GPC/DNT/1.1.0）；`sha256=2d1171a5…bd5c6e` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-1.1.1-release.apk`（13 MB，org.pectin.wvbrowser，清除站点数据）；`sha256=95a17fb2…6644b8` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -71,6 +71,7 @@
 | FND-59 | 标签组 | ✅ | 多选 Group/命名/组头/Ungroup/持久化 |
 | FND-60 | Camera/mic 权限 | ✅ | 站点提示 + Android runtime permission + grant/deny |
 | FND-61 | GPC/DNT | ✅ | Privacy 默认开启；header + document-start JS；关闭验证 |
+| FND-62 | 清除站点数据 | ✅ | Cookie/WebStorage/form/auth/cache/history；GitHub 旧状态恢复 |
 | FND-42 | More bump | ✅ | 按压权重 1.18/0.91 + 圆角 spring |
 | FND-43 | More 颜色交换 | ✅ | New tab ↔ Bookmarks container 交换 |
 
@@ -710,6 +711,18 @@
 | JS 属性 | ✅ | 页面 `GPC=true DNT=1` |
 | 关闭 | ✅ | header None，JS `false/0` |
 | 版本解除 | ✅ | 1.1.0 / code 43 |
+| 构建/单测 | ✅ | assemble/lint/tests |
+
+---
+
+## 第 39 轮验收记录（GitHub Oops / 清除数据）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| GitHub Oops 复现 | ✅ | 旧数据下 |
+| 全量重装同版本 | ✅ | GitHub 正常，广告拦截默认开 |
+| Clear site data | ✅ | Privacy 入口 + 确认 |
+| GitHub 清理后 | ✅ | 仓库正常载入 |
 | 构建/单测 | ✅ | assemble/lint/tests |
 
 ---

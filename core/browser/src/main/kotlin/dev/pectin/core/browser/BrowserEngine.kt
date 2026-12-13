@@ -22,6 +22,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebStorage
+import android.webkit.WebViewDatabase
 import android.webkit.WebViewClient
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebSettingsCompat
@@ -504,6 +506,19 @@ class BrowserEngine(context: Context) {
               }
             })();
         """.trimIndent()
+    }
+
+    fun clearSiteData() {
+        CookieManager.getInstance().removeAllCookies(null)
+        CookieManager.getInstance().flush()
+        WebStorage.getInstance().deleteAllData()
+        WebViewDatabase.getInstance(appContext).clearFormData()
+        WebViewDatabase.getInstance(appContext).clearHttpAuthUsernamePassword()
+        records.values.forEach { record ->
+            record.webView?.clearCache(true)
+            record.webView?.clearFormData()
+            record.webView?.clearHistory()
+        }
     }
 
     fun setAdBlockEnabled(enabled: Boolean) {
