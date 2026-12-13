@@ -10,6 +10,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +20,10 @@ import dev.pectin.core.designsystem.theme.PectinTheme
 
 class MainActivity : ComponentActivity() {
     private var launchUrl by mutableStateOf<String?>(null)
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { /* Downloads still work; Android simply hides the notification if denied. */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val darkMode = (resources.configuration.uiMode and
@@ -36,6 +41,7 @@ class MainActivity : ComponentActivity() {
             },
         )
         super.onCreate(savedInstanceState)
+        requestNotificationPermissionIfNeeded()
         if (savedInstanceState == null) {
             launchUrl = intent?.urlFromViewIntent()
         }
@@ -47,6 +53,12 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     override fun onNewIntent(intent: Intent) {

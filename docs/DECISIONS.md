@@ -1010,6 +1010,22 @@
 - **验证**：真机 1.1.3 打开 `mcjs-r2.pages.dev/assets/game?ver=26.2`，用户守则与镜像弹窗
   正常居中显示；截图 `artifacts/r41-webview-vh-fixed.png`。
 
+---
+
+## ADR-060 下载通知权限与完成通知
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **根因**：Android 13+ 需要运行时 `POST_NOTIFICATIONS`；Manifest 有权限，但应用从未请求，
+  所以前台下载服务和通知都被系统隐藏，表现为“静默、无通知”。
+- **修复**：
+  - MainActivity 启动时对 API 33+ 请求 `POST_NOTIFICATIONS`（ActivityResultContracts）。
+  - 下载完成时额外发一条 `Download complete` 通知（id 2102，auto-cancel），
+    不再随前台服务停止而被移除。
+  - 进度通知仍使用 `downloads` 低重要性 channel（无声音，但可见）。
+- **验证**：真机 1.1.4 授权通知后下载 test.bin，通知栏显示
+  `Pectin · Download complete · test.bin`；截图 `artifacts/r42-download-notification.png`。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

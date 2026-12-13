@@ -227,6 +227,7 @@ class DownloadService : Service() {
                     error = null,
                 )
             }
+            notifyCompleted(id)
         } catch (e: CancellationException) {
             val current = repository.latest(id)
             if (current?.status == DownloadStatus.RUNNING) {
@@ -438,6 +439,27 @@ class DownloadService : Service() {
             .build()
     }
 
+    private fun notifyCompleted(id: Long) {
+        val item = repository.latest(id) ?: return
+        if (item.status != DownloadStatus.COMPLETED) return
+        val openDownloads = PendingIntent.getActivity(
+            this,
+            1,
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = Notification.Builder(this, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle("Download complete")
+            .setContentText(item.fileName)
+            .setContentIntent(openDownloads)
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            .build()
+        notificationManager.notify(COMPLETED_NOTIFICATION_ID, notification)
+    }
+
     private fun updateNotification() {
         if (!foregroundStarted) return
         notificationManager.notify(NOTIFICATION_ID, buildNotification())
@@ -476,6 +498,7 @@ class DownloadService : Service() {
         private const val EXTRA_ID = "download_id"
         private const val CHANNEL_ID = "downloads"
         private const val NOTIFICATION_ID = 2101
+        private const val COMPLETED_NOTIFICATION_ID = 2102
         private const val MAX_CONCURRENT = 3
         private const val USER_AGENT = "Mozilla/5.0 (Linux; Android) Pectin/0.7"
 

@@ -15,8 +15,8 @@ android {
         applicationId = "org.pectin.wvbrowser"
         minSdk = 26
         targetSdk = 37
-        versionCode = 46
-        versionName = "1.1.3"
+        versionCode = 47
+        versionName = "1.1.4"
 
         vectorDrawables { useSupportLibrary = true }
     }
