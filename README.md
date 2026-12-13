@@ -84,5 +84,5 @@ link upstream GPL source code.
 
 ## License
 
-Project code: Apache-2.0 (LICENSE to be added). Bundled filter lists retain their
+Project code: Apache-2.0. Bundled filter lists retain their
 upstream licenses; see `core/adblock/src/main/assets/filters/licenses/`.
