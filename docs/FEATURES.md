@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-1.1.2-release.apk`（13 MB，org.pectin.wvbrowser，过滤收窄/标签栏）；`sha256=7cb6f06d…8ff18a` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-1.1.3-release.apk`（13 MB，org.pectin.wvbrowser，WebView viewport 修复）；`sha256=4f7ee6ea…c5ea9e` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -74,6 +74,7 @@
 | FND-62 | 清除站点数据 | ✅ | Cookie/WebStorage/form/auth/cache/history；GitHub 旧状态恢复 |
 | FND-63 | 标签栏可选/默认关闭 | ✅ | schema 12 迁移；`tabBarEnabled=false` |
 | FND-64 | 广告过滤收窄 | ✅ | 禁用全局路径/通用 cosmetic；仅 scoped path + 域名 cosmetic |
+| FND-65 | Compose WebView vh 修复 | ✅ | AndroidView 根改 FrameLayout；MCJS 弹窗正常 |
 | FND-42 | More bump | ✅ | 按压权重 1.18/0.91 + 圆角 spring |
 | FND-43 | More 颜色交换 | ✅ | New tab ↔ Bookmarks container 交换 |
 
@@ -738,6 +739,19 @@
 | 通用 cosmetic | ✅ 已禁用 | adblock test |
 | scoped path | ✅ | host/subdomain |
 | 域名 cosmetic | ✅ | 保留 |
+| 构建/单测 | ✅ | assemble/lint/tests |
+
+---
+
+## 第 41 轮验收记录（CSS vh / 弹窗修复）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 90vh 解析 | ✅ 0 → 正常 | CDP `822.857px` |
+| Compose 直接 WebView | ✅ 复现 | `0px` |
+| FrameLayout 包装 | ✅ 修复 | 同页面 |
+| MCJS 用户守则/镜像弹窗 | ✅ | `r41-webview-vh-fixed.png` |
+| 标签栏默认关闭 | ✅ | schema 12 |
 | 构建/单测 | ✅ | assemble/lint/tests |
 
 ---

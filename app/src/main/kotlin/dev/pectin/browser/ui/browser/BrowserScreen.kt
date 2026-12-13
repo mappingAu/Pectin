@@ -93,7 +93,9 @@ import dev.pectin.core.browser.PageError
 import dev.pectin.core.browser.PageErrorType
 import dev.pectin.core.designsystem.component.pectinOrbBrush
 import dev.pectin.core.designsystem.component.pectinOrbContentColor
+import android.view.ViewGroup
 import android.webkit.WebView
+import android.widget.FrameLayout
 
 @Composable
 fun BrowserScreen(
@@ -225,9 +227,37 @@ fun BrowserScreen(
         ) {
             androidx.compose.runtime.key(tab.id) {
                 AndroidView(
-                    factory = { webView.apply { setBackgroundColor(webViewBackground.toArgb()) } },
+                    factory = { context ->
+                        // WebView must be hosted in an Android layout container
+                        // inside Compose. Returning the WebView directly from
+                        // AndroidView makes CSS viewport units (vh) resolve to
+                        // 0 on some pages, breaking `max-height:90vh` dialogs.
+                        FrameLayout(context).apply {
+                            setBackgroundColor(webViewBackground.toArgb())
+                            addView(
+                                webView,
+                                FrameLayout.LayoutParams(
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                ),
+                            )
+                        }
+                    },
                     modifier = Modifier.fillMaxSize(),
-                    update = { it.setBackgroundColor(webViewBackground.toArgb()) },
+                    update = { container ->
+                        if (webView.parent !== container) {
+                            (webView.parent as? ViewGroup)?.removeView(webView)
+                            container.addView(
+                                webView,
+                                FrameLayout.LayoutParams(
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                ),
+                            )
+                        }
+                        container.setBackgroundColor(webViewBackground.toArgb())
+                        webView.setBackgroundColor(webViewBackground.toArgb())
+                    },
                 )
             }
             AnimatedVisibility(

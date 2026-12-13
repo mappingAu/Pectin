@@ -977,16 +977,38 @@
 
 - **日期**：2026-12-13
 - **状态**：Accepted
-- **背景**：`mcjs-r2.pages.dev` 的镜像选择弹窗在 Pectin 中布局损坏；1.0 起新增的
-  全局路径子串规则与 EasyList 通用 cosmetic 规则是最可能来源。
+- **背景**：`mcjs-r2.pages.dev` 的镜像选择弹窗在 Pectin 中布局损坏。最初怀疑 1.0 起新增的
+  全局路径子串规则与通用 cosmetic 规则；后续确认**不是过滤命中**（无子资源被拦、关闭过滤仍复现），
+  真正原因是 Compose AndroidView 直接承载 WebView 导致 CSS `vh` 解析为 0。
 - **裁决**：
   - **删除全局路径子串规则**：`/foo` 不再参与匹配；只保留 `||host/path` 并按 host/subdomain 限定。
   - **禁用通用 `##selector`**：只应用 `example.com##selector` 这类域名限定规则；避免 4k 通用选择器
     在无关站点隐藏弹窗/覆盖层。
   - 保留 `||host^`、`@@||host^`、hosts-file 与 scoped path。
   - 顶部标签栏改为可选，默认关闭；schema 12 迁移将旧数据 `tabBarEnabled` 置 false。
-- **验证**：adblock 单测（host/path scoped、generic cosmetic ignored）、data schema 12、build/lint；
-  mcjs 页面最终视觉确认因设备锁屏暂未完成。
+- **验证**：adblock 单测（host/path scoped、generic cosmetic ignored）、data schema 12、build/lint。
+  过滤收窄作为安全加固保留，但已确认不是该弹窗问题的根因。
+
+---
+
+## ADR-059 Compose AndroidView 直接承载 WebView 导致 CSS vh=0
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **根因**：
+  - Pectin 把引擎持有的 WebView 直接作为 `AndroidView` 的根返回。
+  - 在这种 Compose 互操作布局下，页面 CSS 的 `90vh` 计算为 0（CDP 验证：
+    `innerHeight=804`，`getComputedStyle(div).height='0px'`），导致 `max-height:90vh`
+    的 `.dialog-box` 高度为 0、内容溢出，出现白色错位弹窗。
+  - 同一 WebView 放在普通 Activity / FrameLayout 中时 `90vh=822.857px`；Via 等浏览器
+    使用标准 View 容器，所以正常。
+  - 广告过滤不是根因：页面无被拦子资源，关闭过滤仍复现。
+- **修复**：
+  - `BrowserScreen` 的 `AndroidView` 根改为 `FrameLayout`，WebView 以 MATCH_PARENT 加入；
+    update 时重新挂载到正确容器。
+  - 版本 1.1.3 / code 46。
+- **验证**：真机 1.1.3 打开 `mcjs-r2.pages.dev/assets/game?ver=26.2`，用户守则与镜像弹窗
+  正常居中显示；截图 `artifacts/r41-webview-vh-fixed.png`。
 
 ## 后续待决（不阻塞当前轮次）
 
