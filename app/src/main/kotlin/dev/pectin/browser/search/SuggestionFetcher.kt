@@ -19,10 +19,11 @@ object SuggestionFetcher {
             connectTimeout = 2_500
             readTimeout = 2_500
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Pectin/1.2.0")
+            setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Pectin/1.2.1")
         }
         try {
-            if (connection.responseCode !in 200..299) return@withContext emptyList()
+            val code = connection.responseCode
+            if (code !in 200..299) return@withContext emptyList()
             val body = connection.inputStream.bufferedReader().use { it.readText() }
             parse(body, trimmed)
         } catch (_: Exception) {

@@ -286,6 +286,7 @@ fun PectinApp(
                 context.startActivity(Intent(context, SettingsActivity::class.java))
             },
             onMore = { showMore = true },
+            suggestionProviderId = settings.suggestionProviderId,
         )
     } else {
         BrowserScreen(

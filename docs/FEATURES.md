@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-1.2.0-release.apk`（13 MB，org.pectin.wvbrowser，搜索/建议/NTP/UA）；`sha256=4492e106…2d7151` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-1.2.1-release.apk`（13 MB，org.pectin.wvbrowser，建议修复）；`sha256=5d0a236d…c17a26` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -80,7 +80,8 @@
 | FND-68 | 通知操作按钮 | ✅ | 进度：暂停/停止；完成：打开/删除/取消 |
 | FND-69 | 搜索引擎/建议 | ✅ | 6 引擎 + 建议 provider / off |
 | FND-70 | 可配置新标签页 | ✅ | 内建 / 网页 / 本地文件（SAF */*） |
-| FND-71 | UA 版本 | ✅ | Pectin/1.2.0 |
+| FND-71 | UA 版本 | ✅ | Pectin/1.2.1 |
+| FND-72 | 新标签页建议 | ✅ | 输入后下拉，点击即搜索 |
 | FND-42 | More bump | ✅ | 按压权重 1.18/0.91 + 圆角 spring |
 | FND-43 | More 颜色交换 | ✅ | New tab ↔ Bookmarks container 交换 |
 
@@ -806,6 +807,18 @@
 | 新标签页模式 | ✅ | 内建 / 网页 / 本地文件 |
 | 本地文件 | ✅ | SAF OpenDocument `*/*` + persist |
 | UA | ✅ | `Pectin/1.2.0` |
+| 构建/单测 | ✅ | assemble/lint/tests |
+
+---
+
+## 第 46 轮验收记录（1.2.1 建议修复）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| NTP 建议 | ✅ | 真机输入 cat 显示建议 |
+| 地址栏建议 | ✅ | 同一 fetcher |
+| Off | ✅ | 不请求 |
+| UA | ✅ | Pectin/1.2.1 |
 | 构建/单测 | ✅ | assemble/lint/tests |
 
 ---
