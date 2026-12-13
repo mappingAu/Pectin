@@ -147,7 +147,9 @@
     "Send DNT privacy signal": "发送 DNT 隐私信号",
     "Clear cookies and site data": "清除 Cookie 和站点数据",
     "Sign out of sites and reset local storage.": "退出所有站点并重置本地存储。",
-    "Clear cookies and site data?": "清除 Cookie 和站点数据？"
+    "Clear cookies and site data?": "清除 Cookie 和站点数据？",
+    "Stop": "停止",
+    "Download complete": "下载完成"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",
@@ -297,7 +299,9 @@
     "Send DNT privacy signal": "DNT गोपनीयता सिग्नल भेजें",
     "Clear cookies and site data": "कुकी और साइट डेटा साफ़ करें",
     "Sign out of sites and reset local storage.": "साइटों से साइन आउट करें और स्थानीय स्टोरेज रीसेट करें।",
-    "Clear cookies and site data?": "कुकी और साइट डेटा साफ़ करें?"
+    "Clear cookies and site data?": "कुकी और साइट डेटा साफ़ करें?",
+    "Stop": "रोकें",
+    "Download complete": "डाउनलोड पूर्ण"
   },
   "es": {
     "Where to next?": "¿A dónde vamos ahora?",
@@ -447,7 +451,9 @@
     "Send DNT privacy signal": "Enviar señal de privacidad DNT",
     "Clear cookies and site data": "Borrar cookies y datos del sitio",
     "Sign out of sites and reset local storage.": "Cierra sesión en los sitios y restablece el almacenamiento local.",
-    "Clear cookies and site data?": "¿Borrar cookies y datos del sitio?"
+    "Clear cookies and site data?": "¿Borrar cookies y datos del sitio?",
+    "Stop": "Detener",
+    "Download complete": "Descarga completa"
   },
   "fr": {
     "Where to next?": "Où aller ensuite ?",
@@ -597,7 +603,9 @@
     "Send DNT privacy signal": "Envoyer le signal DNT",
     "Clear cookies and site data": "Effacer les cookies et données de site",
     "Sign out of sites and reset local storage.": "Déconnecte des sites et réinitialise le stockage local.",
-    "Clear cookies and site data?": "Effacer les cookies et données de site ?"
+    "Clear cookies and site data?": "Effacer les cookies et données de site ?",
+    "Stop": "Arrêter",
+    "Download complete": "Téléchargement terminé"
   },
   "ar": {
     "Where to next?": "إلى أين بعد ذلك؟",
@@ -747,7 +755,9 @@
     "Send DNT privacy signal": "إرسال إشارة DNT",
     "Clear cookies and site data": "مسح ملفات تعريف الارتباط وبيانات الموقع",
     "Sign out of sites and reset local storage.": "تسجيل الخروج من المواقع وإعادة ضبط التخزين المحلي.",
-    "Clear cookies and site data?": "مسح ملفات تعريف الارتباط وبيانات الموقع؟"
+    "Clear cookies and site data?": "مسح ملفات تعريف الارتباط وبيانات الموقع؟",
+    "Stop": "إيقاف",
+    "Download complete": "اكتمل التنزيل"
   },
   "bn": {
     "Where to next?": "এরপর কোথায় যাবেন?",
@@ -897,7 +907,9 @@
     "Send DNT privacy signal": "DNT গোপনীয়তা সংকেত পাঠান",
     "Clear cookies and site data": "কুকি ও সাইট ডেটা মুছুন",
     "Sign out of sites and reset local storage.": "সাইট থেকে সাইন আউট করুন এবং স্থানীয় স্টোরেজ রিসেট করুন।",
-    "Clear cookies and site data?": "কুকি ও সাইট ডেটা মুছবেন?"
+    "Clear cookies and site data?": "কুকি ও সাইট ডেটা মুছবেন?",
+    "Stop": "থামান",
+    "Download complete": "ডাউনলোড সম্পন্ন"
   },
   "pt": {
     "Where to next?": "Para onde agora?",
@@ -1047,7 +1059,9 @@
     "Send DNT privacy signal": "Enviar sinal de privacidade DNT",
     "Clear cookies and site data": "Limpar cookies e dados do site",
     "Sign out of sites and reset local storage.": "Sai dos sites e redefine o armazenamento local.",
-    "Clear cookies and site data?": "Limpar cookies e dados do site?"
+    "Clear cookies and site data?": "Limpar cookies e dados do site?",
+    "Stop": "Parar",
+    "Download complete": "Download concluído"
   },
   "ru": {
     "Where to next?": "Куда дальше?",
@@ -1197,7 +1211,9 @@
     "Send DNT privacy signal": "Отправлять сигнал DNT",
     "Clear cookies and site data": "Очистить cookie и данные сайтов",
     "Sign out of sites and reset local storage.": "Выйти из сайтов и сбросить локальное хранилище.",
-    "Clear cookies and site data?": "Очистить cookie и данные сайтов?"
+    "Clear cookies and site data?": "Очистить cookie и данные сайтов?",
+    "Stop": "Остановить",
+    "Download complete": "Загрузка завершена"
   },
   "ur": {
     "Where to next?": "آگے کہاں جانا ہے؟",
@@ -1347,6 +1363,8 @@
     "Send DNT privacy signal": "DNT پرائیویسی سگنل بھیجیں",
     "Clear cookies and site data": "کوکیز اور سائٹ ڈیٹا صاف کریں",
     "Sign out of sites and reset local storage.": "سائٹس سے سائن آؤٹ کریں اور لوکل اسٹوریج ری سیٹ کریں۔",
-    "Clear cookies and site data?": "کوکیز اور سائٹ ڈیٹا صاف کریں؟"
+    "Clear cookies and site data?": "کوکیز اور سائٹ ڈیٹا صاف کریں؟",
+    "Stop": "روکیں",
+    "Download complete": "ڈاؤن لوڈ مکمل"
   }
 }

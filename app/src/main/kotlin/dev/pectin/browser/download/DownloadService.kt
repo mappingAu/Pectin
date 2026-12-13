@@ -15,6 +15,7 @@ import android.os.Environment
 import android.os.IBinder
 import android.provider.MediaStore
 import dev.pectin.browser.MainActivity
+import dev.pectin.browser.i18n.I18n
 import dev.pectin.browser.PectinApplication
 import dev.pectin.core.browser.DownloadRequest
 import kotlinx.coroutines.CancellationException
@@ -428,36 +429,114 @@ class DownloadService : Service() {
         } else {
             "No active downloads"
         }
-        return Notification.Builder(this, CHANNEL_ID)
+        val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setPriority(Notification.PRIORITY_HIGH)
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(openApp)
             .setOnlyAlertOnce(true)
             .setOngoing(active.isNotEmpty())
             .setProgress(100, progress, indeterminate)
-            .build()
+        val single = active.singleOrNull()
+        if (single != null) {
+            if (single.status == DownloadStatus.RUNNING) {
+                builder.addAction(
+                    Notification.Action.Builder(
+                        android.R.drawable.ic_media_pause,
+                        I18n.tr(this, "Pause"),
+                        progressAction(ACTION_PAUSE, single.id, 10),
+                    ).build(),
+                )
+            }
+            builder.addAction(
+                Notification.Action.Builder(
+                    android.R.drawable.ic_menu_close_clear_cancel,
+                    I18n.tr(this, "Stop"),
+                    progressAction(ACTION_CANCEL, single.id, 11),
+                ).build(),
+            )
+        }
+        return builder.build()
+    }
+
+    private fun progressAction(action: String, id: Long, requestCode: Int): PendingIntent {
+        val intent = Intent(this, DownloadService::class.java)
+            .setAction(action)
+            .putExtra(EXTRA_ID, id)
+        return PendingIntent.getForegroundService(
+            this,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private fun completionAction(action: String, id: Long, requestCode: Int): PendingIntent {
+        val intent = Intent(this, DownloadActionReceiver::class.java)
+            .setAction(action)
+            .putExtra(DownloadActionReceiver.EXTRA_ID, id)
+        return PendingIntent.getBroadcast(
+            this,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private fun openFileIntent(item: DownloadItem): PendingIntent {
+        val raw = item.destinationUri
+        val intent = if (raw != null) {
+            Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(Uri.parse(raw), item.mimeType.ifBlank { "*/*" })
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        } else {
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        return PendingIntent.getActivity(
+            this,
+            (item.id % 100_000).toInt(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     private fun notifyCompleted(id: Long) {
         val item = repository.latest(id) ?: return
         if (item.status != DownloadStatus.COMPLETED) return
-        val openDownloads = PendingIntent.getActivity(
-            this,
-            1,
-            Intent(this, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        val notification = Notification.Builder(this, CHANNEL_ID)
+        val openFile = openFileIntent(item)
+        val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
-            .setContentTitle("Download complete")
+            .setPriority(Notification.PRIORITY_HIGH)
+            .setContentTitle(I18n.tr(this, "Download complete"))
             .setContentText(item.fileName)
-            .setContentIntent(openDownloads)
+            .setContentIntent(openFile)
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
-            .build()
-        notificationManager.notify(COMPLETED_NOTIFICATION_ID, notification)
+            .addAction(
+                Notification.Action.Builder(
+                    android.R.drawable.ic_menu_view,
+                    I18n.tr(this, "Open"),
+                    openFile,
+                ).build(),
+            )
+            .addAction(
+                Notification.Action.Builder(
+                    android.R.drawable.ic_menu_delete,
+                    I18n.tr(this, "Delete"),
+                    completionAction(DownloadActionReceiver.ACTION_DELETE, item.id, 20),
+                ).build(),
+            )
+            .addAction(
+                Notification.Action.Builder(
+                    android.R.drawable.ic_menu_close_clear_cancel,
+                    I18n.tr(this, "Cancel"),
+                    completionAction(DownloadActionReceiver.ACTION_DISMISS, item.id, 21),
+                ).build(),
+            )
+        notificationManager.notify(completedNotificationId(item.id), builder.build())
     }
 
     private fun updateNotification() {
@@ -466,16 +545,17 @@ class DownloadService : Service() {
     }
 
     private fun createChannel() {
-        // v2: the old channel was IMPORTANCE_LOW ("Silent"). Recreate as a
-        // normal/default notification channel so progress and completion
-        // alerts are visible in the standard notification section.
+        // v3: use a high-importance channel so completion notifications pop up
+        // (heads-up) instead of only appearing silently in the shade. Remove
+        // the previous low/default channels so stale user settings cannot win.
         notificationManager.deleteNotificationChannel("downloads")
+        notificationManager.deleteNotificationChannel("downloads_v2")
         val channel = NotificationChannel(
             CHANNEL_ID,
             "Downloads",
-            NotificationManager.IMPORTANCE_DEFAULT,
+            NotificationManager.IMPORTANCE_HIGH,
         ).apply {
-            description = "Progress and completion alerts for files downloaded by Pectin"
+            description = "Heads-up progress and completion alerts for files downloaded by Pectin"
             setShowBadge(false)
         }
         notificationManager.createNotificationChannel(channel)
@@ -499,9 +579,9 @@ class DownloadService : Service() {
         private const val EXTRA_MIME_TYPE = "mime_type"
         private const val EXTRA_CONTENT_LENGTH = "content_length"
         private const val EXTRA_ID = "download_id"
-        private const val CHANNEL_ID = "downloads_v2"
+        private const val CHANNEL_ID = "downloads_v3"
         private const val NOTIFICATION_ID = 2101
-        private const val COMPLETED_NOTIFICATION_ID = 2102
+        internal fun completedNotificationId(id: Long): Int = 2200 + (id % 100_000).toInt()
         private const val MAX_CONCURRENT = 3
         private const val USER_AGENT = "Mozilla/5.0 (Linux; Android) Pectin/0.7"
 

@@ -152,6 +152,8 @@ internal object Translations {
             "Clear cookies and site data" to "清除 Cookie 和站点数据",
             "Sign out of sites and reset local storage." to "退出所有站点并重置本地存储。",
             "Clear cookies and site data?" to "清除 Cookie 和站点数据？",
+            "Stop" to "停止",
+            "Download complete" to "下载完成",
         ),
         "hi" to mapOf(
             "Where to next?" to "आगे कहाँ जाना है?",
@@ -302,6 +304,8 @@ internal object Translations {
             "Clear cookies and site data" to "कुकी और साइट डेटा साफ़ करें",
             "Sign out of sites and reset local storage." to "साइटों से साइन आउट करें और स्थानीय स्टोरेज रीसेट करें।",
             "Clear cookies and site data?" to "कुकी और साइट डेटा साफ़ करें?",
+            "Stop" to "रोकें",
+            "Download complete" to "डाउनलोड पूर्ण",
         ),
         "es" to mapOf(
             "Where to next?" to "¿A dónde vamos ahora?",
@@ -452,6 +456,8 @@ internal object Translations {
             "Clear cookies and site data" to "Borrar cookies y datos del sitio",
             "Sign out of sites and reset local storage." to "Cierra sesión en los sitios y restablece el almacenamiento local.",
             "Clear cookies and site data?" to "¿Borrar cookies y datos del sitio?",
+            "Stop" to "Detener",
+            "Download complete" to "Descarga completa",
         ),
         "fr" to mapOf(
             "Where to next?" to "Où aller ensuite ?",
@@ -602,6 +608,8 @@ internal object Translations {
             "Clear cookies and site data" to "Effacer les cookies et données de site",
             "Sign out of sites and reset local storage." to "Déconnecte des sites et réinitialise le stockage local.",
             "Clear cookies and site data?" to "Effacer les cookies et données de site ?",
+            "Stop" to "Arrêter",
+            "Download complete" to "Téléchargement terminé",
         ),
         "ar" to mapOf(
             "Where to next?" to "إلى أين بعد ذلك؟",
@@ -752,6 +760,8 @@ internal object Translations {
             "Clear cookies and site data" to "مسح ملفات تعريف الارتباط وبيانات الموقع",
             "Sign out of sites and reset local storage." to "تسجيل الخروج من المواقع وإعادة ضبط التخزين المحلي.",
             "Clear cookies and site data?" to "مسح ملفات تعريف الارتباط وبيانات الموقع؟",
+            "Stop" to "إيقاف",
+            "Download complete" to "اكتمل التنزيل",
         ),
         "bn" to mapOf(
             "Where to next?" to "এরপর কোথায় যাবেন?",
@@ -902,6 +912,8 @@ internal object Translations {
             "Clear cookies and site data" to "কুকি ও সাইট ডেটা মুছুন",
             "Sign out of sites and reset local storage." to "সাইট থেকে সাইন আউট করুন এবং স্থানীয় স্টোরেজ রিসেট করুন।",
             "Clear cookies and site data?" to "কুকি ও সাইট ডেটা মুছবেন?",
+            "Stop" to "থামান",
+            "Download complete" to "ডাউনলোড সম্পন্ন",
         ),
         "pt" to mapOf(
             "Where to next?" to "Para onde agora?",
@@ -1052,6 +1064,8 @@ internal object Translations {
             "Clear cookies and site data" to "Limpar cookies e dados do site",
             "Sign out of sites and reset local storage." to "Sai dos sites e redefine o armazenamento local.",
             "Clear cookies and site data?" to "Limpar cookies e dados do site?",
+            "Stop" to "Parar",
+            "Download complete" to "Download concluído",
         ),
         "ru" to mapOf(
             "Where to next?" to "Куда дальше?",
@@ -1202,6 +1216,8 @@ internal object Translations {
             "Clear cookies and site data" to "Очистить cookie и данные сайтов",
             "Sign out of sites and reset local storage." to "Выйти из сайтов и сбросить локальное хранилище.",
             "Clear cookies and site data?" to "Очистить cookie и данные сайтов?",
+            "Stop" to "Остановить",
+            "Download complete" to "Загрузка завершена",
         ),
         "ur" to mapOf(
             "Where to next?" to "آگے کہاں جانا ہے؟",
@@ -1352,6 +1368,8 @@ internal object Translations {
             "Clear cookies and site data" to "کوکیز اور سائٹ ڈیٹا صاف کریں",
             "Sign out of sites and reset local storage." to "سائٹس سے سائن آؤٹ کریں اور لوکل اسٹوریج ری سیٹ کریں۔",
             "Clear cookies and site data?" to "کوکیز اور سائٹ ڈیٹا صاف کریں؟",
+            "Stop" to "روکیں",
+            "Download complete" to "ڈاؤن لوڈ مکمل",
         ),
     )
 }

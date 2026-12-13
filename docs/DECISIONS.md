@@ -1041,6 +1041,27 @@
 - **验证**：真机 1.1.5 下载 test.bin；`dumpsys notification` 显示
   `downloads_v2 mImportance=3`，旧 `downloads` 为 `mDeleted=true`；通知 id=2102 importance=3。
 
+---
+
+## ADR-062 下载通知拆为进度/完成两条并带操作
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **裁决**：
+  - `downloads_v3` 使用 `IMPORTANCE_HIGH`，进度与完成通知都会 heads-up 弹出。
+  - 进度通知（id 2101，ongoing）：
+    - `Pause`：`PendingIntent.getForegroundService` → `ACTION_PAUSE`
+    - `Stop`：`ACTION_CANCEL`
+  - 完成通知（id `2200 + downloadId % 100000`，每条下载独立）：
+    - `Open`：`ACTION_VIEW` 打开 `destinationUri`，带读权限
+    - `Delete`：`DownloadActionReceiver` 删除 MediaStore 文件 + 数据库记录，并取消通知
+    - `Cancel`：仅取消通知
+  - 接收器在 Manifest 注册为 `exported=false`，通过通知 PendingIntent（系统身份）触发。
+- **验证**：真机 1.1.6 下载 20 MB 慢文件：
+  - 进度通知 `id=2101 importance=4 actions=2`，动作“暂停”“停止”
+  - 完成通知 `id=2211 importance=4 actions=3`，动作“打开”“删除”“取消”
+  - 截图/DB 记录；README 截图精简保持不变。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

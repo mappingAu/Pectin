@@ -529,6 +529,16 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R43-3 | 通知 | id 2102 importance=3 | ✅ |
 | R43-4 | README | 无 Browsing/Download notification 图 | ✅ |
 
+## 2q. 第 44 轮下载通知操作（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R44-1 | 进度通知 | 从开始下载存在，heads-up | ✅ id 2101 |
+| R44-2 | 暂停/停止 | 两个动作 | ✅ dumpsys actions=2 |
+| R44-3 | 完成通知 | heads-up，三个动作 | ✅ id 2211 |
+| R44-4 | 打开/删除/取消 | PendingIntent 正确 | ✅ dumpsys |
+| R44-5 | 构建/单测 | 全通过 | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签
