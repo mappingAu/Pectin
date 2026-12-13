@@ -559,6 +559,15 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R46-3 | Off | 不发请求 | ✅ |
 | R46-4 | UA | Pectin/1.2.1 | ✅ |
 
+## 2t. 第 47 轮 HTML 文件（2026-12-13）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R47-1 | content MIME | text/html 可打开 | ✅ |
+| R47-2 | path | .html/.htm content | ✅ |
+| R47-3 | file:// | 私有可读文件 | ⚠️ scoped storage |
+| R47-4 | 构建 | 1.2.2/code52 | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

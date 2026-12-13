@@ -19,7 +19,7 @@ object SuggestionFetcher {
             connectTimeout = 2_500
             readTimeout = 2_500
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Pectin/1.2.1")
+            setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Pectin/1.2.2")
         }
         try {
             val code = connection.responseCode

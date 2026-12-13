@@ -398,7 +398,7 @@ class BrowserEngine(context: Context) {
             builtInZoomControls = true
             displayZoomControls = false
             setSupportZoom(true)
-            allowFileAccess = false
+            allowFileAccess = true
             allowContentAccess = true
             safeBrowsingEnabled = true
             textZoom = 100
@@ -605,7 +605,7 @@ class BrowserEngine(context: Context) {
         val real = default
             .replace("Android 10; K", "Android $version; $model")
             .replace(Regex("""Android 10\b"""), "Android $version")
-        return "$real Pectin/1.2.1"
+        return "$real Pectin/1.2.2"
     }
 
     internal fun handleFileChooser(

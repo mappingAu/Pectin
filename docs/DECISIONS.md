@@ -1095,6 +1095,24 @@
 - **验证**：1.2.1 真机新标签页输入 `cat`，显示
   `catchplay / cat / catch catch / cathay pacific …`；构建/lint/单测通过。
 
+---
+
+## ADR-065 注册 .html/.htm 打开
+
+- **日期**：2026-12-13
+- **状态**：Accepted
+- **实现**：
+  - MainActivity 新增 HTML intent-filter：
+    - `content://` + `text/html` / `application/xhtml+xml`
+    - `content://` + pathPattern `.html` / `.htm`（兼容不提供 MIME 的文件管理器）
+    - `file://` + pathPattern `.html` / `.htm`
+  - 外部 content URI 通过 `MainActivity` 的 VIEW 处理进入当前/新标签页。
+  - WebView `allowFileAccess=true`（file:// 私有文件），`allowContentAccess=true` 已有。
+  - 版本 1.2.2 / code 52；UA `Pectin/1.2.2`。
+- **验证**：`content://com.android.externalstorage.documents/.../pectin_test.html` 真机正常渲染；
+  截图 `artifacts/r47-html-open.png`。
+- **边界**：Android scoped storage 下 `file:///sdcard/...` 仍可能 `ERR_ACCESS_DENIED`，文件管理器通常发 content URI；不申请广泛存储权限。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。
