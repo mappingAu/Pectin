@@ -90,6 +90,9 @@ class BrowserEngine(context: Context) {
     /** Resolves a persisted per-host desktop-site override. */
     var siteDesktopModeProvider: ((String) -> Boolean)? = null
 
+    /** Optional per-host browser UA override (used for Google's login pages). */
+    var siteUserAgentProvider: ((String) -> String?)? = null
+
     /** null means inherit the global switch. */
     var siteAdBlockProvider: ((String) -> Boolean?)? = null
     private var customUserAgent: String? = null
@@ -566,7 +569,7 @@ class BrowserEngine(context: Context) {
         val webView = ensureWebView(record) ?: return
         record.desktopMode = enabled
         webView.settings.apply {
-            userAgentString = if (enabled) DESKTOP_USER_AGENT else buildUserAgent()
+            userAgentString = userAgentFor(record.url, enabled)
             useWideViewPort = true
             loadWithOverviewMode = true
         }
@@ -581,17 +584,23 @@ class BrowserEngine(context: Context) {
             record.desktopMode
         }
         record.desktopMode = desktop
-        webView.settings.userAgentString = if (desktop) DESKTOP_USER_AGENT else buildUserAgent()
+        webView.settings.userAgentString = userAgentFor(url, desktop)
     }
 
     fun setCustomUserAgent(value: String?) {
         customUserAgent = value?.trim()?.takeIf { it.isNotEmpty() }
         records.values.forEach { record ->
-            record.webView?.settings?.userAgentString = buildUserAgent()
+            record.webView?.settings?.userAgentString = userAgentFor(record.url, record.desktopMode)
         }
     }
 
     private fun buildUserAgent(): String = customUserAgent ?: defaultUserAgent()
+
+    private fun userAgentFor(url: String, desktop: Boolean): String {
+        if (desktop) return DESKTOP_USER_AGENT
+        val host = runCatching { Uri.parse(url).host }.getOrNull()
+        return host?.let { siteUserAgentProvider?.invoke(it) } ?: buildUserAgent()
+    }
 
     /** Current UA for this process, custom override or real-device default. */
     fun currentUserAgent(): String = buildUserAgent()
@@ -605,7 +614,7 @@ class BrowserEngine(context: Context) {
         val real = default
             .replace("Android 10; K", "Android $version; $model")
             .replace(Regex("""Android 10\b"""), "Android $version")
-        return "$real Pectin/1.2.2"
+        return "$real Pectin/1.3.0"
     }
 
     internal fun handleFileChooser(
@@ -637,12 +646,12 @@ class BrowserEngine(context: Context) {
         val webView = record.webView ?: return
         record.webView = null
         webViewToTab.remove(webView)
-        privacyScriptHandlers.remove(webView)?.remove()
-        (webView.parent as? android.view.ViewGroup)?.removeView(webView)
-        webView.stopLoading()
-        webView.webViewClient = WebViewClient()
-        webView.webChromeClient = null
-        webView.destroy()
+        privacyScriptHandlers.remove(webView)?.let { handler -> runCatching { handler.remove() } }
+        runCatching { (webView.parent as? android.view.ViewGroup)?.removeView(webView) }
+        runCatching { webView.stopLoading() }
+        runCatching { webView.webViewClient = WebViewClient() }
+        runCatching { webView.webChromeClient = null }
+        runCatching { webView.destroy() }
     }
 
     // ------------------------------------------------------------ callbacks
@@ -651,6 +660,10 @@ class BrowserEngine(context: Context) {
         if (request.isForMainFrame) return null
         val record = recordFor(view)
         val host = record?.url?.let { Uri.parse(it).host }
+        // Google's sign-in flow is fragile; keep its own pages unfiltered.
+        if (host == "accounts.google.com" || host == "accounts.youtube.com" || host == "myaccount.google.com") {
+            return null
+        }
         val enabled = host?.let { siteAdBlockProvider?.invoke(it) } ?: adBlockEnabled
         if (!enabled) return null
         val filter = requestFilter ?: return null
@@ -880,15 +893,15 @@ class BrowserEngine(context: Context) {
     }
 
     fun pauseAll() {
-        records.values.forEach { it.webView?.onPause() }
+        records.values.forEach { record -> runCatching { record.webView?.onPause() } }
     }
 
     fun resumeAll() {
-        records.values.forEach { it.webView?.onResume() }
+        records.values.forEach { record -> runCatching { record.webView?.onResume() } }
     }
 
     fun destroyAll() {
-        records.values.toList().forEach { destroyWebView(it) }
+        records.values.toList().forEach { record -> runCatching { destroyWebView(record) } }
         records.clear()
         webViewToTab.clear()
         activeTabId = null

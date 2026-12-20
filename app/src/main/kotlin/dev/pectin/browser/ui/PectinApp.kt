@@ -69,6 +69,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.pectin.browser.LibraryActivity
 import dev.pectin.browser.i18n.t
 import dev.pectin.browser.PectinApplication
+import dev.pectin.browser.download.DownloadSafety
+import dev.pectin.browser.download.DownloadService
+import dev.pectin.core.browser.DownloadRequest
 import dev.pectin.browser.SettingsActivity
 import dev.pectin.browser.ui.browser.BrowserScreen
 import dev.pectin.browser.ui.browser.BrowserViewModel
@@ -110,6 +113,7 @@ fun PectinApp(
     var fullscreenView by remember { mutableStateOf<View?>(null) }
     var fullscreenCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
     var permissionRequest by remember { mutableStateOf<PermissionRequest?>(null) }
+    var executableDownload by remember { mutableStateOf<DownloadRequest?>(null) }
     val jsDialogs = remember { mutableStateListOf<JsDialogRequest>() }
     var readerContent by remember { mutableStateOf<ReaderContent?>(null) }
 
@@ -171,6 +175,13 @@ fun PectinApp(
     }
 
     DisposableEffect(Unit) {
+        app.downloadRequestHandler = { request ->
+            if (DownloadSafety.isExecutable(request)) {
+                executableDownload = request
+            } else {
+                DownloadService.enqueue(context, request)
+            }
+        }
         app.browserEngine.permissionRequestHandler = { request ->
             permissionRequest?.deny()
             permissionRequest = request
@@ -197,6 +208,7 @@ fun PectinApp(
             fullscreenCallback = null
         }
         onDispose {
+            app.downloadRequestHandler = null
             app.browserEngine.permissionRequestHandler = null
             permissionRequest?.deny()
             permissionRequest = null
@@ -311,6 +323,9 @@ fun PectinApp(
             onRetry = viewModel::retry,
             isBookmarked = bookmarks.any { it.url == active.url },
             floatingToolbar = settings.floatingToolbar,
+            safariLayoutEnabled = settings.safariLayoutEnabled,
+            collapseAddressBar = settings.collapseAddressBar,
+            collapseBottomBar = settings.collapseBottomBar,
             onBookmarkClick = {
                 val existing = bookmarks.firstOrNull { it.url == active.url }
                 if (existing != null) {
@@ -650,6 +665,32 @@ fun PectinApp(
                 }
             }
         }
+    }
+
+    executableDownload?.let { request ->
+        val name = dev.pectin.browser.download.DownloadNaming.from(
+            request.url,
+            request.contentDisposition,
+            request.mimeType,
+        ).fileName
+        AlertDialog(
+            onDismissRequest = { executableDownload = null },
+            title = { Text(t("Executable file")) },
+            text = {
+                Text(t("This file is an executable program. Download with caution.") + "\n\n" + name)
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        DownloadService.enqueue(context, request)
+                        executableDownload = null
+                    },
+                ) { Text(t("Download anyway")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { executableDownload = null }) { Text(t("Cancel")) }
+            },
+        )
     }
 
     fullscreenView?.let { view ->

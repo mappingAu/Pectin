@@ -158,7 +158,15 @@
     "New tab URL": "新标签页网址",
     "Not set": "未设置",
     "Off": "关闭",
-    "https://example.com": "https://example.com"
+    "https://example.com": "https://example.com",
+    "Safari-like layout": "类 Safari 布局",
+    "Separate back, address and tabs": "后退、地址栏、标签页独立",
+    "Collapse address bar": "下滑收起地址栏",
+    "Hide while scrolling down": "向下滚动时隐藏",
+    "Collapse bottom toolbar": "下滑收起底栏",
+    "Executable file": "可执行文件",
+    "This file is an executable program. Download with caution.": "该文件为可执行程序，请谨慎下载",
+    "Download anyway": "仍然下载"
   },
   "hi": {
     "Where to next?": "आगे कहाँ जाना है?",

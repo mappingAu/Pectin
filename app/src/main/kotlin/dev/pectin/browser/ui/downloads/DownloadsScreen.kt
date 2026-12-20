@@ -28,8 +28,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -148,6 +152,24 @@ private fun DownloadRow(
         DownloadStatus.FAILED -> item.error ?: t("Failed")
         DownloadStatus.CANCELED -> t("Canceled")
     }
+    var previousBytes by remember(item.id) { mutableStateOf(item.bytesDownloaded) }
+    var previousTime by remember(item.id) { mutableStateOf(item.updatedAt) }
+    var speedBytesPerSecond by remember(item.id) { mutableStateOf(0L) }
+    LaunchedEffect(item.bytesDownloaded, item.updatedAt, item.status) {
+        if (item.status == DownloadStatus.RUNNING) {
+            val deltaBytes = item.bytesDownloaded - previousBytes
+            val deltaTime = item.updatedAt - previousTime
+            speedBytesPerSecond = if (deltaBytes > 0 && deltaTime > 0) {
+                (deltaBytes * 1000L) / deltaTime
+            } else {
+                0L
+            }
+        } else {
+            speedBytesPerSecond = 0L
+        }
+        previousBytes = item.bytesDownloaded
+        previousTime = item.updatedAt
+    }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -189,6 +211,22 @@ private fun DownloadRow(
                     )
                 }
             }
+            if (item.status == DownloadStatus.RUNNING) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = buildString {
+                        append(formatBytes(item.bytesDownloaded))
+                        if (item.contentLength > 0L) {
+                            append(" / ")
+                            append(formatBytes(item.contentLength))
+                        }
+                        append(" · ")
+                        append(formatSpeed(speedBytesPerSecond))
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (item.status == DownloadStatus.COMPLETED) {
@@ -221,6 +259,15 @@ private fun DownloadRow(
             }
         }
     }
+}
+
+private fun formatSpeed(bytesPerSecond: Long): String {
+    val speed = if (bytesPerSecond > 0) bytesPerSecond else 0L
+    return "${when {
+        speed >= 1024L * 1024L -> "%.1f MB/s".format(speed / 1024.0 / 1024.0)
+        speed >= 1024L -> "%.0f KB/s".format(speed / 1024.0)
+        else -> "$speed B/s"
+    }}"
 }
 
 private fun formatBytes(bytes: Long): String = when {

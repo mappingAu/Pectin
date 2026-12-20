@@ -44,6 +44,9 @@ class SettingsSubActivity : ComponentActivity() {
                         newTabMode = settings.newTabMode,
                         newTabUrl = settings.newTabUrl,
                         newTabFileUri = settings.newTabFileUri,
+                        safariLayoutEnabled = settings.safariLayoutEnabled,
+                        collapseAddressBar = settings.collapseAddressBar,
+                        collapseBottomBar = settings.collapseBottomBar,
                         onQuickDialEnabledChange = { enabled ->
                             scope.launch { app.settingsRepository.setQuickDialEnabled(enabled) }
                         },
@@ -76,6 +79,15 @@ class SettingsSubActivity : ComponentActivity() {
                         },
                         onNewTabFileChange = { uri ->
                             scope.launch { app.settingsRepository.setNewTabFileUri(uri) }
+                        },
+                        onSafariLayoutChange = { enabled ->
+                            scope.launch { app.settingsRepository.setSafariLayoutEnabled(enabled) }
+                        },
+                        onCollapseAddressBarChange = { enabled ->
+                            scope.launch { app.settingsRepository.setCollapseAddressBar(enabled) }
+                        },
+                        onCollapseBottomBarChange = { enabled ->
+                            scope.launch { app.settingsRepository.setCollapseBottomBar(enabled) }
                         },
                         onBack = { finish() },
                     )

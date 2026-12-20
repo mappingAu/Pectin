@@ -1,6 +1,11 @@
 package dev.pectin.browser.ui.browser
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -93,6 +98,7 @@ import dev.pectin.core.browser.PageError
 import dev.pectin.core.browser.PageErrorType
 import dev.pectin.core.designsystem.component.pectinOrbBrush
 import dev.pectin.core.designsystem.component.pectinOrbContentColor
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
 import android.widget.FrameLayout
@@ -121,6 +127,9 @@ fun BrowserScreen(
     isBookmarked: Boolean,
     onBookmarkClick: () -> Unit,
     floatingToolbar: Boolean,
+    safariLayoutEnabled: Boolean,
+    collapseAddressBar: Boolean,
+    collapseBottomBar: Boolean,
     webViewProvider: (String) -> WebView,
 ) {
     val addressFocusRequester = remember { FocusRequester() }
@@ -129,6 +138,7 @@ fun BrowserScreen(
     var findQuery by rememberSaveable(tab.id) { mutableStateOf("") }
     var findActive by remember(tab.id) { mutableStateOf(0) }
     var findTotal by remember(tab.id) { mutableStateOf(0) }
+    var chromeHidden by rememberSaveable(tab.id) { mutableStateOf(false) }
 
     DisposableEffect(webView) {
         webView.setFindListener { active, total, done ->
@@ -137,8 +147,19 @@ fun BrowserScreen(
                 findTotal = total
             }
         }
+        webView.setOnScrollChangeListener { _, _, y, _, oldY ->
+            val dy = y - oldY
+            if (y <= 0) {
+                chromeHidden = false
+            } else if (dy > 12) {
+                chromeHidden = true
+            } else if (dy < -12) {
+                chromeHidden = false
+            }
+        }
         onDispose {
             webView.setFindListener(null)
+            webView.setOnScrollChangeListener(null as View.OnScrollChangeListener?)
             webView.clearMatches()
         }
     }
@@ -169,17 +190,38 @@ fun BrowserScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             Column {
-                BrowserAddressBar(
-                    tab = tab,
-                    focusRequester = addressFocusRequester,
-                    onNavigate = onNavigate,
-                    onReload = onReload,
-                    onStop = onStop,
-                    isBookmarked = isBookmarked,
-                    onBookmarkClick = onBookmarkClick,
-                    onFind = { findVisible = !findVisible },
-                    suggestionProviderId = suggestionProviderId,
-                )
+                if (safariLayoutEnabled) {
+                    SafariBrowserBar(
+                        tab = tab,
+                        focusRequester = addressFocusRequester,
+                        onNavigate = onNavigate,
+                        onReload = onReload,
+                        onStop = onStop,
+                        onBack = onBack,
+                        onMore = onMore,
+                        onTabs = onTabs,
+                        tabCount = tabCount,
+                        suggestionProviderId = suggestionProviderId,
+                    )
+                } else {
+                    AnimatedVisibility(
+                        visible = !(collapseAddressBar && chromeHidden),
+                        enter = slideInVertically { -it },
+                        exit = slideOutVertically { -it },
+                    ) {
+                        BrowserAddressBar(
+                            tab = tab,
+                            focusRequester = addressFocusRequester,
+                            onNavigate = onNavigate,
+                            onReload = onReload,
+                            onStop = onStop,
+                            isBookmarked = isBookmarked,
+                            onBookmarkClick = onBookmarkClick,
+                            onFind = { findVisible = !findVisible },
+                            suggestionProviderId = suggestionProviderId,
+                        )
+                    }
+                }
                 if (showTabBar && tabs.size > 1) {
                     BrowserTabBar(
                         tabs = tabs,
@@ -205,7 +247,7 @@ fun BrowserScreen(
             }
         },
         bottomBar = {
-            if (!floatingToolbar) {
+            if (!floatingToolbar && !safariLayoutEnabled) {
                 BrowserBottomToolbar(
                     tab = tab,
                     tabCount = tabCount,
@@ -275,20 +317,26 @@ fun BrowserScreen(
                     )
                 }
             }
-            if (floatingToolbar) {
-                BrowserBottomToolbar(
-                    tab = tab,
-                    tabCount = tabCount,
-                    onBack = onBack,
-                    onForward = onForward,
-                    onHome = onHome,
-                    onMore = onMore,
-                    onTabs = onTabs,
-                    swipeTabsEnabled = swipeTabsEnabled,
-                    onPreviousTab = onPreviousTab,
-                    onNextTab = onNextTab,
+            if (floatingToolbar && !safariLayoutEnabled) {
+                AnimatedVisibility(
+                    visible = !(collapseBottomBar && chromeHidden),
+                    enter = slideInVertically { it },
+                    exit = slideOutVertically { it },
                     modifier = Modifier.align(Alignment.BottomCenter),
-                )
+                ) {
+                    BrowserBottomToolbar(
+                        tab = tab,
+                        tabCount = tabCount,
+                        onBack = onBack,
+                        onForward = onForward,
+                        onHome = onHome,
+                        onMore = onMore,
+                        onTabs = onTabs,
+                        swipeTabsEnabled = swipeTabsEnabled,
+                        onPreviousTab = onPreviousTab,
+                        onNextTab = onNextTab,
+                    )
+                }
             }
         }
     }
@@ -401,6 +449,190 @@ private fun FindInPageBar(
 }
 
 @Composable
+private fun SafariBrowserBar(
+    tab: BrowserTabState,
+    focusRequester: FocusRequester,
+    onNavigate: (String) -> Unit,
+    onReload: () -> Unit,
+    onStop: () -> Unit,
+    onBack: () -> Unit,
+    onMore: () -> Unit,
+    onTabs: () -> Unit,
+    tabCount: Int,
+    suggestionProviderId: String,
+) {
+    var input by rememberSaveable(tab.id, stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(tab.url))
+    }
+    var focused by remember { mutableStateOf(false) }
+    var suggestions by remember { mutableStateOf<List<String>>(emptyList()) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
+    LaunchedEffect(tab.url) {
+        if (!focused) input = TextFieldValue(tab.url)
+    }
+    LaunchedEffect(focused) {
+        if (focused) {
+            withFrameNanos { }
+            input = input.copy(selection = TextRange(0, input.text.length))
+        }
+    }
+    LaunchedEffect(input.text, focused, suggestionProviderId) {
+        if (!focused || input.text.isBlank() || suggestionProviderId == "off") {
+            suggestions = emptyList()
+            return@LaunchedEffect
+        }
+        delay(250)
+        suggestions = dev.pectin.browser.search.SuggestionFetcher.fetch(
+            suggestionProviderId,
+            input.text,
+        )
+    }
+    val submit = {
+        val target = input.text.trim()
+        if (target.isNotEmpty()) {
+            focused = false
+            focusManager.clearFocus(force = true)
+            keyboard?.hide()
+            onNavigate(target)
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Surface(
+                onClick = onBack,
+                enabled = tab.canGoBack,
+                modifier = Modifier.size(44.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.ArrowBack,
+                        contentDescription = t("Back"),
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = onMore, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            Icons.Outlined.Menu,
+                            contentDescription = t("More"),
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                    BasicTextField(
+                        value = input,
+                        onValueChange = { input = it },
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(focusRequester)
+                            .onFocusChanged { focused = it.isFocused },
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurface,
+                        ),
+                        singleLine = true,
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Uri,
+                            imeAction = ImeAction.Go,
+                        ),
+                        keyboardActions = KeyboardActions(onGo = { submit() }),
+                    )
+                    if (tab.isLoading) {
+                        IconButton(onClick = onStop, modifier = Modifier.size(40.dp)) {
+                            Icon(
+                                Icons.Outlined.Close,
+                                contentDescription = t("Stop loading"),
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    } else {
+                        IconButton(onClick = onReload, modifier = Modifier.size(40.dp)) {
+                            Icon(
+                                Icons.Outlined.Refresh,
+                                contentDescription = t("Reload"),
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
+                }
+            }
+            Surface(
+                onClick = onTabs,
+                modifier = Modifier.size(44.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = if (tabCount > 99) "99+" else tabCount.coerceAtLeast(1).toString(),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+            }
+        }
+        if (focused && suggestions.isNotEmpty()) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp),
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
+                Column {
+                    suggestions.forEach { suggestion ->
+                        Text(
+                            text = suggestion,
+                            style = MaterialTheme.typography.bodyLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    input = TextFieldValue(suggestion)
+                                    focused = false
+                                    focusManager.clearFocus(force = true)
+                                    keyboard?.hide()
+                                    onNavigate(suggestion)
+                                }
+                                .padding(horizontal = 18.dp, vertical = 12.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun BrowserBottomToolbar(
     tab: BrowserTabState,
     tabCount: Int,
@@ -434,13 +666,13 @@ private fun BrowserBottomToolbar(
     }
     Box(
         modifier = modifier
-            .then(swipeModifier)
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         BrowserToolbar(
+            modifier = swipeModifier,
             tabCount = tabCount,
             canGoBack = tab.canGoBack,
             canGoForward = tab.canGoForward,

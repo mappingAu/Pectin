@@ -1113,6 +1113,25 @@
   截图 `artifacts/r47-html-open.png`。
 - **边界**：Android scoped storage 下 `file:///sdcard/...` 仍可能 `ERR_ACCESS_DENIED`，文件管理器通常发 content URI；不申请广泛存储权限。
 
+---
+
+## ADR-066 1.3.0：可执行下载提醒、速度、Safari 布局、滚动收起与 Google 登录
+
+- **日期**：2026-12-20
+- **状态**：Accepted
+- **新功能**：
+  - 可执行下载：`DownloadSafety` 按扩展名/MIME 识别 apk/exe/msi/bat/sh 等，`PectinApp` 在 enqueue 前弹
+    “该文件为可执行程序，请谨慎下载”确认框。
+  - 下载页：`DownloadRow` 用 `bytesDownloaded`/`updatedAt` 增量计算速度，显示 `x / y · MB/s`。
+  - 布局：
+    - `safariLayoutEnabled`：独立后退圆钮、地址胶囊（左 More、右加载/停止）、独立标签圆钮；隐藏底栏。
+    - `collapseAddressBar` / `collapseBottomBar`：原布局下滑收起，WebView `setOnScrollChangeListener` 控制。
+  - WebView 底栏触摸区仅绑到 `HorizontalFloatingToolbar`，不再覆盖整条底部。
+- **修复**：
+  - Google 登录：Google 域名使用不含 `wv`/Pectin 的 Chrome UA；`accounts.google.com` 页面暂停广告过滤。
+  - 崩溃防护：WebView destroy/pause/resume 加 `runCatching`；12 标签 + RUNNING_LOW/COMPLETE trim 压力测试无 FATAL。
+- **验证**：1.3.0 构建/lint/单测；真机 APK 警告弹窗截图；Safari 布局截图；压力测试进程存活。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

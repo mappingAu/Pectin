@@ -305,6 +305,9 @@ fun BrowsingSettingsScreen(
     newTabMode: String,
     newTabUrl: String,
     newTabFileUri: String,
+    safariLayoutEnabled: Boolean,
+    collapseAddressBar: Boolean,
+    collapseBottomBar: Boolean,
     onQuickDialEnabledChange: (Boolean) -> Unit,
     onFloatingToolbarChange: (Boolean) -> Unit,
     onRestoreLastPageChange: (Boolean) -> Unit,
@@ -316,6 +319,9 @@ fun BrowsingSettingsScreen(
     onNewTabModeChange: (String) -> Unit,
     onNewTabUrlChange: (String) -> Unit,
     onNewTabFileChange: (String) -> Unit,
+    onSafariLayoutChange: (Boolean) -> Unit,
+    onCollapseAddressBarChange: (Boolean) -> Unit,
+    onCollapseBottomBarChange: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -496,6 +502,27 @@ fun BrowsingSettingsScreen(
                 subtitle = t("Swipe the bottom toolbar left or right"),
                 checked = swipeTabsEnabled,
                 onCheckedChange = onSwipeTabsEnabledChange,
+            )
+            SettingsDivider()
+            SettingsToggleRow(
+                title = t("Safari-like layout"),
+                subtitle = t("Separate back, address and tabs"),
+                checked = safariLayoutEnabled,
+                onCheckedChange = onSafariLayoutChange,
+            )
+            SettingsDivider()
+            SettingsToggleRow(
+                title = t("Collapse address bar"),
+                subtitle = t("Hide while scrolling down"),
+                checked = collapseAddressBar,
+                onCheckedChange = onCollapseAddressBarChange,
+            )
+            SettingsDivider()
+            SettingsToggleRow(
+                title = t("Collapse bottom toolbar"),
+                subtitle = t("Hide while scrolling down"),
+                checked = collapseBottomBar,
+                onCheckedChange = onCollapseBottomBarChange,
             )
             SettingsToggleRow(
                 title = t("Restore last page"),

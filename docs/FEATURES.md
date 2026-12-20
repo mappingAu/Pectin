@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-1.2.2-release.apk`（13 MB，org.pectin.wvbrowser，HTML intent）；`sha256=962f3d75…1b63c0` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-1.3.0-release.apk`（13 MB，org.pectin.wvbrowser）；`sha256=dcd45a60…eb1dd6` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -83,6 +83,11 @@
 | FND-71 | UA 版本 | ✅ | Pectin/1.2.1 |
 | FND-72 | 新标签页建议 | ✅ | 输入后下拉，点击即搜索 |
 | FND-73 | HTML 打开 | ✅ | content:// text/html + .html/.htm path；file 边界文档化 |
+| FND-74 | 可执行下载提醒 | ✅ | 扩展名/MIME 检测 + 确认框 |
+| FND-75 | 下载速度 | ✅ | 下载页 MB/s 计算显示 |
+| FND-76 | Safari 布局 | ✅ | 独立后退/地址/标签胶囊，隐藏底栏 |
+| FND-77 | 滚动收起 | ✅ | 地址栏/悬浮底栏可选收起 |
+| FND-78 | Google 登录修复 | 🚧 | Google 专用 UA + 过滤暂停；无账号端到端验证 |
 | FND-42 | More bump | ✅ | 按压权重 1.18/0.91 + 圆角 spring |
 | FND-43 | More 颜色交换 | ✅ | New tab ↔ Bookmarks container 交换 |
 
@@ -831,6 +836,20 @@
 | content HTML | ✅ | 真机渲染 `r47-html-open.png` |
 | MIME/path filters | ✅ | aapt 清单 |
 | file:// | 🚧 | scoped storage 边界 |
+| 构建/单测 | ✅ | assemble/lint/tests |
+
+---
+
+## 第 48 轮验收记录（1.3.0）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 可执行警告 | ✅ | 真机 APK 弹窗 |
+| Safari 布局 | ✅ | 真机截图 |
+| 速度计算 | ✅ | 代码/编译 |
+| 底栏触摸区 | ✅ | modifier 移到工具栏 |
+| 崩溃压力 | ✅ | 12 标签 + trim 无 FATAL |
+| Google 登录 | 🚧 | UA/过滤修复，待账号实测 |
 | 构建/单测 | ✅ | assemble/lint/tests |
 
 ---

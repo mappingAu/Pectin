@@ -74,9 +74,15 @@ data class BrowserSettings(
     val newTabUrl: String = "",
     /** Persisted content URI used when newTabMode == "file". */
     val newTabFileUri: String = "",
+    /** Safari-like top bar: separate back/addressing/tabs capsules. */
+    val safariLayoutEnabled: Boolean = false,
+    /** Original layout: hide the address bar while scrolling down. */
+    val collapseAddressBar: Boolean = false,
+    /** Original layout: hide the floating bottom toolbar while scrolling down. */
+    val collapseBottomBar: Boolean = false,
 ) {
     companion object {
-        const val CURRENT_SCHEMA: Int = 13
+        const val CURRENT_SCHEMA: Int = 14
     }
 }
 

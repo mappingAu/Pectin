@@ -93,6 +93,18 @@ class SettingsRepository private constructor(
         dataStore.updateData { current -> current.copy(newTabFileUri = uri) }
     }
 
+    suspend fun setSafariLayoutEnabled(enabled: Boolean) {
+        dataStore.updateData { current -> current.copy(safariLayoutEnabled = enabled) }
+    }
+
+    suspend fun setCollapseAddressBar(enabled: Boolean) {
+        dataStore.updateData { current -> current.copy(collapseAddressBar = enabled) }
+    }
+
+    suspend fun setCollapseBottomBar(enabled: Boolean) {
+        dataStore.updateData { current -> current.copy(collapseBottomBar = enabled) }
+    }
+
     suspend fun setAdBlockEnabled(enabled: Boolean) {
         dataStore.updateData { current -> current.copy(adBlockEnabled = enabled) }
     }

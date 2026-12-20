@@ -46,6 +46,16 @@ class BrowserViewModel(
         viewModelScope.launch {
             val settings = settingsRepository.settings.first()
             engine.setCustomUserAgent(settings.customUserAgent)
+            engine.siteUserAgentProvider = { host ->
+                if (isGoogleHost(host)) {
+                    val base = settings.customUserAgent.ifBlank { engine.defaultUserAgent() }
+                    base.substringBefore(" Pectin")
+                        .replace("; wv", "")
+                        .replace(" wv", "")
+                } else {
+                    null
+                }
+            }
             engine.setPrivacySignals(settings.gpcEnabled, settings.dntEnabled)
             searchTemplate = SearchEngines.byId(settings.searchEngineId).searchTemplate
             engine.siteDesktopModeProvider = { host ->
@@ -132,6 +142,13 @@ class BrowserViewModel(
         } else {
             engine.navigate(active.id, input, searchTemplate)
         }
+    }
+
+    private fun isGoogleHost(host: String): Boolean {
+        val h = host.lowercase()
+        return h.endsWith(".google.com") || h == "google.com" ||
+            h.endsWith(".googleusercontent.com") || h.endsWith(".gstatic.com") ||
+            h.endsWith(".googleapis.com") || h.endsWith(".youtube.com")
     }
 
     private fun newTabTarget(settings: dev.pectin.core.data.settings.BrowserSettings): String? =
