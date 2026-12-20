@@ -580,6 +580,14 @@ adb shell dumpsys meminfo dev.pectin.browser | head -30
 | R48-6 | 压力 | 12 标签无崩溃 | ✅ |
 | R48-7 | Google 登录 | 待账号实测 | 🚧 |
 
+## 2v. 第 49 轮 Google 登录（2026-12-20）
+
+| # | 检查 | 期望 | 结果 |
+| --- | --- | --- | --- |
+| R49-1 | 任意字符串登录 | 不显示 Something went wrong | ✅ |
+| R49-2 | GPC/DNT 默认开 | 仍可提交 | ✅ |
+| R49-3 | 构建 1.3.1 | assemble/lint/tests | ✅ |
+
 ## 2. P0 浏览验收（随实现启用）
 
 ### A. 多标签

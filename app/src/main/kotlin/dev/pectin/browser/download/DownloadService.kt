@@ -583,7 +583,7 @@ class DownloadService : Service() {
         private const val NOTIFICATION_ID = 2101
         internal fun completedNotificationId(id: Long): Int = 2200 + (id % 100_000).toInt()
         private const val MAX_CONCURRENT = 3
-        private const val USER_AGENT = "Mozilla/5.0 (Linux; Android) Pectin/1.3.0"
+        private const val USER_AGENT = "Mozilla/5.0 (Linux; Android) Pectin/1.3.1"
 
         fun enqueue(context: Context, request: DownloadRequest) {
             val intent = Intent(context, DownloadService::class.java).apply {

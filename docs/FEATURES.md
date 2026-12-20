@@ -18,7 +18,7 @@
 | FND-3 | 架构/决策/活动/测试文档 | ✅ | `docs/ARCHITECTURE.md`、`DECISIONS.md`、`ACTIVITIES.md`、`TESTPLAN.md` |
 | FND-4 | 规则资产下载/校验/打包脚本 | ✅ | `scripts/fetch-filters.sh --update` 成功；8 个列表，原始规则文本 5.50 MiB（`du` 5.6 MB），含 sha256 manifest、PROVENANCE、LICENSE 头 |
 | FND-5 | 规则 manifest 读取 + 单测 | ✅ | `FilterManifestCodecTest` 3/3 通过 |
-| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-1.3.0-release.apk`（13 MB，org.pectin.wvbrowser）；`sha256=dcd45a60…eb1dd6` |
+| FND-6 | APK 产出到 `dist/` | ✅ | `dist/pectin-1.3.1-release.apk`（13 MB，org.pectin.wvbrowser）；`sha256=76caf95f…a8218f` |
 | FND-8 | DataStore 设置仓库 + 迁移骨架 | ✅ | 新增 `:core:data`；`BrowserSettings.quickDialEnabled=false`；`BrowserSettingsTest` 2/2；重启持久化已验证 |
 | FND-9 | 无字母渐变 launcher 图标 | ✅ | 新 adaptive icon（9 瓣 + 径向渐变，无 P）；Pixel Launcher 截图 `artifacts/r3-launcher-icon.png`；旧 P 图标已删除 |
 | FND-10 | 真实浏览核心 `:core:browser` | ✅ | BrowserEngine/每 tab WebView/UrlClassifier/错误分型/外链/多窗口；真机 example.com/org 加载 |
@@ -87,7 +87,7 @@
 | FND-75 | 下载速度 | ✅ | 下载页 MB/s 计算显示 |
 | FND-76 | Safari 布局 | ✅ | 独立后退/地址/标签胶囊，隐藏底栏 |
 | FND-77 | 滚动收起 | ✅ | 地址栏/悬浮底栏可选收起 |
-| FND-78 | Google 登录修复 | 🚧 | Google 专用 UA + 过滤暂停；无账号端到端验证 |
+| FND-78 | Google 登录修复 | ✅ | 移除 fetch/XHR 隐私 monkey-patch；任意字符串验证正常流程 |
 | FND-42 | More bump | ✅ | 按压权重 1.18/0.91 + 圆角 spring |
 | FND-43 | More 颜色交换 | ✅ | New tab ↔ Bookmarks container 交换 |
 
@@ -850,6 +850,17 @@
 | 底栏触摸区 | ✅ | modifier 移到工具栏 |
 | 崩溃压力 | ✅ | 12 标签 + trim 无 FATAL |
 | Google 登录 | 🚧 | UA/过滤修复，待账号实测 |
+| 构建/单测 | ✅ | assemble/lint/tests |
+
+---
+
+## 第 49 轮验收记录（1.3.1 Google 登录）
+
+| 检查 | 结果 | 证据 |
+| --- | --- | --- |
+| 复现 | ✅ | 1.3.0 “Something went wrong” |
+| 根因 | ✅ | GPC/DNT 的 fetch/XHR patch |
+| 修复 | ✅ | 1.3.1 正常 “Couldn't find this account” |
 | 构建/单测 | ✅ | assemble/lint/tests |
 
 ---

@@ -1132,6 +1132,25 @@
   - 崩溃防护：WebView destroy/pause/resume 加 `runCatching`；12 标签 + RUNNING_LOW/COMPLETE trim 压力测试无 FATAL。
 - **验证**：1.3.0 构建/lint/单测；真机 APK 警告弹窗截图；Safari 布局截图；压力测试进程存活。
 
+---
+
+## ADR-067 Google 登录 “Something went wrong” 根因与修复（1.3.1）
+
+- **日期**：2026-12-20
+- **状态**：Accepted
+- **复现**：Google 登录页输入任意字符串（如 `test`），Pectin 1.3.0 弹出
+  “Something went wrong”；关闭 GPC/DNT 后变为正常的 “Couldn't find this account”。
+- **根因**：GPC/DNT document-start 脚本里对 `window.fetch` / `XMLHttpRequest` 的 monkey-patch。
+  - 对 `Request` 对象创建空 `Headers` 覆盖了原请求头；
+  - `Sec-GPC`/`DNT` 是不安全头，控制台持续报 `Refused to set unsafe header`，Google 登录脚本请求失败。
+- **修复**：
+  - 移除 fetch/XHR 头注入，仅保留主文档导航的 `Sec-GPC`/`DNT` 头和
+    `navigator.globalPrivacyControl` / `navigator.doNotTrack` 属性。
+  - 保留 Google 域名标准 Chrome UA 与 `accounts.google.com` 页面暂停过滤。
+  - 版本 1.3.1 / code 54；UA `Pectin/1.3.1`。
+- **验证**：1.3.1 真机输入 `test` 后进入正常 “Couldn't find this account” 校验，不再出现
+  “Something went wrong”；截图 `artifacts/r49-google-login-fixed.png`。
+
 ## 后续待决（不阻塞当前轮次）
 
 - 同步接口的协议与冲突策略（先留接口，不联网）。

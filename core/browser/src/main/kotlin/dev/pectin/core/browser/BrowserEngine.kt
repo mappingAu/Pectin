@@ -478,35 +478,6 @@ class BrowserEngine(context: Context) {
               try { Object.defineProperty(Navigator.prototype, 'doNotTrack', {get:function(){return dnt ? '1' : '0';}, configurable:true}); } catch (e) {}
               try { Object.defineProperty(navigator, 'globalPrivacyControl', {value:gpc, configurable:true}); } catch (e) {}
               try { Object.defineProperty(navigator, 'doNotTrack', {value:dnt ? '1' : '0', configurable:true}); } catch (e) {}
-              if (gpc || dnt) {
-                if (window.fetch) {
-                  var originalFetch = window.fetch;
-                  window.fetch = function(input, init) {
-                    init = init || {};
-                    try {
-                      var headers = new Headers(init.headers || {});
-                      if (gpc) headers.set('Sec-GPC', '1');
-                      if (dnt) headers.set('DNT', '1');
-                      init.headers = headers;
-                    } catch (e) {}
-                    return originalFetch(input, init);
-                  };
-                }
-                var originalOpen = XMLHttpRequest.prototype.open;
-                var originalSend = XMLHttpRequest.prototype.send;
-                XMLHttpRequest.prototype.open = function() {
-                  this.__pectinGpc = gpc;
-                  this.__pectinDnt = dnt;
-                  return originalOpen.apply(this, arguments);
-                };
-                XMLHttpRequest.prototype.send = function() {
-                  try {
-                    if (this.__pectinGpc) this.setRequestHeader('Sec-GPC', '1');
-                    if (this.__pectinDnt) this.setRequestHeader('DNT', '1');
-                  } catch (e) {}
-                  return originalSend.apply(this, arguments);
-                };
-              }
             })();
         """.trimIndent()
     }
@@ -614,7 +585,7 @@ class BrowserEngine(context: Context) {
         val real = default
             .replace("Android 10; K", "Android $version; $model")
             .replace(Regex("""Android 10\b"""), "Android $version")
-        return "$real Pectin/1.3.0"
+        return "$real Pectin/1.3.1"
     }
 
     internal fun handleFileChooser(
